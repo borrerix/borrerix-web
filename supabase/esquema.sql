@@ -98,3 +98,38 @@ create policy tienda_sube_disenos on storage.objects for insert to anon
 drop policy if exists socios_disenos on storage.objects;
 create policy socios_disenos on storage.objects for all to authenticated
   using (bucket_id = 'disenos') with check (bucket_id = 'disenos');
+
+-- ===== Cambios del 11-12-2026 (ya aplicados en Supabase) =====
+-- Seguridad: taller solo para contacto@borrerix.com con código del celular (aal2).
+revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+drop policy if exists socios_todo on public.docs;
+create policy socios_todo on public.docs for all to authenticated
+  using ((auth.jwt()->>'email') = 'contacto@borrerix.com' and (auth.jwt()->>'aal') = 'aal2')
+  with check ((auth.jwt()->>'email') = 'contacto@borrerix.com' and (auth.jwt()->>'aal') = 'aal2');
+drop policy if exists socios_disenos on storage.objects;
+create policy socios_disenos on storage.objects for all to authenticated
+  using (bucket_id = 'disenos' and (auth.jwt()->>'email') = 'contacto@borrerix.com' and (auth.jwt()->>'aal') = 'aal2')
+  with check (bucket_id = 'disenos' and (auth.jwt()->>'email') = 'contacto@borrerix.com' and (auth.jwt()->>'aal') = 'aal2');
+drop policy if exists tienda_lee_precios on public.docs;
+create policy tienda_lee_precios on public.docs for select to anon, authenticated using (col = 'ajustes' and id = 'tienda');
+drop policy if exists tienda_sube_disenos on storage.objects;
+create policy tienda_sube_disenos on storage.objects for insert to anon, authenticated with check (bucket_id = 'disenos' and name like 'web/%');
+
+-- Avisos de pedido web nuevo: la base llama a la Edge Function aviso-pedido (supabase/functions/aviso-pedido).
+grant select, insert, update on public.docs to service_role;
+create extension if not exists pg_net with schema extensions;
+create or replace function public.avisar_pedido_web() returns trigger
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if new.col = 'pedidos' and coalesce((new.data->>'web')::boolean, false) then
+    perform net.http_post(
+      url := 'https://yhgzludafseldldqnbhe.supabase.co/functions/v1/aviso-pedido',
+      body := jsonb_build_object('id', new.id),
+      headers := '{"Content-Type":"application/json"}'::jsonb);
+  end if;
+  return new;
+exception when others then return new;   -- un aviso fallido nunca bloquea el pedido
+end $$;
+revoke execute on function public.avisar_pedido_web() from public, anon, authenticated;
+drop trigger if exists aviso_pedido_web on public.docs;
+create trigger aviso_pedido_web after insert on public.docs for each row execute function public.avisar_pedido_web();
