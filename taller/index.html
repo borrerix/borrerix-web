@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taller ERP</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="ERP para un taller de sublimación y personalización: pedidos en tablero por estado, clientes, catálogo con calculadora de costos y precio sugerido, inventario de insumos, gastos y un laboratorio para comparar nichos y canales de venta. Interfaz tipo orden de trabajo con colores CMYK. Incluye un manual de uso por temas y una tienda para clientes con revisor de archivos que crea pedidos. Marca Borrerix, oscura con degradado morado a azul. También: sistema de gestión, punto de venta simple, control de taller.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&family=Michroma&display=swap" rel="stylesheet">
+<style>
+/* VOICE: taller práctico, claro, sin adornos — herramienta de trabajo diario.
+   IDEA: la orden de trabajo del taller de sublimación: tickets que avanzan por la línea.
+   PICTURE: el tablero de pedidos y las cifras del mes, grandes y arriba.
+   COLOUR+TYPE: marca Borrerix — noche azul profundo, morado dominante, azul de apoyo, ámbar de acento; Michroma para la marca, Archivo + Inter.
+   LAYOUT: barra de tinta arriba, navegación en fila, vistas de ancho completo hasta 1240px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0d1a);--ink:light-dark(#14142b,#eceefa);--mut:light-dark(#5a5d75,#9ea2bf);--line:light-dark(#e2e3ef,#262842);--card:light-dark(#f4f4fb,#161729);--mag:light-dark(#5b2be0,#9b7bff);--cya:light-dark(#2457e6,#6f9bff);--yel:#f2b705;--grad:linear-gradient(120deg,#9b3dff,#2f6bff);--ok:light-dark(#15803d,#4ade80);--bad:light-dark(#b91c1c,#f87171)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--cya);outline-offset:2px}
+.pri{background:var(--mag);border-color:var(--mag);color:#fff}.sm{min-height:36px;padding:0 10px;font-size:14px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{background:#0b0b18;color:#fff;border-bottom:1px solid #22233d}
+.lgb{height:42px;width:auto;display:block}.lgt{height:18px;width:auto;display:block}
+.wm{display:flex;flex-direction:column;gap:3px}.wm b{font:400 clamp(17px,2.4vw,22px)/1 Michroma,Archivo,sans-serif;letter-spacing:.14em}.wm b i{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}.wm small{font-size:10px;letter-spacing:.22em;color:#b9bce0;text-transform:uppercase}
+body.shop header.top,body.shop nav{display:none}body.shop #app{max-width:none;padding:0}
+.shopbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:8px max(4vw,14px);background:var(--grad);color:#fff;font-size:14px;font-weight:600}.shopbar a{color:#fff}
+#tframe{display:block;width:100%;border:0;min-height:100vh}
+.pt input{min-width:84px}.pt td{padding:6px 4px}.wb{border:2px solid var(--mag);border-radius:14px;padding:14px;margin-top:14px}.wb h3{font-size:16px;margin-bottom:6px}.ck2{display:flex!important;gap:8px;align-items:center;color:var(--ink)!important;font-size:15px!important}.ck2 input{width:22px;min-height:22px;margin:0}
+.dis{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.dis img{width:110px;height:110px;object-fit:contain;border-radius:10px;border:1px solid var(--line);background:repeating-conic-gradient(#d9dbe6 0 25%,#fff 0 50%) 0 0/16px 16px}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px;flex-wrap:wrap;padding-block:10px}
+.dots{display:flex;gap:4px}.dots i{width:12px;height:12px;border-radius:50%;display:block}
+.top h1{font-size:22px;font-weight:800}.mode{margin-left:auto;font-size:13px;color:#c9ccd6}
+nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:12px 12px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--mag)}
+</style>
+<header class="top"><div class="wrap"><img class="lgb" src="logo-b.png" alt="" width="38" height="42"><div class="wm"><img class="lgt" src="logo-texto.png" alt="Borrerix" width="160" height="20"><small id="brand">Taller ERP</small></div><span class="mode" id="mode">Conectando…</span></div></header>
+<nav><div class="wrap" id="nav"></div></nav>
+
+<style>
+main{padding-block:24px 64px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}.bar h2{font-size:clamp(26px,4vw,36px);margin-right:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.kpi{background:var(--card);border-radius:14px;padding:16px}.kpi b{display:block;font:800 clamp(24px,3.4vw,34px)/1.1 Archivo,sans-serif;white-space:nowrap}.kpi span{font-size:14px;color:var(--mut)}
+.kpi.hl{background:var(--mag);color:#fff}.kpi.hl span{color:#ffe3ef}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px}.box h3{font-size:18px;margin-bottom:10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.hb{display:grid;grid-template-columns:8em 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}.hb div{height:12px;border-radius:6px;background:var(--cya)}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:14px}
+.man{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;max-width:860px}.man summary{cursor:pointer;padding:14px 16px;font:800 18px/1.2 Archivo,sans-serif;min-height:44px}.man[open] summary{border-bottom:3px solid var(--mag)}.man .mb{padding:4px 16px 14px}.man li{margin:4px 0}.mlink{color:var(--cya);font-weight:600}
+</style>
+<style>
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.col{background:var(--card);border-radius:14px;padding:10px;scroll-snap-align:start;min-height:200px}
+.col h3{font-size:15px;display:flex;justify-content:space-between;padding:4px 4px 10px;border-bottom:3px solid var(--c)}
+.tk{background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:10px;margin-top:10px;cursor:pointer}
+.tk b{font-family:Archivo,sans-serif}.tk .ln{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.tk .mv{display:flex;gap:6px;margin-top:8px}.tk .mv button{flex:1}
+.late{color:var(--bad);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--line);padding:8px}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr.click{cursor:pointer}tr.click:hover td{background:var(--card)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--card);white-space:nowrap}
+.low{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<main class="wrap" id="app"><div class="empty">Cargando…</div></main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 10px;overflow-y:auto;z-index:20}.ov[hidden]{display:none}
+.dlg{background:var(--bg);border-radius:16px;width:min(760px,100%);padding:18px;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+.dlg header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.dlg h2{font-size:24px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut)}label>*{margin-top:4px;color:var(--ink)}
+.full{grid-column:1/-1}.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.acts .sp{margin-right:auto}
+.items td{padding:6px 4px;border:0}.items input,.items select{min-height:40px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}.sum div{background:var(--card);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mut)}.sum b{display:block;font-size:18px;color:var(--ink);white-space:nowrap}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;font-weight:600}
+</style>
+<div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true"><header><h2 id="mt"></h2><button data-act="close" aria-label="Cerrar">✕</button></header><div id="mb"></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../config.js"></script>
+<script src="supabase-conector.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CLP=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Math.round(+n||0));
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const EST=['Cotización','Confirmado','En producción','Listo','Entregado','Cancelado'];
+const ECOL={'Cotización':'#9aa1b2','Confirmado':'#2f6bff','En producción':'#7c3aed','Listo':'#f2b705','Entregado':'#15803d','Cancelado':'#6b7280'};
+const ACTIVOS=['Confirmado','En producción','Listo'];
+const CANALES=['Web Borrerix','Instagram','Facebook Marketplace','WhatsApp','Mercado Libre','Referido','Feria','Visita directa','Otro'];
+const CATS=['Tazas','Poleras / textil','Cojines','Gorros','Vinilo de corte','Stickers','Rotulación / señalética','Llaveros / otros'];
+const GCATS=['Insumos','Arriendo','Luz / servicios','Publicidad','Transporte','Equipos','Mantención','Otros'];
+const DEF={negocio:'Borrerix',margen:150,manoHora:6000,energiaHora:800,merma:5,abono:50,stockMin:5};
+const COLS=['clientes','productos','insumos','pedidos','gastos','nichos'];
+const S={ajustes:{...DEF},tienda:null};COLS.forEach(c=>S[c]=[]);
+const DEFT={tramos:[100,315,625,1250],precios:{sub:[2000,3000,4500,6500,9000],dtf:[2500,3500,5000,7500,10000],uv:[2500,3500,5000,7000,9000],vin:[3000,4500,6500,9500,13000]},prenda:{polera:4500,poleron:12000,mono:6000,gorra:4000,cojin:5000,tote:3500,mouse:2500,taza:2000,vaso:3500,termo:7000,lamina:15000},propia:0,correo:'',
+ tallas:{polera:[{t:'S',largo:69,ancho:47,manga:19},{t:'M',largo:72,ancho:50,manga:20},{t:'L',largo:74,ancho:53,manga:21},{t:'XL',largo:76,ancho:56,manga:22},{t:'XXL',largo:78,ancho:59,manga:23}],poleron:[{t:'S',largo:66,ancho:52,manga:60},{t:'M',largo:68,ancho:55,manga:61},{t:'L',largo:70,ancho:58,manga:62},{t:'XL',largo:72,ancho:61,manga:63},{t:'XXL',largo:74,ancho:64,manga:64}],mono:[{t:'S',largo:42,ancho:34},{t:'M',largo:44,ancho:36},{t:'L',largo:46,ancho:38},{t:'XL',largo:48,ancho:40}],cojin:[{t:'40 × 40',ancho:40,largo:40},{t:'45 × 45',ancho:45,largo:45}],gorra:[{t:'Única',ancho:20,largo:12}],tote:[{t:'38 × 42',ancho:38,largo:42},{t:'33 × 37',ancho:33,largo:37}],
+ taza:[{t:'Taza 11 oz',diam:8.2,largo:9.5,imp:8.5,forma:'clasica'},{t:'Taza 15 oz',diam:8.7,largo:12,imp:10.5,forma:'clasica'},{t:'Taza enlozada',diam:8.5,largo:8,imp:6.5,forma:'enlozada'}],
+ vaso:[{t:'Vaso 20 oz con tapa',diam:7.6,largo:14,imp:12,forma:'tapa'},{t:'Vaso 12 oz',diam:7,largo:11,imp:9,forma:'sintapa'}],
+ termo:[{t:'Termo 500 ml',diam:7,largo:24,imp:20,forma:'rosca'},{t:'Botella deportiva 600 ml',diam:7.3,largo:20,imp:16,forma:'deportiva'}]}};
+const tiendaCfg=()=>{const t=S.tienda||{},d=JSON.parse(JSON.stringify(DEFT));return{...d,...t,precios:{...d.precios,...(t.precios||{})},prenda:{...d.prenda,...(t.prenda||{})},tallas:{...d.tallas,...(t.tallas||{})},tramos:Array.isArray(t.tramos)&&t.tramos.length===4?t.tramos:d.tramos}};
+let TW=null;
+const F={q:'',canc:false,mes:hoy().slice(0,7)};
+const LS='taller-erp-v1';let db=null,W=null,MODAL=null;
+
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'{}');COLS.forEach(c=>S[c]=d[c]||[]);S.ajustes={...DEF,...(d.ajustes||{})};S.tienda=d.tienda||null}catch(e){}}
+function saveLocal(){if(db)return;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+async function put(col,o){if(!o.id)o.id=uid();const a=S[col],i=a.findIndex(x=>x.id===o.id);i>=0?a[i]=o:a.push(o);render();
+  if(db){try{await db.collection(col).doc(o.id).set(JSON.parse(JSON.stringify(o)))}catch(e){toast('No se pudo guardar en la nube')}}else saveLocal()}
+async function del(col,id){S[col]=S[col].filter(x=>x.id!==id);render();if(db){try{await db.collection(col).doc(id).delete()}catch(e){toast('No se pudo borrar')}}else saveLocal()}
+async function putCfg(){render();if(db){try{await db.doc('ajustes/general').set({...S.ajustes})}catch(e){toast('No se pudo guardar')}}else saveLocal()}
+
+const tot=p=>{const it=p.items||[];const sub=it.reduce((a,i)=>a+(+i.cant||0)*(+i.precio||0),0),costo=it.reduce((a,i)=>a+(+i.cant||0)*(+i.costo||0),0),total=Math.max(0,sub-(+p.desc||0));return{sub,costo,total,util:total-costo,saldo:total-(+p.pagado||0)}};
+const costoProd=p=>{const A=S.ajustes,h=(+p.min||0)/60;return Math.round(((+p.base||0)+(+p.impresion||0)+(+p.otros||0))*(1+(+A.merma||0)/100)+h*((+A.manoHora||0)+(+A.energiaHora||0)))};
+const sugerido=p=>Math.ceil(costoProd(p)*(1+(+S.ajustes.margen||0)/100)/100)*100;
+const byId=(c,id)=>S[c].find(x=>x.id===id);
+const cliN=id=>byId('clientes',id)?.nombre||'Sin cliente';
+const vendido=p=>p.fecha&&!['Cotización','Cancelado'].includes(p.estado);
+const nextNum=()=>S.pedidos.reduce((m,p)=>Math.max(m,+p.num||0),0)+1;
+const opts=(arr,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+arr.map(o=>{const v=typeof o==='object'?o.v:o,l=typeof o==='object'?o.l:o;return`<option value="${esc(v)}"${String(v)===String(sel??'')?' selected':''}>${esc(l)}</option>`}).join('');
+
+/* ---------- INICIO ---------- */
+function vInicio(){
+  const m=F.mes,ped=S.pedidos.filter(p=>vendido(p)&&p.fecha.slice(0,7)===m);let v=0,c=0;ped.forEach(p=>{const t=tot(p);v+=t.total;c+=t.costo});
+  const g=S.gastos.filter(x=>(x.fecha||'').slice(0,7)===m).reduce((a,x)=>a+(+x.monto||0),0);
+  const cobrar=S.pedidos.filter(vendido).reduce((a,p)=>a+Math.max(0,tot(p).saldo),0);
+  const act=S.pedidos.filter(p=>ACTIVOS.includes(p.estado)).sort((a,b)=>(a.entrega||'9').localeCompare(b.entrega||'9'));
+  const bajos=S.insumos.filter(i=>+i.stock<=+(i.minimo===''||i.minimo==null?S.ajustes.stockMin:i.minimo));
+  const can={},prod={};ped.forEach(p=>{const t=tot(p);const k=p.canal||'Sin canal';can[k]=(can[k]||0)+t.total;(p.items||[]).forEach(i=>{const n=byId('productos',i.productoId)?.nombre||i.d||'Otro';prod[n]=(prod[n]||0)+(+i.cant||0)})});
+  const bars=(o,fmt)=>{const e=Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,val])=>`<div class="hb"><span>${esc(k)}</span><div style="width:${val/mx*100}%"></div><span class="num">${fmt(val)}</span></div>`).join(''):'<p class="mut">Sin ventas este mes.</p>'};
+  const vacio=!COLS.some(c=>S[c].length);
+  return `<div class="bar"><h2>Resumen del mes</h2><input type="month" id="mes" value="${esc(m)}" style="width:auto"><button class="pri" data-act="newPed">+ Pedido</button></div>
+  ${vacio?`<div class="empty" style="margin-bottom:20px"><p><b>Tu taller está vacío.</b> Empieza creando productos en el Catálogo o carga datos de ejemplo para explorar.</p><button data-act="seed">Cargar datos de ejemplo</button></div>`:''}
+  <div class="kpis"><div class="kpi hl"><b>${CLP(v)}</b><span>Ventas (${ped.length} pedidos)</span></div><div class="kpi"><b>${CLP(v-c)}</b><span>Margen bruto${v?` · ${Math.round((v-c)/v*100)}%`:''}</span></div><div class="kpi"><b>${CLP(g)}</b><span>Gastos del mes</span></div><div class="kpi"><b style="color:${v-c-g<0?'var(--bad)':'var(--ok)'}">${CLP(v-c-g)}</b><span>Utilidad neta</span></div><div class="kpi"><b>${CLP(cobrar)}</b><span>Por cobrar (saldos)</span></div></div>
+  <div class="grid2"><div class="box"><h3>Próximas entregas (${act.length})</h3>${act.slice(0,8).map(p=>`<div class="row click" data-act="editPed" data-id="${esc(p.id)}" style="cursor:pointer"><span>#${esc(p.num)} ${esc(cliN(p.clienteId))} <span class="tag">${esc(p.estado)}</span></span><span class="num ${p.entrega&&p.entrega<hoy()?'late':''}">${esc(p.entrega||'sin fecha')}</span></div>`).join('')||'<p class="mut">Nada pendiente.</p>'}</div>
+  <div class="box"><h3>Ventas por canal</h3>${bars(can,CLP)}</div>
+  <div class="box"><h3>Productos más vendidos (unidades)</h3>${bars(prod,x=>x)}</div>
+  <div class="box"><h3>Insumos bajo mínimo</h3>${bajos.map(i=>`<div class="row"><span>${esc(i.nombre)}</span><span class="tag low">${esc(i.stock)} ${esc(i.unidad||'')}</span></div>`).join('')||'<p class="mut">Stock en orden.</p>'}</div></div>`}
+
+/* ---------- PEDIDOS ---------- */
+function vPedidos(){
+  const q=F.q.toLowerCase(),list=S.pedidos.filter(p=>!q||(`${p.num} ${cliN(p.clienteId)} ${p.notas||''} ${(p.items||[]).map(i=>i.d).join(' ')}`).toLowerCase().includes(q));
+  const cols=EST.filter(e=>e!=='Cancelado'||F.canc);
+  return `<div class="bar"><h2>Pedidos</h2><input id="q" placeholder="Buscar cliente, #, producto" value="${esc(F.q)}" style="width:min(260px,100%)"><button data-act="canc">${F.canc?'Ocultar':'Ver'} cancelados</button><button class="pri" data-act="newPed">+ Nuevo pedido</button></div>
+  <div class="board">${cols.map(e=>{const ps=list.filter(p=>p.estado===e).sort((a,b)=>(a.entrega||'9').localeCompare(b.entrega||'9'));const sum=ps.reduce((a,p)=>a+tot(p).total,0);
+   return `<section class="col" style="--c:${ECOL[e]}"><h3><span>${e} · ${ps.length}</span><span class="num">${CLP(sum)}</span></h3>${ps.map(p=>{const t=tot(p);const i=EST.indexOf(e);return `<div class="tk" data-act="editPed" data-id="${esc(p.id)}"><div class="ln"><b>#${esc(p.num)} ${esc(cliN(p.clienteId))}</b></div><div class="ln mut"><span>${esc((p.items||[]).map(x=>`${x.cant}× ${x.d}`).join(', ').slice(0,60))}</span></div>${p.especial&&e==='Cotización'?'<div class="ln"><span class="tag" style="background:color-mix(in srgb,var(--cya) 22%,transparent)">Solicitud especial: contactar</span></div>':p.web&&!p.ubicOk&&e!=='Cancelado'?'<div class="ln"><span class="tag" style="background:color-mix(in srgb,var(--yel) 25%,transparent)">Confirmar ubicación con el cliente</span></div>':''}<div class="ln"><span class="num">${CLP(t.total)}</span><span class="${t.saldo>0&&e!=='Cotización'?'late':'mut'}">${t.saldo>0?'Saldo '+CLP(t.saldo):'Pagado'}</span></div>${p.entrega?`<div class="ln mut ${p.entrega<hoy()&&ACTIVOS.includes(e)?'late':''}">Entrega ${esc(p.entrega)}</div>`:''}
+    ${e!=='Cancelado'?`<div class="mv">${i>0?`<button class="sm" data-act="mv" data-id="${esc(p.id)}" data-d="-1" aria-label="Retroceder">←</button>`:''}${i<4?`<button class="sm" data-act="mv" data-id="${esc(p.id)}" data-d="1">${EST[i+1]} →</button>`:''}</div>`:''}</div>`}).join('')}</section>`}).join('')}</div>`}
+
+function nuevoPed(){return{id:'',num:nextNum(),fecha:hoy(),entrega:'',estado:'Cotización',clienteId:'',canal:'',nicho:'',items:[{productoId:'',d:'',cant:1,precio:0,costo:0}],desc:0,pagado:0,notas:''}}
+function edPed(id){W=id?JSON.parse(JSON.stringify(byId('pedidos',id))):nuevoPed();MODAL='ped';openM(`Pedido #${W.num}`,fPed())}
+function disHtml(){return W.disenos.map(x=>{const u=assetUrl(x.asset);return u?`<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(x.name)}"><img src="${esc(u)}" alt="${esc(x.name)}"></a>`:`<span class="tag">${esc(x.name)} (sin archivo)</span>`}).join('')}
+function fPed(){const P=S.productos.map(p=>({v:p.id,l:p.nombre}));
+  return `<div class="fg"><label>Cliente<select data-f="clienteId">${opts(S.clientes.map(c=>({v:c.id,l:c.nombre})),W.clienteId,'— Elegir —')}</select></label><label>…o cliente nuevo<input data-f="nuevoCli" placeholder="Nombre" value="${esc(W.nuevoCli||'')}"></label>
+  <label>Estado<select data-f="estado">${opts(EST,W.estado)}</select></label><label>Fecha<input type="date" data-f="fecha" value="${esc(W.fecha)}"></label><label>Entrega<input type="date" data-f="entrega" value="${esc(W.entrega)}"></label>
+  <label>Canal<select data-f="canal">${opts(CANALES,W.canal,'—')}</select></label><label>Nicho / experimento<select data-f="nicho">${opts(S.nichos.map(n=>({v:n.id,l:n.nombre})),W.nicho,'—')}</select></label></div>
+  <h3 style="margin:18px 0 6px;font-size:16px">Productos</h3><div class="scroll"><table class="items"><thead><tr><th>Producto</th><th>Detalle</th><th>Cant.</th><th>Precio u.</th><th>Costo u.</th><th></th></tr></thead><tbody>
+  ${W.items.map((it,i)=>`<tr><td style="min-width:150px"><select data-i="${i}" data-k="productoId">${opts(P,it.productoId,'Libre')}</select></td><td style="min-width:150px"><input data-i="${i}" data-k="d" value="${esc(it.d)}"></td><td style="width:80px"><input type="number" min="0" data-i="${i}" data-k="cant" value="${esc(it.cant)}"></td><td style="width:110px"><input type="number" min="0" data-i="${i}" data-k="precio" value="${esc(it.precio)}"></td><td style="width:100px"><input type="number" min="0" data-i="${i}" data-k="costo" value="${esc(it.costo)}"></td><td><button class="sm" data-act="rmIt" data-i="${i}" aria-label="Quitar">✕</button></td></tr>`).join('')}
+  </tbody></table></div><button class="sm" data-act="addIt" style="margin-top:6px">+ Agregar línea</button>
+  ${(W.disenos||[]).length?`<h3 style="margin:18px 0 6px;font-size:16px">Diseños del cliente</h3><div class="dis">${disHtml()}</div>`:''}
+  ${W.web?`<div class="wb"><h3>Pedido de la tienda web</h3><label class="ck2"><input type="checkbox" data-f="ubicOk" ${W.ubicOk?'checked':''}> Ubicación confirmada con el cliente</label><p class="mut" style="font-size:13px;margin:6px 0 0">Las maquetas muestran dónde lo ubicó el cliente. Si no se puede hacer así, anota el ajuste en las notas y avísale antes de producir.</p>
+  <div class="acts" style="margin-top:10px"><button data-act="copyResp">Copiar respaldo para el cliente</button>${/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(W.email||'')?`<a class="mlink" style="align-self:center" href="${esc(mailtoResp(W))}" target="_blank" rel="noopener">Abrir correo a ${esc(W.email)}</a>`:'<span class="mut" style="align-self:center;font-size:13px">El cliente no dejó email</span>'}</div><textarea id="respTxt" rows="8" hidden readonly style="margin-top:10px"></textarea></div>`:''}
+  <div class="fg" style="margin-top:14px"><label>Descuento ($)<input type="number" min="0" data-f="desc" value="${esc(W.desc)}"></label><label>Pagado / abono ($)<input type="number" min="0" data-f="pagado" value="${esc(W.pagado)}"></label><label class="full">Notas (diseño, tallas, colores)<textarea data-f="notas" rows="2">${esc(W.notas)}</textarea></label></div>
+  <div class="sum" id="psum"></div>
+  <div class="acts"><button class="pri" data-act="savePed">Guardar</button><button data-act="cotiz">Copiar cotización</button>${W.id?`<button class="sp" data-act="delPed" style="color:var(--bad)">Borrar</button>`:'<span class="sp"></span>'}<button data-act="close">Cancelar</button></div><textarea id="cotTxt" rows="7" hidden readonly style="margin-top:10px"></textarea>`}
+function respTexto(p){const c=byId('clientes',p.clienteId),t=tot(p);return `Hola ${c?.nombre||''}, recibimos tu pedido #${p.num} en Borrerix.\n\nEste es el respaldo de cómo personalizaste tu producto:\n\n${p.notas||''}\n\nTotal estimado: ${CLP(t.total)}\n\nAntes de producir te contactaremos para confirmar la ubicación y el precio final. Si algo no se puede hacer como lo ubicaste, te proponemos el ajuste; si está bien, lo hacemos tal como lo personalizaste.\n\nBorrerix · Diseño | Personalización | Identidad`}
+function mailtoResp(p){const cc=String(tiendaCfg().correo||'').trim(),ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;return 'mailto:'+encodeURIComponent(String(p.email||'').trim())+'?'+[ok.test(cc)?'cc='+encodeURIComponent(cc):'','subject='+encodeURIComponent(`Respaldo de tu pedido #${p.num} — Borrerix`),'body='+encodeURIComponent(respTexto(p).slice(0,1700))].filter(Boolean).join('&')}
+function sumPed(){const el=$('#psum');if(!el)return;const t=tot(W),ab=Math.round(t.total*(+S.ajustes.abono||0)/100);
+  el.innerHTML=`<div>Total<b>${CLP(t.total)}</b></div><div>Costo directo<b>${CLP(t.costo)}</b></div><div>Margen<b>${CLP(t.util)}${t.total?` · ${Math.round(t.util/t.total*100)}%`:''}</b></div><div>Abono sugerido ${esc(S.ajustes.abono)}%<b>${CLP(ab)}</b></div><div>Saldo<b>${CLP(t.saldo)}</b></div>`}
+async function savePed(){
+  if(W.nuevoCli&&W.nuevoCli.trim()){const c={id:uid(),nombre:W.nuevoCli.trim(),tipo:'Persona',canal:W.canal||''};await put('clientes',c);W.clienteId=c.id}delete W.nuevoCli;
+  W.items=W.items.filter(i=>i.d||i.productoId||+i.precio);await descontar(W);await put('pedidos',W);closeM();toast('Pedido guardado')}
+async function descontar(p){if(p.descontado||!['En producción','Listo','Entregado'].includes(p.estado))return;p.descontado=true;
+  for(const it of p.items||[]){const pr=byId('productos',it.productoId);if(!pr||!pr.insumoId)continue;const ins=byId('insumos',pr.insumoId);if(!ins)continue;
+    await put('insumos',{...ins,stock:Math.round(((+ins.stock||0)-(+it.cant||0)*(+pr.uso||1))*100)/100})}}
+function cotTexto(p){const t=tot(p),A=S.ajustes;return `*Cotización #${p.num} — ${A.negocio}*\nCliente: ${cliN(p.clienteId)==='Sin cliente'?(p.nuevoCli||''):cliN(p.clienteId)}\n`+(p.items||[]).filter(i=>i.d||i.precio).map(i=>`• ${i.cant} × ${i.d} — ${CLP(i.precio)} c/u = ${CLP(i.cant*i.precio)}`).join('\n')+(+p.desc?`\nDescuento: −${CLP(p.desc)}`:'')+`\n*Total: ${CLP(t.total)}*\nAbono ${A.abono}% para confirmar: ${CLP(t.total*A.abono/100)}`+(p.entrega?`\nEntrega estimada: ${p.entrega}`:'')}
+
+/* ---------- FORMULARIOS GENÉRICOS ---------- */
+const SPEC={
+ clientes:{t:'Cliente',f:[['nombre','Nombre','text'],['tipo','Tipo',['Persona','Empresa / pyme','Colegio / curso','Contratista','Club / equipo']],['tel','Teléfono / WhatsApp','tel'],['email','Email','email'],['rut','RUT','text'],['canal','Llegó por',CANALES],['direccion','Dirección','text'],['notas','Notas','area']]},
+ productos:{t:'Producto',f:[['nombre','Nombre','text'],['cat','Categoría',CATS],['base','Costo pieza en blanco ($)','number'],['impresion','Papel + tinta por unidad ($)','number'],['otros','Otros insumos ($)','number'],['min','Minutos de trabajo por unidad','number'],['insumoId','Descuenta del inventario','ins'],['uso','Unidades de insumo por pieza','number'],['precio','Precio de venta ($)','number'],['notas','Notas','area']]},
+ insumos:{t:'Insumo',f:[['nombre','Nombre','text'],['talla','Talla (opcional, para textil)','text'],['color','Color (opcional)','text'],['unidad','Unidad (un, m, hojas, ml)','text'],['stock','Stock actual','number'],['minimo','Stock mínimo','number'],['costoUnit','Costo por unidad ($)','number'],['proveedor','Proveedor','text']]},
+ gastos:{t:'Gasto',f:[['fecha','Fecha','date'],['cat','Categoría',GCATS],['monto','Monto ($)','number'],['desc','Descripción','text']]},
+ nichos:{t:'Nicho / experimento',f:[['nombre','Nombre (ej: Navidad – tazas)','text'],['estado','Estado',['Probando','Escalar','Pausado','Descartado']],['inicio','Inicio','date'],['inversion','Inversión (muestras, publicidad) $','number'],['consultas','Consultas recibidas','number'],['desc','Hipótesis / público objetivo','area']]}};
+function edGen(col,id){const o=id?{...byId(col,id)}:{id:'',fecha:hoy(),inicio:hoy(),estado:'Probando'};W=o;MODAL=col;const sp=SPEC[col];
+  openM((id?'Editar ':'Nuevo ')+sp.t.toLowerCase(),`<div class="fg">${sp.f.map(([k,l,t])=>{const v=o[k]??'';
+   const inp=Array.isArray(t)?`<select data-f="${k}">${opts(t,v,'—')}</select>`:t==='ins'?`<select data-f="${k}">${opts(S.insumos.map(i=>({v:i.id,l:i.nombre})),v,'No descuenta')}</select>`:t==='area'?`<textarea data-f="${k}" rows="2">${esc(v)}</textarea>`:`<input type="${t}" ${t==='number'?'min="0" step="any"':''} data-f="${k}" value="${esc(v)}">`;
+   return `<label class="${t==='area'?'full':''}">${esc(l)}${inp}</label>`}).join('')}</div>${col==='productos'?'<div class="sum" id="psum"></div>':''}
+   <div class="acts"><button class="pri" data-act="saveGen">Guardar</button>${id?`<button class="sp" data-act="delGen" style="color:var(--bad)">Borrar</button>`:'<span class="sp"></span>'}<button data-act="close">Cancelar</button></div>`);sumProd()}
+function sumProd(){if(MODAL!=='productos')return;const el=$('#psum');if(!el)return;const c=costoProd(W),pv=+W.precio||0;
+  el.innerHTML=`<div>Costo real<b>${CLP(c)}</b></div><div>Precio sugerido (+${esc(S.ajustes.margen)}%)<b>${CLP(sugerido(W))}</b></div><div>Margen con tu precio<b style="color:${pv&&pv<c?'var(--bad)':'inherit'}">${pv?CLP(pv-c)+' · '+Math.round((pv-c)/pv*100)+'%':'—'}</b></div><div><button class="sm" data-act="usarSug">Usar sugerido</button></div>`}
+
+function table(cols,rows,col){return rows.length?`<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th class="${c[2]?'num':''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="click" data-act="edGen" data-col="${col}" data-id="${esc(r.id)}">${cols.map(c=>`<td class="${c[2]?'num':''}">${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="empty">Aún no hay registros. Usa el botón “+ Nuevo”.</div>`}
+const head=(t,col,extra='')=>`<div class="bar"><h2>${t}</h2>${extra}<button class="pri" data-act="edGen" data-col="${col}">+ Nuevo</button></div>`;
+
+function vClientes(){const st={};S.pedidos.filter(vendido).forEach(p=>{const s=st[p.clienteId]||(st[p.clienteId]={n:0,t:0,u:''});s.n++;s.t+=tot(p).total;if(p.fecha>s.u)s.u=p.fecha});
+  const rows=[...S.clientes].sort((a,b)=>(st[b.id]?.t||0)-(st[a.id]?.t||0));
+  return head('Clientes','clientes',`<span class="mut">${rows.length} clientes</span>`)+table([['Nombre',r=>`<b>${esc(r.nombre)}</b>`],['Tipo',r=>esc(r.tipo)],['Contacto',r=>esc([r.tel,r.email].filter(Boolean).join(' · '))],['Llegó por',r=>esc(r.canal)],['Pedidos',r=>st[r.id]?.n||0,1],['Total comprado',r=>CLP(st[r.id]?.t),1],['Última compra',r=>esc(st[r.id]?.u||'—')]],rows,'clientes')}
+function vCatalogo(){const rows=[...S.productos].sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||(a.nombre||'').localeCompare(b.nombre||''));
+  return head('Catálogo y costos','productos')+`<p class="mut" style="margin-top:-8px">El costo incluye merma (${esc(S.ajustes.merma)}%), mano de obra (${CLP(S.ajustes.manoHora)}/h) y energía (${CLP(S.ajustes.energiaHora)}/h). Ajusta esto en Ajustes.</p>`+
+  table([['Producto',r=>`<b>${esc(r.nombre)}</b>`],['Categoría',r=>esc(r.cat)],['Costo real',r=>CLP(costoProd(r)),1],['Sugerido',r=>CLP(sugerido(r)),1],['Precio',r=>CLP(r.precio),1],['Margen',r=>{const c=costoProd(r),p=+r.precio||0;return p?`<span style="color:${p<c?'var(--bad)':'inherit'}">${Math.round((p-c)/p*100)}%</span>`:'—'},1]],rows,'productos')}
+function vInventario(){const val=S.insumos.reduce((a,i)=>a+(+i.stock||0)*(+i.costoUnit||0),0);
+  return head('Inventario de insumos','insumos',`<span class="mut">Valor en bodega: <b class="num">${CLP(val)}</b></span>`)+table([['Insumo',r=>`<b>${esc(r.nombre)}</b>`],['Talla / color',r=>esc([r.talla,r.color].filter(Boolean).join(' · ')||'—')],['Stock',r=>{const lo=+r.stock<=+(r.minimo===''||r.minimo==null?S.ajustes.stockMin:r.minimo);return `<span class="tag ${lo?'low':''}">${esc(r.stock)} ${esc(r.unidad||'')}</span>`},1],['Mínimo',r=>esc(r.minimo),1],['Costo u.',r=>CLP(r.costoUnit),1],['Valor',r=>CLP((+r.stock||0)*(+r.costoUnit||0)),1],['Proveedor',r=>esc(r.proveedor)],['Ajuste',r=>`<span style="white-space:nowrap"><button class="sm" data-act="stk" data-id="${esc(r.id)}" data-d="-1" aria-label="Restar">−</button> <button class="sm" data-act="stk" data-id="${esc(r.id)}" data-d="1" aria-label="Sumar">+</button></span>`]],S.insumos,'insumos')}
+function vGastos(){const m=F.mes,rows=S.gastos.filter(g=>(g.fecha||'').slice(0,7)===m).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||''));const t=rows.reduce((a,g)=>a+(+g.monto||0),0);
+  return head('Gastos','gastos',`<input type="month" id="mes" value="${esc(m)}" style="width:auto"><span class="mut">Total: <b class="num">${CLP(t)}</b></span>`)+table([['Fecha',r=>esc(r.fecha)],['Categoría',r=>`<span class="tag">${esc(r.cat)}</span>`],['Descripción',r=>esc(r.desc)],['Monto',r=>CLP(r.monto),1]],rows,'gastos')}
+function vNichos(){const rows=S.nichos.map(n=>{const ps=S.pedidos.filter(p=>p.nicho===n.id&&vendido(p));let v=0,c=0;ps.forEach(p=>{const t=tot(p);v+=t.total;c+=t.costo});const u=v-c-(+n.inversion||0);
+   return{...n,_p:ps.length,_v:v,_u:u,_conv:+n.consultas?ps.length/n.consultas*100:null,_roi:+n.inversion?u/n.inversion*100:null}}).sort((a,b)=>b._u-a._u);
+  return head('Laboratorio de nichos','nichos')+`<p class="mut" style="margin-top:-8px">Crea un experimento por nicho (ej. “Graduaciones – poleras”, “Contratistas – rotulación”), registra las consultas y etiqueta cada pedido con su nicho. El ranking muestra cuál conviene escalar.</p>`+
+  table([['Nicho',r=>`<b>${esc(r.nombre)}</b>`],['Estado',r=>`<span class="tag">${esc(r.estado)}</span>`],['Consultas',r=>`${esc(r.consultas||0)} <button class="sm" data-act="cons" data-id="${esc(r.id)}" aria-label="Sumar consulta">+1</button>`,1],['Ventas',r=>r._p,1],['Conversión',r=>r._conv==null?'—':Math.round(r._conv)+'%',1],['Ingresos',r=>CLP(r._v),1],['Utilidad − inversión',r=>`<span style="color:${r._u<0?'var(--bad)':'var(--ok)'}">${CLP(r._u)}</span>`,1],['ROI',r=>r._roi==null?'—':Math.round(r._roi)+'%',1]],rows,'nichos')}
+function vAjustes(){const A=S.ajustes;const f=[['negocio','Nombre del negocio','text'],['margen','Margen sobre costo (%)','number'],['manoHora','Mano de obra ($/hora)','number'],['energiaHora','Energía + desgaste equipos ($/hora)','number'],['merma','Merma (%)','number'],['abono','Abono para confirmar (%)','number'],['stockMin','Stock mínimo por defecto','number']];
+  let local=false;try{local=!!db&&!!localStorage.getItem(LS)}catch(e){}
+  return `<div class="bar"><h2>Ajustes</h2></div><div class="grid2"><div class="box"><h3>Parámetros de costo</h3><div class="fg">${f.map(([k,l,t])=>`<label>${l}<input type="${t}" id="cfg-${k}" value="${esc(A[k])}"></label>`).join('')}</div><div class="acts"><button class="pri" data-act="saveCfg">Guardar ajustes</button></div></div>
+  <div class="box"><h3>Respaldo</h3><p class="mut">Copia todos tus datos como JSON o pega un respaldo para restaurarlo.</p><div class="acts"><button data-act="exp">Copiar respaldo</button><button data-act="seed">Cargar datos de ejemplo</button>${local?'<button data-act="migrar">Subir datos de este navegador a la nube</button>':''}</div>
+  <textarea id="imp" rows="5" placeholder="Pega aquí un respaldo JSON…" style="margin-top:12px"></textarea><div class="acts"><button data-act="imp">Importar respaldo</button></div></div></div>`}
+
+/* ---------- MANUAL ---------- */
+function vManual(){const A=S.ajustes;const sec=(t,h,open)=>`<details class="man"${open?' open':''}><summary>${t}</summary><div class="mb">${h}</div></details>`;
+  return `<div class="bar"><h2>Manual de uso</h2><a class="mlink" href="https://claude.ai/artifact/W9hNEGtYC6qg2377irwc5q" target="_blank" rel="noopener">Ver versión documento</a></div>
+  <p class="mut" style="margin-top:-8px">Toca cada tema para abrirlo. Todo lo que un socio registra lo ven los demás al instante.</p>
+  ${sec('Qué es y cómo entrar',`<p>El Taller ERP reúne pedidos, clientes, productos, insumos, gastos y nichos del taller en un solo lugar, desde el computador o el celular.</p><ul><li><b>Datos compartidos:</b> todo se guarda en la nube y lo ven todos los socios.</li><li><b>Conexión:</b> arriba a la derecha debe decir <i>Sincronizado en la nube</i>. Si dice <i>Guardado solo en este navegador</i>, recarga la página antes de seguir.</li><li><b>Acceso:</b> cada socio entra con el enlace que comparte el dueño del sistema.</li><li><b>Moneda:</b> pesos chilenos (CLP).</li></ul>`,1)}
+  ${sec('Las pestañas',`<div class="scroll"><table><thead><tr><th>Pestaña</th><th>Para qué sirve</th></tr></thead><tbody><tr><td><b>Inicio</b></td><td>Resumen del mes: ventas, margen, gastos, utilidad, por cobrar, próximas entregas e insumos bajos</td></tr><tr><td><b>Pedidos</b></td><td>Tablero con cada pedido como tarjeta que avanza por estados</td></tr><tr><td><b>Clientes</b></td><td>Clientes y cuánto ha comprado cada uno</td></tr><tr><td><b>Catálogo</b></td><td>Productos con costo real, precio sugerido y margen</td></tr><tr><td><b>Inventario</b></td><td>Insumos en bodega, mínimos y valor</td></tr><tr><td><b>Gastos</b></td><td>Gastos del mes por categoría</td></tr><tr><td><b>Nichos</b></td><td>Experimentos de venta y su rentabilidad</td></tr><tr><td><b>Ajustes</b></td><td>Parámetros de costo, respaldo y datos de ejemplo</td></tr><tr><td><b>Precios tienda</b></td><td>Precios por tamaño de diseño y técnica, precio de cada prenda, recargo si el cliente trae la suya, medidas por talla, modelos de tazas, vasos y termos del inventario, y correo del negocio</td></tr><tr><td><b>Tienda</b></td><td>La vista del cliente: elige producto, prenda y talla, ubica su diseño en la prenda, ve el precio y envía el pedido, que llega a Pedidos como Cotización ya cotizada y con canal Web Borrerix. Si lo que busca no está, usa “¿No está lo que buscas?” y llega como Solicitud especial para contactarlo</td></tr></tbody></table></div><p>Para practicar en un taller vacío: <b>Cargar datos de ejemplo</b> (en Inicio o Ajustes).</p>`)}
+  ${sec('Pedidos',`<p>Estados: <b>Cotización → Confirmado → En producción → Listo → Entregado</b>, y aparte <b>Cancelado</b>.</p><ol><li>Toca <b>+ Nuevo pedido</b>.</li><li>Elige el cliente, o escribe uno nuevo en <i>…o cliente nuevo</i>.</li><li>Completa fecha, entrega, canal y nicho si es un experimento.</li><li>Elige productos del catálogo: precio y costo se llenan solos. <b>+ Agregar línea</b> para más.</li><li>Anota descuento, abono recibido y notas del diseño (tallas, colores, nombres).</li><li>Revisa total, margen, abono sugerido y saldo, y toca <b>Guardar</b>.</li></ol><ul><li><b>Copiar cotización:</b> deja un texto listo para pegar en WhatsApp.</li><li><b>Mover:</b> el botón con el siguiente estado lo avanza; ← lo devuelve. Al pasar a <i>En producción</i> se descuentan los insumos una sola vez.</li><li><b>En rojo:</b> entregas vencidas y saldos pendientes.</li><li><b>Borrar:</b> dentro del pedido, toca Borrar dos veces. No se puede deshacer.</li></ul>`)}
+  ${sec('Clientes',`<p>Se ordenan por lo que han comprado. <b>+ Nuevo</b> pide nombre (obligatorio), tipo, WhatsApp, email, RUT, canal, dirección y notas. Toca una fila para editar.</p><p>Llena siempre <b>Llegó por</b>: así se sabe qué canal trae más clientes.</p>`)}
+  ${sec('Catálogo y precios',`<p>Cada producto calcula su costo real y un precio sugerido, para no vender bajo costo.</p><div class="scroll"><table><thead><tr><th>Campo</th><th>Qué poner</th></tr></thead><tbody><tr><td>Costo pieza en blanco</td><td>Taza, polera o cojín sin estampar</td></tr><tr><td>Papel + tinta</td><td>Lo que gasta una pieza</td></tr><tr><td>Otros insumos</td><td>Caja, bolsa, cinta térmica</td></tr><tr><td>Minutos de trabajo</td><td>Diseño, impresión, planchado y empaque</td></tr><tr><td>Descuenta del inventario</td><td>El insumo que se gasta</td></tr><tr><td>Precio de venta</td><td>Lo que cobran</td></tr></tbody></table></div><p>Si el margen sale en rojo, se vende bajo costo. <b>Usar sugerido</b> pone el precio sugerido.</p><p>Valores actuales en Ajustes: margen ${esc(A.margen)}%, mano de obra ${CLP(A.manoHora)}/h, energía ${CLP(A.energiaHora)}/h, merma ${esc(A.merma)}%, abono ${esc(A.abono)}%.</p>`)}
+  ${sec('Inventario',`<ul><li><b>+ Nuevo</b>: nombre, unidad, stock, mínimo, costo por unidad y proveedor. Sin mínimo se usa ${esc(A.stockMin)}.</li><li><b>Talla y color</b> son opcionales: úsalos para poleras, shorts y otros textiles (crea un insumo por cada talla y color). Para tazas o vasos déjalos vacíos.</li><li>Los botones − y + ajustan de a una unidad.</li><li>Si el producto está enlazado a un insumo, el stock baja solo al pasar el pedido a <i>En producción</i>.</li><li>Al comprar, sube el stock y anota el pago en Gastos.</li></ul>`)}
+  ${sec('Gastos y resultado del mes',`<p>Todo gasto va en <b>Gastos</b> con fecha, categoría, monto y descripción.</p><div class="scroll"><table><thead><tr><th>Cifra en Inicio</th><th>Cómo sale</th></tr></thead><tbody><tr><td>Ventas</td><td>Pedidos del mes, sin cotizaciones ni cancelados</td></tr><tr><td>Margen bruto</td><td>Ventas menos costo directo</td></tr><tr><td>Utilidad neta</td><td>Margen bruto menos gastos</td></tr><tr><td>Por cobrar</td><td>Saldos pendientes de pedidos vendidos</td></tr></tbody></table></div>`)}
+  ${sec('Laboratorio de nichos',`<ol><li><b>Crear el nicho</b> con público y producto, por ejemplo <i>Iglesias y eventos religiosos – poleras y pendones</i>, su inversión y la hipótesis.</li><li><b>Contar consultas</b> con el botón +1.</li><li><b>Etiquetar</b> cada pedido de ese nicho.</li><li><b>Leer el ranking</b>: utilidad menos inversión, conversión y ROI.</li><li><b>Decidir</b>: Escalar, Pausado o Descartado.</li></ol><p>Dar al menos 4 semanas y unas 20 consultas antes de descartar.</p>`)}
+  ${sec('Rutina entre socios',`<p><b>Cada día:</b> revisar Inicio, cargar toda consulta como pedido, mover tarjetas al estado real y anotar abonos.</p><p><b>Cada semana:</b> comprar insumos bajo mínimo, anotar gastos y revisar nichos.</p><p><b>Cada mes:</b> reunión con las cifras de Inicio, revisar precios y hacer respaldo (Ajustes → Copiar respaldo).</p><p><b>Reglas:</b> un pedido lo edita una persona a la vez; los Ajustes se cambian solo con acuerdo; avisar antes de borrar.</p>`)}`}
+
+/* ---------- PRECIOS TIENDA ---------- */
+const PRODN={polera:'Polera',poleron:'Polerón',mono:'Short o mono',gorra:'Gorra',cojin:'Cojín o funda',tote:'Tote bag',mouse:'Mousepad',taza:'Taza',vaso:'Vaso',termo:'Termo',lamina:'Lámina DTF (precio por lámina)'};
+const TECN={sub:'Sublimación',dtf:'DTF textil',uv:'DTF UV',vin:'Vinilo de corte (por cada color)'};
+const TRAMOSL=['Hasta 10 × 10 cm','Hasta media carta','Hasta carta','Hasta A3','Más grande'];
+const WMF=[['diam','Diámetro'],['largo','Alto'],['imp','Alto imprimible'],['forma','Forma',1]];
+const FORMAS={taza:[['clasica','Clásica'],['enlozada','Enlozada (borde metálico)']],vaso:[['tapa','Con tapa y bombilla'],['sintapa','Sin tapa']],termo:[['rosca','Tapa rosca'],['deportiva','Tapa deportiva con asa']]};
+const TALLAF={polera:[['largo','Largo total'],['ancho','Ancho pecho'],['manga','Manga']],poleron:[['largo','Largo total'],['ancho','Ancho pecho'],['manga','Manga (hombro al puño)']],mono:[['largo','Largo'],['ancho','Cintura']],cojin:[['ancho','Ancho'],['largo','Alto']],gorra:[['ancho','Ancho copa'],['largo','Alto copa']],tote:[['ancho','Ancho'],['largo','Alto (sin asas)']],taza:WMF,vaso:WMF,termo:WMF};
+const setPath=(o,p,v)=>{const k=p.split('.');let x=o;for(let i=0;i<k.length-1;i++){if(x[k[i]]==null)return;x=x[k[i]]}x[k[k.length-1]]=v};
+function vPrecios(){if(!TW)TW=JSON.parse(JSON.stringify(tiendaCfg()));const T=TW,inp=(p,v)=>`<input type="number" min="0" step="any" id="tp-${p}" data-tp="${p}" value="${esc(v)}">`;
+  return `<div class="bar"><h2>Precios y tallas de la tienda</h2><button data-act="resetT">Descartar cambios</button><button class="pri" data-act="saveT">Guardar</button></div>
+  <p class="mut" style="margin-top:-8px;max-width:820px">La tienda cotiza sola con esto: prenda o producto (si lo ponen ustedes) + un precio por cada diseño según su tamaño. Las medidas por talla las ve el cliente como referencia y dibujan la prenda a escala. Los cambios llegan a la tienda al guardar.</p>
+  <div class="box" style="margin-bottom:16px"><h3>Precio por diseño según su tamaño</h3><div class="scroll"><table class="pt"><thead><tr><th>Técnica</th>${TRAMOSL.map((l,i)=>`<th>${l}${i<4?`<br><span style="font-weight:400">hasta ${esc(T.tramos[i])} cm²</span>`:''}</th>`).join('')}</tr></thead><tbody>${Object.keys(TECN).map(k=>`<tr><td><b>${TECN[k]}</b></td>${T.precios[k].map((v,i)=>`<td>${inp(`precios.${k}.${i}`,v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Cambiar los límites de cada tramo (cm² = ancho × alto del diseño)</summary><div class="fg" style="margin-top:8px">${T.tramos.map((v,i)=>`<label>${TRAMOSL[i]} ${inp(`tramos.${i}`,v)}</label>`).join('')}</div></details></div>
+  <div class="grid2"><div class="box"><h3>Prenda o producto Borrerix (por unidad)</h3><div class="fg">${Object.keys(PRODN).map(k=>`<label>${PRODN[k]} ${inp(`prenda.${k}`,T.prenda[k])}</label>`).join('')}<label>Recargo si el cliente trae su prenda ${inp('propia',T.propia)}</label></div></div>
+  <div class="box"><h3>Correo del negocio</h3><p class="mut" style="font-size:14px">Va con copia en cada respaldo que se le envía al cliente.</p><label>Email<input type="email" id="tp-correo" data-tp="correo" data-txt="1" value="${esc(T.correo||'')}"></label></div></div>
+  <h3 style="margin:22px 0 4px;font-size:20px">Medidas por talla y modelos del inventario (cm)</h3><p class="mut" style="margin:0 0 10px;max-width:820px">En tazas, vasos y termos cada fila es un modelo que tienen en bodega: la tienda lo dibuja con ese diámetro, alto y forma, y el cliente elige el modelo.</p><div class="grid2">${Object.keys(TALLAF).map(k=>`<div class="box"><h3>${PRODN[k]}</h3><div class="scroll"><table class="pt"><thead><tr><th>${FORMAS[k]?'Modelo':'Talla'}</th>${TALLAF[k].map(([,l])=>`<th>${l}</th>`).join('')}<th></th></tr></thead><tbody>${(T.tallas[k]||[]).map((t,i)=>`<tr><td><input id="tp-tallas.${k}.${i}.t" data-tp="tallas.${k}.${i}.t" data-txt="1" value="${esc(t.t)}"></td>${TALLAF[k].map(([f,,sel])=>`<td>${sel?`<select id="tp-tallas.${k}.${i}.${f}" data-tp="tallas.${k}.${i}.${f}" data-txt="1">${opts(FORMAS[k].map(([v,l])=>({v,l})),t[f])}</select>`:inp(`tallas.${k}.${i}.${f}`,t[f]??'')}</td>`).join('')}<td><button class="sm" data-act="rmTl" data-k="${k}" data-i="${i}" aria-label="Quitar talla">✕</button></td></tr>`).join('')}</tbody></table></div><button class="sm" data-act="addTl" data-k="${k}" style="margin-top:8px">+ ${FORMAS[k]?'Modelo':'Talla'}</button></div>`).join('')}</div>`}
+const storeCfg=()=>{const c=tiendaCfg();delete c.correo;return c};
+function pushCfg(){const fr=document.getElementById('tframe');if(fr&&fr.contentWindow)fr.contentWindow.postMessage({type:'borrerix-config',cfg:storeCfg()},'*')}
+
+/* ---------- TIENDA ---------- */
+function vTienda(){return `<div class="shopbar"><span>Vista de cliente: así ve tu cliente la tienda Borrerix. Los pedidos llegan a Pedidos como Cotización.</span><a href="../" target="_blank" rel="noopener">Abrir la tienda pública</a> · <a href="#pedidos">Volver al Taller ERP</a></div><iframe id="tframe" src="../index.html" title="Tienda Borrerix"></iframe>`}
+let ASSETS;
+const upl=async b=>{if(ASSETS===undefined){try{ASSETS=window.claude&&claude.use?await claude.use('assets'):null}catch(err){ASSETS=null}}if(!ASSETS||!b)return null;try{const r=await ASSETS.upload(b);return{id:String(r.id),url:String(r.url||'')}}catch(err){return null}};
+window.addEventListener('message',async e=>{const fr=document.getElementById('tframe');if(!fr||e.source!==fr.contentWindow)return;const m=e.data||{};
+  if(m.type==='borrerix-h'){fr.style.height=Math.max(600,+m.h||0)+'px';return}
+  const reply=o=>fr.contentWindow.postMessage(o,'*');
+  if(m.type==='borrerix-hola'){reply({type:'borrerix-config',cfg:storeCfg()});return}
+  if(m.type!=='borrerix-pedido'||!m.data)return;
+  try{const d=m.data,cl=d.cliente||{},its=Array.isArray(d.items)?d.items:[];
+    const dis=[];for(const x of its){for(const y of (Array.isArray(x.mocks)?x.mocks:[]))dis.push({name:String(y.name||'Maqueta'),mock:true,asset:await upl(y.blob)});for(const y of (Array.isArray(x.files)?x.files:[]))dis.push({name:String(y.name||'diseño'),asset:await upl(y.blob)})}
+    const tel=String(cl.tel||'').replace(/\D/g,'');let c=tel?S.clientes.find(k=>String(k.tel||'').replace(/\D/g,'')===tel):null;
+    if(!c){c={id:uid(),nombre:String(cl.nombre||'Cliente web'),tipo:'Persona',tel:String(cl.tel||''),email:String(cl.email||''),direccion:String(cl.direccion||''),canal:'Web Borrerix'};await put('clientes',c)}else if(cl.direccion&&c.direccion!==String(cl.direccion)){c={...c,direccion:String(cl.direccion)};await put('clientes',c)}
+    const p={id:uid(),num:nextNum(),fecha:hoy(),entrega:String(cl.fecha||''),estado:'Cotización',clienteId:c.id,canal:'Web Borrerix',nicho:'',items:its.map(x=>({productoId:'',d:String(x.d||''),cant:Math.max(1,+x.cant||1),precio:Math.max(0,+x.precio||0),costo:0})),desc:0,pagado:0,notas:[cl.notas,...its.map(x=>x.ficha)].filter(Boolean).map(String).join('\n\n'),disenos:dis,email:String(cl.email||''),web:true,ubicOk:!!d.especial,especial:!!d.especial};
+    await put('pedidos',p);reply({type:'borrerix-ok',num:p.num,sinArchivo:dis.some(x=>!x.asset)})}catch(err){console.error(err);reply({type:'borrerix-err'})}});
+addEventListener('sb-url',()=>{render();const el=$('#mb .dis');if(MODAL==='ped'&&W&&el)el.innerHTML=disHtml()});
+const assetUrl=a=>{if(!a)return '';if(window.SB_URL)return SB_URL(a);const u=String(a.url||'');return /^https:\/\//.test(u)||u.startsWith('/_blob/')?u:'/_blob/'+encodeURIComponent(a.id)};
+
+/* ---------- RENDER ---------- */
+const VIEWS={inicio:['Inicio',vInicio],pedidos:['Pedidos',vPedidos],clientes:['Clientes',vClientes],catalogo:['Catálogo',vCatalogo],inventario:['Inventario',vInventario],gastos:['Gastos',vGastos],nichos:['Nichos',vNichos],ajustes:['Ajustes',vAjustes],precios:['Precios tienda',vPrecios],manual:['Manual',vManual],tienda:['Tienda (vista cliente)',vTienda]};
+function view(){const h=location.hash.slice(1);return VIEWS[h]?h:'inicio'}
+function render(){const v=view(),ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
+  $('#brand').textContent='Taller ERP';
+  $('#nav').innerHTML=Object.entries(VIEWS).map(([k,[l]])=>`<a href="#${k}" class="${k===v?'on':''}">${l}</a>`).join('');
+  document.body.classList.toggle('shop',v==='tienda');
+  if(v==='tienda'){if(!document.getElementById('tframe'))$('#app').innerHTML=vTienda()}
+  else try{$('#app').innerHTML=VIEWS[v][1]()}catch(e){$('#app').innerHTML=`<div class="empty">Error al mostrar esta vista.</div>`;console.error(e)}
+  if(fid&&fid!=='imp'&&!fid.startsWith('cfg-')&&!$('#ov').contains(ae)){const el=document.getElementById(fid);if(el&&$('#app').contains(el)){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}}
+function openM(t,h){$('#mt').textContent=t;$('#mb').innerHTML=h;$('#ov').hidden=false;if(MODAL==='ped')sumPed();$('#mb').querySelector('input,select')?.focus()}
+function closeM(){$('#ov').hidden=true;MODAL=null;W=null}
+
+async function seed(){if(S.pedidos.length||S.productos.length){toast('Ya tienes datos; el ejemplo solo se carga en un taller vacío');return}
+  const d=hoy(),m=d.slice(0,7);const I=[{id:uid(),nombre:'Taza blanca 11oz sublimable',unidad:'un',stock:36,minimo:12,costoUnit:1100,proveedor:'Proveedor ejemplo'},{id:uid(),nombre:'Polera poliéster blanca',unidad:'un',stock:8,minimo:10,costoUnit:2600,proveedor:'Proveedor ejemplo'},{id:uid(),nombre:'Vinilo de corte negro',unidad:'m',stock:12,minimo:3,costoUnit:2500,proveedor:'Proveedor ejemplo'}];
+  const P=[{id:uid(),nombre:'Taza personalizada 11oz',cat:'Tazas',base:1100,impresion:250,otros:150,min:6,insumoId:I[0].id,uso:1,precio:5990},{id:uid(),nombre:'Polera sublimada full color',cat:'Poleras / textil',base:2600,impresion:600,otros:0,min:10,insumoId:I[1].id,uso:1,precio:9990},{id:uid(),nombre:'Etiquetas de tablero eléctrico (set 20)',cat:'Rotulación / señalética',base:0,impresion:0,otros:1500,min:20,insumoId:I[2].id,uso:.3,precio:14990}];
+  const C=[{id:uid(),nombre:'Cliente ejemplo – Familia',tipo:'Persona',canal:'Instagram'},{id:uid(),nombre:'Contratista ejemplo SpA',tipo:'Contratista',canal:'Visita directa'}];
+  const N=[{id:uid(),nombre:'Navidad – tazas con foto',estado:'Probando',inicio:d,inversion:15000,consultas:9},{id:uid(),nombre:'Contratistas – rotulación',estado:'Probando',inicio:d,inversion:8000,consultas:3}];
+  const it=(p,c)=>({productoId:p.id,d:p.nombre,cant:c,precio:p.precio,costo:costoProd(p)});
+  const Pe=[{id:uid(),num:1,fecha:d,entrega:d,estado:'En producción',clienteId:C[0].id,canal:'Instagram',nicho:N[0].id,items:[it(P[0],6)],desc:0,pagado:18000,notas:'Fotos familiares, nombres en dorado',descontado:true},{id:uid(),num:2,fecha:d,entrega:'',estado:'Cotización',clienteId:C[1].id,canal:'Visita directa',nicho:N[1].id,items:[it(P[2],4),it(P[1],6)],desc:5000,pagado:0,notas:'Logo en espalda'}];
+  const G=[{id:uid(),fecha:m+'-01',cat:'Publicidad',monto:15000,desc:'Anuncio Instagram (ejemplo)'}];
+  for(const [c,a] of [['insumos',I],['productos',P],['clientes',C],['nichos',N],['pedidos',Pe],['gastos',G]])for(const o of a)await put(c,o);toast('Datos de ejemplo cargados')}
+async function importar(txt){let d;try{d=JSON.parse(txt)}catch(e){toast('El respaldo no es JSON válido');return}let n=0;
+  for(const c of COLS)for(const o of (Array.isArray(d[c])?d[c]:[])){if(o&&typeof o==='object'){await put(c,{...o,id:String(o.id||uid())});n++}}
+  if(d.ajustes&&typeof d.ajustes==='object'){S.ajustes={...DEF,...d.ajustes};await putCfg()}toast(n+' registros importados')}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(b.closest('.mv')||a==='cons'||a==='stk')e.stopPropagation();
+  if(a==='close')closeM();
+  else if(a==='newPed')edPed();
+  else if(a==='editPed')edPed(id);
+  else if(a==='mv'){const p=JSON.parse(JSON.stringify(byId('pedidos',id)));const i=EST.indexOf(p.estado)+(+b.dataset.d);if(i<0||i>4)return;p.estado=EST[i];await descontar(p);await put('pedidos',p)}
+  else if(a==='canc'){F.canc=!F.canc;render()}
+  else if(a==='addIt'){W.items.push({productoId:'',d:'',cant:1,precio:0,costo:0});$('#mb').innerHTML=fPed();sumPed()}
+  else if(a==='rmIt'){W.items.splice(+b.dataset.i,1);if(!W.items.length)W.items.push({productoId:'',d:'',cant:1,precio:0,costo:0});$('#mb').innerHTML=fPed();sumPed()}
+  else if(a==='savePed')await savePed();
+  else if(a==='delPed'){if(b.dataset.ok){await del('pedidos',W.id);closeM()}else{b.dataset.ok=1;b.textContent='¿Seguro? Toca otra vez'}}
+  else if(a==='cotiz'){const t=cotTexto(W),ta=$('#cotTxt');ta.value=t;ta.hidden=false;try{await navigator.clipboard.writeText(t);toast('Cotización copiada para WhatsApp')}catch(err){ta.select();toast('Selecciona y copia el texto')}}
+  else if(a==='edGen')edGen(b.dataset.col,id);
+  else if(a==='saveGen'){const sp=SPEC[MODAL];if(!String(W[sp.f[0][0]]||'').trim()){toast('Completa: '+sp.f[0][1]);return}const c=MODAL;await put(c,W);closeM();toast('Guardado')}
+  else if(a==='delGen'){if(b.dataset.ok){const c=MODAL;await del(c,W.id);closeM()}else{b.dataset.ok=1;b.textContent='¿Seguro? Toca otra vez'}}
+  else if(a==='usarSug'){W.precio=sugerido(W);const el=$('#mb [data-f="precio"]');if(el)el.value=W.precio;sumProd()}
+  else if(a==='stk'){const i=byId('insumos',id);await put('insumos',{...i,stock:(+i.stock||0)+(+b.dataset.d)})}
+  else if(a==='cons'){const n=byId('nichos',id);await put('nichos',{...n,consultas:(+n.consultas||0)+1})}
+  else if(a==='saveCfg'){for(const k of Object.keys(DEF)){const el=document.getElementById('cfg-'+k);if(el)S.ajustes[k]=k==='negocio'?el.value:(+el.value||0)}await putCfg();toast('Ajustes guardados')}
+  else if(a==='exp'){const t=JSON.stringify(S,null,1);const ta=$('#imp');try{await navigator.clipboard.writeText(t);toast('Respaldo copiado')}catch(err){ta.value=t;ta.select();toast('Copia el texto del recuadro')}}
+  else if(a==='imp'){const t=$('#imp').value.trim();if(t)await importar(t)}
+  else if(a==='seed')await seed();
+  else if(a==='saveT'){S.tienda=JSON.parse(JSON.stringify(TW||tiendaCfg()));TW=null;if(db){try{await db.doc('ajustes/tienda').set(S.tienda)}catch(err){toast('No se pudo guardar');return}}else saveLocal();pushCfg();render();toast('Precios y tallas guardados')}
+  else if(a==='resetT'){TW=null;render();toast('Cambios descartados')}
+  else if(a==='addTl'){const k=b.dataset.k;(TW.tallas[k]=TW.tallas[k]||[]).push(FORMAS[k]?{t:'Nuevo modelo',diam:7,largo:10,imp:9,forma:FORMAS[k][0][0]}:{t:'Nueva',largo:0,ancho:0,manga:0});render()}
+  else if(a==='rmTl'){const k=b.dataset.k;if((TW.tallas[k]||[]).length<=1){toast('Debe quedar al menos una talla');return}TW.tallas[k].splice(+b.dataset.i,1);render()}
+  else if(a==='copyResp'){const t=respTexto(W),ta=$('#respTxt');ta.value=t;ta.hidden=false;try{await navigator.clipboard.writeText(t);toast('Respaldo copiado: pégalo en un correo o WhatsApp')}catch(err){ta.select();toast('Selecciona y copia el texto')}}
+  else if(a==='migrar'){try{await importar(localStorage.getItem(LS)||'{}');localStorage.removeItem(LS);render()}catch(err){}}
+});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='q'){F.q=t.value;render();return}
+  if(t.id==='mes'){F.mes=t.value||hoy().slice(0,7);render();return}
+  if(t.dataset.tp&&TW){setPath(TW,t.dataset.tp,t.dataset.txt?t.value:(t.value===''?0:Math.max(0,+t.value||0)));return}
+  if(t.tagName==='SELECT'&&t.dataset.tp&&TW){setPath(TW,t.dataset.tp,t.value);return}
+  if(!W||!$('#mb').contains(t))return;
+  if(t.dataset.f){W[t.dataset.f]=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?'':+t.value):t.value;sumPed();sumProd()}
+  else if(t.dataset.k){const it=W.items[+t.dataset.i],k=t.dataset.k;
+    if(k==='productoId'){it.productoId=t.value;const p=byId('productos',t.value);if(p){it.d=p.nombre;it.precio=+p.precio||sugerido(p);it.costo=costoProd(p)}$('#mb').innerHTML=fPed()}
+    else it[k]=t.type==='number'?(+t.value||0):t.value;sumPed()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeM()});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
+window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+
+async function init(){loadLocal();render();
+  if(window.SB_LOGIN){$('#mode').textContent='Esperando inicio de sesión…';await window.SB_LOGIN}
+  let d=null;try{if(window.claude&&claude.use)d=await Promise.race([claude.use('db'),new Promise(r=>setTimeout(()=>r(null),10000))])}catch(e){d=null}
+  if(!d){$('#mode').textContent='Guardado solo en este navegador';return}
+  db=d;COLS.forEach(c=>S[c]=[]);S.ajustes={...DEF};$('#mode').textContent='Sincronizando…';render();
+  const to=setTimeout(()=>{$('#mode').textContent='Conexión lenta: reintentando…'},10000);
+  COLS.forEach(c=>db.collection(c).onSnapshot(s=>{clearTimeout(to);S[c]=s.docs.map(x=>{const v=x.data();return{...v,id:v.id||x.id}});$('#mode').textContent='Sincronizado en la nube';render()},()=>toast('Error leyendo '+c)));
+  db.doc('ajustes/general').onSnapshot(s=>{if(s.exists)S.ajustes={...DEF,...s.data()};render()},()=>{});
+  db.doc('ajustes/tienda').onSnapshot(s=>{S.tienda=s.exists?s.data():null;pushCfg();render()},()=>{})}
+init();
+}
+</script>
+</body></html>
