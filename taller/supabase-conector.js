@@ -193,6 +193,18 @@
     return '';
   };
 
+  // Llama a una función de Supabase con la sesión del socio (la función revisa que sea él).
+  window.SB_FN = async (name, body) => {
+    await window.SB_LOGIN;
+    const { data, error } = await sb.functions.invoke(name, { body });
+    if (error) {
+      let msg = error.message || String(error);
+      try { const j = await error.context.json(); msg = j.motivo || j.correo || msg; } catch (e) { /* sigue */ }
+      return { ok: false, motivo: msg };
+    }
+    return data;
+  };
+
   window.claude = Object.freeze({
     use: async name => { await window.SB_LOGIN; return name === 'db' ? db : name === 'assets' ? assets : null; }
   });
