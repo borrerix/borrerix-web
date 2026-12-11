@@ -96,6 +96,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mut)}label>*{marg
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CLP=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Math.round(+n||0));
+const numV=v=>{v=String(v??'').trim();if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(',','.');return +v||0};
 const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const EST=['Cotización','Confirmado','En producción','Listo','Entregado','Cancelado'];
@@ -483,7 +484,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   else if(a==='usarSug'){W.precio=sugerido(W);const el=$('#mb [data-f="precio"]');if(el)el.value=W.precio;sumProd()}
   else if(a==='stk'){const i=byId('insumos',id);await put('insumos',{...i,stock:(+i.stock||0)+(+b.dataset.d)})}
   else if(a==='cons'){const n=byId('nichos',id);await put('nichos',{...n,consultas:(+n.consultas||0)+1})}
-  else if(a==='saveCfg'){for(const k of Object.keys(DEF)){const el=document.getElementById('cfg-'+k);if(el)S.ajustes[k]=k==='negocio'?el.value:(+el.value||0)}await putCfg();toast('Ajustes guardados')}
+  else if(a==='saveCfg'){for(const k of Object.keys(DEF)){const el=document.getElementById('cfg-'+k);if(el)S.ajustes[k]=k==='negocio'?el.value:(numV(el.value))}await putCfg();toast('Ajustes guardados')}
   else if(a==='exp'){const t=JSON.stringify(S,null,1);const ta=$('#imp');try{await navigator.clipboard.writeText(t);toast('Respaldo copiado')}catch(err){ta.value=t;ta.select();toast('Copia el texto del recuadro')}}
   else if(a==='imp'){const t=$('#imp').value.trim();if(t)await importar(t)}
   else if(a==='seed')await seed();
@@ -497,18 +498,18 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='q'){F.q=t.value;render();return}
   if(t.id==='mes'){F.mes=t.value||hoy().slice(0,7);render();return}
-  if(t.dataset.tp&&TW){setPath(TW,t.dataset.tp,t.dataset.txt?t.value:(t.value===''?0:Math.max(0,+t.value||0)));return}
+  if(t.dataset.tp&&TW){setPath(TW,t.dataset.tp,t.dataset.txt?t.value:(t.value===''?0:Math.max(0,numV(t.value))));return}
   if(t.tagName==='SELECT'&&t.dataset.tp&&TW){setPath(TW,t.dataset.tp,t.value);return}
   if(t.id==='c-tin'){const q=byId('cotizaciones',t.value);if(q){const T=tinta();T.juego=+q.precio||0;if(/ml/i.test(q.unidad||'')&&+q.cantidad)T.ml=+q.cantidad;T.prov=(byId('proveedores',q.proveedorId)?.nombre||'')+' ('+(q.fecha||'sin fecha')+')';render();toast('Precio de tinta tomado. Recuerda guardar')}return}
   if(t.id==='c-cot'){const q=byId('cotizaciones',t.value),k=CW.tec;if(q&&CW.t[k]){const v=Math.round(+q.precio/(+q.cantidad||1)),pv=byId('proveedores',q.proveedorId)?.nombre||'';if(k==='sub')CW.t.sub.papel=v;else CW.t[k].precioM=v;CW.t[k].prov=pv;calcSave();render();toast('Precio tomado de '+(pv||'la cotización'))}return}
   if(t.id==='c-src'){const p=byId('productos',t.value);CW=p?calcDe(p):calcNuevo();calcSave();render();return}
-  if(t.dataset.cw&&CW){const k=t.dataset.cw;setPath(CW,k,t.type==='checkbox'?t.checked:t.dataset.txt?t.value:(t.value===''?'':Math.max(0,+t.value||0)));calcSave();calcUpd();return}
-  if(t.dataset.ca){setPath(S.ajustes,t.dataset.ca,t.dataset.txt?t.value:(t.value===''?'':Math.max(0,+t.value||0)));calcUpd();return}
+  if(t.dataset.cw&&CW){const k=t.dataset.cw;setPath(CW,k,t.type==='checkbox'?t.checked:t.dataset.txt?t.value:(t.value===''?'':Math.max(0,numV(t.value))));calcSave();calcUpd();return}
+  if(t.dataset.ca){setPath(S.ajustes,t.dataset.ca,t.dataset.txt?t.value:(t.value===''?'':Math.max(0,numV(t.value))));calcUpd();return}
   if(!W||!$('#mb').contains(t))return;
-  if(t.dataset.f){W[t.dataset.f]=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?'':+t.value):t.value;sumPed();sumProd()}
+  if(t.dataset.f){W[t.dataset.f]=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?'':numV(t.value)):t.value;sumPed();sumProd()}
   else if(t.dataset.k){const it=W.items[+t.dataset.i],k=t.dataset.k;
     if(k==='productoId'){it.productoId=t.value;const p=byId('productos',t.value);if(p){it.d=p.nombre;it.precio=+p.precio||sugerido(p);it.costo=costoProd(p)}$('#mb').innerHTML=fPed()}
-    else it[k]=t.type==='number'?(+t.value||0):t.value;sumPed()}});
+    else it[k]=t.type==='number'?numV(t.value):t.value;sumPed()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeM()});
 $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
 window.addEventListener('hashchange',()=>{render();scrollTo(0,0)});
