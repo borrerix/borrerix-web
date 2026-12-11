@@ -1,42 +1,122 @@
 /* Conector del Taller ERP con Supabase.
    Da al ERP la misma interfaz que usaba dentro de Claude (claude.use('db') y claude.use('assets')),
-   pero guardando en Supabase, y pide iniciar sesión a los socios antes de mostrar los datos. */
+   pero guardando en Supabase, y pide iniciar sesión (con código del celular) antes de mostrar los datos. */
 (() => {
   const C = window.BORRERIX || {};
   if (!C.supabaseUrl || !C.supabaseKey || !window.supabase) return;   // sin config: el ERP queda en modo local
   const sb = supabase.createClient(C.supabaseUrl, C.supabaseKey);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* ---------- inicio de sesión ---------- */
-  function salir() {
-    const b = document.createElement('button');
-    b.textContent = 'Cerrar sesión'; b.className = 'sb-out';
+  /* ---------- inicio de sesión (correo + contraseña + código del celular) ---------- */
+  function barra() {
+    const w = document.createElement('div'); w.className = 'sb-bar';
+    const r = document.createElement('button'); r.textContent = 'Descargar respaldo';
+    r.onclick = () => respaldo(r);
+    const b = document.createElement('button'); b.textContent = 'Cerrar sesión';
     b.onclick = async () => { await sb.auth.signOut(); location.reload(); };
-    document.body.append(b);
+    w.append(r, b); document.body.append(w);
+  }
+  // Pantalla a pantalla dentro de una misma tarjeta.
+  let ov = null;
+  function tarjeta(html) {
+    if (!ov) {
+      ov = document.createElement('div'); ov.className = 'sb-login';
+      const go = () => document.body.append(ov);
+      document.body ? go() : addEventListener('DOMContentLoaded', go);
+    }
+    ov.innerHTML = `<form><img src="logo-b.png" alt="" width="54">${html}<p class="sb-msg" role="alert"></p></form>`;
+    const f = ov.querySelector('form'); setTimeout(() => { const i = f.querySelector('input'); i && i.focus(); }, 0);
+    return f;
+  }
+  const esperar = (f, fn) => new Promise(res => {
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const msg = f.querySelector('.sb-msg'), btn = f.querySelector('button[type=submit]');
+      btn.disabled = true; msg.textContent = 'Revisando…';
+      try { const r = await fn(f); if (r !== undefined) return res(r); msg.textContent = ''; }
+      catch (err) { msg.textContent = err.message || String(err); }
+      btn.disabled = false;
+    };
+  });
+  const CODIGO = `<label>Código de 6 dígitos<input name="c" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>`;
+  async function paso1() {
+    const f = tarjeta(`<h2>Taller ERP</h2><p>Acceso solo para Borrerix.</p>
+      <label>Correo<input type="email" name="e" autocomplete="username" required></label>
+      <label>Contraseña<input type="password" name="p" autocomplete="current-password" required></label>
+      <button type="submit">Entrar</button>`);
+    return esperar(f, async f => {
+      const { data, error } = await sb.auth.signInWithPassword({ email: f.e.value.trim(), password: f.p.value });
+      if (error) throw new Error('Correo o contraseña incorrectos.');
+      return data.session;
+    });
+  }
+  async function paso2() {
+    const { data: aal, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error) throw error;
+    if (aal.currentLevel === 'aal2') return;
+    const { data: fs } = await sb.auth.mfa.listFactors();
+    const ok = (fs.totp || []).find(x => x.status === 'verified');
+    if (ok) {                                     // ya configurado: pedir el código
+      const f = tarjeta(`<h2>Código de verificación</h2><p>Abre la app de códigos (Google Authenticator u otra) y escribe el código de <b>Borrerix</b>.</p>${CODIGO}
+        <button type="submit">Verificar</button><button type="button" class="sb-link">Usar otra cuenta</button>`);
+      f.querySelector('.sb-link').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+      return esperar(f, async f => {
+        const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: ok.id, code: f.c.value.trim() });
+        if (error) throw new Error('Código incorrecto o vencido. Prueba con el código que aparece ahora.');
+        return true;
+      });
+    }
+    // Primera vez: activar la verificación en dos pasos (obligatoria).
+    for (const x of fs.all || []) if (x.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: x.id });
+    const { data: en, error: e2 } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Borrerix taller', issuer: 'Borrerix' });
+    if (e2) throw e2;
+    const f = tarjeta(`<h2>Activa la verificación en dos pasos</h2>
+      <p>Desde ahora, entrar al taller pide también un código del celular. Se hace una sola vez:</p>
+      <ol class="sb-ol"><li>Instala <b>Google Authenticator</b> (o Microsoft Authenticator) en el celular.</li>
+      <li>En la app toca <b>+</b> y escanea este código. Si son varios socios, escanéenlo ahora en cada celular.</li>
+      <li>Escribe abajo el código de 6 dígitos que aparece.</li></ol>
+      <img class="sb-qr" alt="Código QR para la app de códigos" src="${esc(en.totp.qr_code)}">
+      <details><summary>¿No puedes escanear?</summary><p>Elige "Ingresar clave" y escribe: <code>${esc(en.totp.secret)}</code></p></details>
+      ${CODIGO}<button type="submit">Activar</button>`);
+    return esperar(f, async f => {
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: en.id, code: f.c.value.trim() });
+      if (error) throw new Error('Código incorrecto. Revisa que escaneaste el QR de esta pantalla y prueba con el código actual.');
+      return true;
+    });
   }
   window.SB_LOGIN = (async () => {
-    const { data: { session } } = await sb.auth.getSession();
-    if (session) { salir(); return session; }
-    return new Promise(res => {
-      const ov = document.createElement('div');
-      ov.className = 'sb-login';
-      ov.innerHTML = `<form><img src="logo-b.png" alt="" width="54"><h2>Taller ERP</h2><p>Acceso solo para socios de Borrerix.</p>
-        <label>Correo<input type="email" name="e" autocomplete="username" required></label>
-        <label>Contraseña<input type="password" name="p" autocomplete="current-password" required></label>
-        <button type="submit">Entrar</button><p class="sb-msg" role="alert"></p></form>`;
-      const go = () => { document.body.append(ov); ov.querySelector('input').focus(); };
-      document.body ? go() : addEventListener('DOMContentLoaded', go);
-      ov.querySelector('form').onsubmit = async e => {
-        e.preventDefault();
-        const f = e.target, msg = ov.querySelector('.sb-msg'), btn = f.querySelector('button');
-        btn.disabled = true; msg.textContent = 'Entrando…';
-        const { data, error } = await sb.auth.signInWithPassword({ email: f.e.value.trim(), password: f.p.value });
-        btn.disabled = false;
-        if (error) { msg.textContent = 'Correo o contraseña incorrectos.'; return; }
-        ov.remove(); salir(); res(data.session);
-      };
-    });
+    let { data: { session } } = await sb.auth.getSession();
+    if (!session) session = await paso1();
+    for (;;) {
+      try { await paso2(); break; }
+      catch (err) {                               // error de red u otro: mostrarlo y reintentar
+        const f = tarjeta(`<h2>No se pudo verificar</h2><p>${esc(err.message || err)}</p><button type="submit">Reintentar</button>`);
+        await esperar(f, async () => true);
+      }
+    }
+    if (ov) { ov.remove(); ov = null; }
+    barra();
+    return (await sb.auth.getSession()).data.session;
   })();
+
+  /* ---------- respaldo: todo el taller en un archivo ---------- */
+  async function respaldo(btn) {
+    const t = btn.textContent; btn.disabled = true; btn.textContent = 'Preparando…';
+    try {
+      const rows = []; let from = 0;
+      for (;;) {
+        const { data, error } = await sb.from('docs').select('col,id,data,updated_at').order('col').order('id').range(from, from + 999);
+        if (error) throw error;
+        rows.push(...data); if (data.length < 1000) break; from += 1000;
+      }
+      const blob = new Blob([JSON.stringify({ borrerix: 'respaldo taller', fecha: new Date().toISOString(), registros: rows.length, docs: rows }, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = `respaldo-borrerix-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      btn.textContent = `Listo (${rows.length} registros)`;
+    } catch (e) { btn.textContent = 'No se pudo descargar'; }
+    setTimeout(() => { btn.textContent = t; btn.disabled = false; }, 3000);
+  }
 
   /* ---------- base de datos con la forma que usa el ERP ---------- */
   const subs = {};                         // 'c:pedidos' o 'd:ajustes/general' → [funciones]
@@ -124,6 +204,11 @@
 .sb-login label{display:grid;gap:4px;font-size:13px;font-weight:600}.sb-login input{min-height:44px;border-radius:10px;border:1px solid #262842;background:#0d0d1a;color:#eceefa;padding:8px 12px;font:inherit}
 .sb-login button{min-height:44px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
 .sb-login .sb-msg{color:#ff8a8a;min-height:1.2em}
-.sb-out{position:fixed;left:12px;bottom:12px;z-index:50;font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid #262842;background:#161729;color:#9ea2bf;cursor:pointer}`;
+.sb-login{overflow:auto}.sb-login form{margin:auto}.sb-login .sb-link{background:none;color:#9ea2bf;font-weight:500;min-height:32px}
+.sb-ol{margin:0;padding-left:20px;color:#c9cbe0;font-size:14px;display:grid;gap:6px}
+.sb-qr{width:190px;height:190px;justify-self:center;background:#fff;border-radius:12px;padding:8px}
+.sb-login details{font-size:13px;color:#9ea2bf}.sb-login code{word-break:break-all;color:#eceefa}
+.sb-login input[name=c]{font-size:22px;letter-spacing:.3em;text-align:center}
+.sb-bar{position:fixed;left:12px;bottom:12px;z-index:50;display:flex;gap:6px}.sb-bar button{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid #262842;background:#161729;color:#9ea2bf;cursor:pointer}`;
   document.head.append(st);
 })();
