@@ -339,6 +339,8 @@ function vProveedores(){const comp=comparativo(),ofs=S.cotizaciones.filter(ofert
 
 /* ---------- CALCULADORA ---------- */
 let CW=null;const CKEY='borrerix-calc';
+const EQDEF=[{nombre:'Plancha combo 15 en 1 (220 V)',valor:'',vida:3,horasMes:40,luz:150},{nombre:'Cortadora Cricut Maker',valor:'',vida:5,horasMes:20,luz:10},{nombre:'Impresora Epson L4360',valor:'',vida:3,horasMes:20,luz:3}];
+const equipos=()=>{if(!Array.isArray(S.ajustes.equipos))S.ajustes.equipos=EQDEF.map((e,i)=>({id:'eq'+i,...e}));return S.ajustes.equipos};
 const nz=x=>+x||0;
 function calcNuevo(){const A=S.ajustes;return{nombre:'',cat:'',cant:1,base:0,impresion:0,otros:0,merma:nz(A.merma),min:0,prep:0,manoHora:nz(A.manoHora),eq:{},fijos:true,margen:nz(A.margen),comision:0,precio:'',prodId:''}}
 function calcDe(p){const A=S.ajustes;if(p.calc)return{...calcNuevo(),...JSON.parse(JSON.stringify(p.calc)),nombre:p.nombre||'',cat:p.cat||'',precio:p.precio??'',prodId:p.id};
@@ -348,12 +350,12 @@ function calcSave(){try{localStorage.setItem(CKEY,JSON.stringify(CW))}catch(e){}
 const depHora=e=>{const h=nz(e.vida)*12*nz(e.horasMes);return h?nz(e.valor)/h:0};
 function calcDesg(c){const A=S.ajustes,cant=Math.max(1,Math.round(nz(c.cant))||1);
   const mat=nz(c.base)+nz(c.impresion)+nz(c.otros),merma=mat*nz(c.merma)/100,minU=nz(c.min)+nz(c.prep)/cant,mano=minU/60*nz(c.manoHora);
-  const eqs=(A.equipos||[]).map(e=>{const m=nz((c.eq||{})[e.id]),dep=depHora(e),luz=nz(e.luz);return{e,m,dep,luz,monto:m/60*(dep+luz)}}).filter(x=>x.m>0);
+  const eqs=equipos().map(e=>{const m=nz((c.eq||{})[e.id]),dep=depHora(e),luz=nz(e.luz);return{e,m,dep,luz,monto:m/60*(dep+luz)}}).filter(x=>x.m>0);
   const equipo=eqs.reduce((a,x)=>a+x.monto,0),fijosMes=(A.fijos||[]).reduce((a,f)=>a+nz(f.monto),0),piezas=nz(A.piezasMes);
   const fijo=c.fijos!==false&&piezas?fijosMes/piezas:0,costo=mat+merma+mano+equipo+fijo,com=Math.min(90,nz(c.comision))/100;
   const precioCon=m=>Math.ceil(costo*(1+m/100)/(1-com)/100)*100,gan=p=>p*(1-com)-costo;
   return{cant,mat,merma,minU,mano,eqs,equipo,fijosMes,piezas,fijo,costo,com,sug:precioCon(nz(c.margen)),precioCon,gan}}
-function vCalc(){const c=calcLoad(),A=S.ajustes,eqs=A.equipos||[],fj=A.fijos||[];
+function vCalc(){const c=calcLoad(),A=S.ajustes,eqs=equipos(),fj=A.fijos||[];
   const ni=(p,v,extra='')=>`<input type="number" min="0" step="any" id="cw-${p}" data-cw="${p}" value="${esc(v)}" ${extra}>`;
   const ai=(p,v,txt)=>`<input ${txt?'':'type="number" min="0" step="any"'} id="ca-${p}" data-ca="${p}" ${txt?'data-txt="1"':''} value="${esc(v)}">`;
   const src=[...S.productos].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')).map(p=>({v:p.id,l:p.nombre}));
@@ -369,12 +371,12 @@ function vCalc(){const c=calcLoad(),A=S.ajustes,eqs=A.equipos||[],fj=A.fijos||[]
   </div><aside class="box cres" id="cres"></aside></div>
   <h3 style="margin:26px 0 4px;font-size:20px">Equipos y costos fijos del taller</h3><p class="mut" style="margin:0 0 10px;max-width:860px">Esto se configura una vez y lo usan todos los productos. Recuerda tocar <b>Guardar equipos y costos fijos</b>.</p>
   <div class="grid2"><div class="box"><h3>Equipos del taller</h3><div class="scroll"><table class="pt"><thead><tr><th>Equipo</th><th>Valor de compra ($)</th><th>Vida útil (años)</th><th>Horas de uso al mes</th><th>Luz ($/hora)</th><th>Depreciación por hora</th><th></th></tr></thead><tbody>${eqs.map((e,i)=>`<tr><td>${ai(`equipos.${i}.nombre`,e.nombre,1)}</td><td>${ai(`equipos.${i}.valor`,e.valor)}</td><td>${ai(`equipos.${i}.vida`,e.vida)}</td><td>${ai(`equipos.${i}.horasMes`,e.horasMes)}</td><td>${ai(`equipos.${i}.luz`,e.luz)}</td><td class="num" id="dep-${i}">${CLP(depHora(e))}</td><td><button class="sm" data-act="cRmEq" data-i="${i}" aria-label="Quitar equipo">✕</button></td></tr>`).join('')}</tbody></table></div><button class="sm" data-act="cAddEq" style="margin-top:8px">+ Equipo</button>
-   <p class="mut cnote">Depreciación por hora = valor ÷ (años × 12 × horas al mes). Ejemplo: una plancha de $300.000 que dura 3 años usándola 40 horas al mes cuesta $208 por hora de uso.</p></div>
+   <p class="mut cnote">Vienen precargados la plancha, la Cricut y la Epson con su luz estimada (kWh a unos $245, Enel 2026). Falta poner lo que pagaron por cada uno. Depreciación por hora = valor ÷ (años × 12 × horas al mes). Ejemplo: una plancha de $300.000 que dura 3 años usándola 40 horas al mes cuesta $208 por hora de uso.</p></div>
    <div class="box"><h3>Costos fijos mensuales</h3><div class="scroll"><table class="pt"><thead><tr><th>Concepto</th><th>Monto al mes ($)</th><th></th></tr></thead><tbody>${fj.map((f,i)=>`<tr><td>${ai(`fijos.${i}.nombre`,f.nombre,1)}</td><td>${ai(`fijos.${i}.monto`,f.monto)}</td><td><button class="sm" data-act="cRmFj" data-i="${i}" aria-label="Quitar costo fijo">✕</button></td></tr>`).join('')}</tbody></table></div><button class="sm" data-act="cAddFj" style="margin-top:8px">+ Costo fijo</button>
    <div class="fg" style="margin-top:12px"><label>Piezas que esperan producir al mes${ai('piezasMes',A.piezasMes??'')}</label></div><p class="mut cnote" id="fjres"></p></div></div>
   <div class="acts"><button class="pri" data-act="cSaveCfg">Guardar equipos y costos fijos</button></div>`}
 function calcUpd(){const el=document.getElementById('cres');if(!el)return;const c=CW,d=calcDesg(c),A=S.ajustes;
-  (A.equipos||[]).forEach((e,i)=>{const x=document.getElementById('dep-'+i);if(x)x.textContent=CLP(depHora(e))});
+  equipos().forEach((e,i)=>{const x=document.getElementById('dep-'+i);if(x)x.textContent=CLP(depHora(e))});
   const fr=document.getElementById('fjres');if(fr)fr.innerHTML=`Total del mes <b>${CLP(d.fijosMes)}</b>${d.piezas?` ÷ ${esc(d.piezas)} piezas = <b>${CLP(d.fijosMes/d.piezas)}</b> por pieza`:' · Indica cuántas piezas producen al mes para repartirlo.'}`;
   const filas=[['Pieza en blanco',nz(c.base)],['Impresión',nz(c.impresion)],['Otros insumos',nz(c.otros)],[`Merma ${esc(nz(c.merma))}%`,d.merma],[`Mano de obra · ${Math.round(d.minU*10)/10} min a ${CLP(c.manoHora)}/h`,d.mano],
    ...d.eqs.map(x=>[`${esc(x.e.nombre||'Equipo')} · ${esc(x.m)} min (desgaste ${CLP(x.dep)}/h + luz ${CLP(x.luz)}/h)`,x.monto]),[c.fijos!==false?(d.piezas?'Costos fijos (su parte)':'Costos fijos: falta piezas al mes'):'Costos fijos (no incluidos)',d.fijo]].filter(r=>r[1]>0||/fijos/.test(r[0]));
@@ -425,7 +427,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
   if(a==='copySol'){const t=solTexto(byId('solicitudes',id));try{await navigator.clipboard.writeText(t);toast('Copiado: pégalo en Claude')}catch(err){openM('Texto para Claude',`<textarea rows="14" style="width:100%" readonly>${esc(t)}</textarea><div class="acts"><button data-act="close">Cerrar</button></div>`);toast('Selecciona y copia el texto')}return}
   if(a==='close')closeM();
   else if(a==='cNuevo'){CW=calcNuevo();calcSave();render();toast('Simulación nueva')}
-  else if(a==='cAddEq'){(S.ajustes.equipos=S.ajustes.equipos||[]).push({id:uid(),nombre:'',valor:'',vida:3,horasMes:40,luz:''});render()}
+  else if(a==='cAddEq'){equipos().push({id:uid(),nombre:'',valor:'',vida:3,horasMes:40,luz:''});render()}
   else if(a==='cRmEq'){S.ajustes.equipos.splice(+b.dataset.i,1);render()}
   else if(a==='cAddFj'){(S.ajustes.fijos=S.ajustes.fijos||[]).push({nombre:'',monto:''});render()}
   else if(a==='cRmFj'){S.ajustes.fijos.splice(+b.dataset.i,1);render()}
