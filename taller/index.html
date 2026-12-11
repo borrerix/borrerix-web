@@ -360,7 +360,7 @@ function tecForm(c){const k=c.tec||'',x=c.t[k]||{},ni=(p,v,ex='')=>`<input type=
   return`<div class="fg"><label>Impresión por unidad ($)${ni('impresion',c.impresion)}</label></div>`}
 const TCAT={logo:{l:'Logos, insignias o textos',c:'10–20 % de la hoja',min:1500,max:2500},medio:{l:'Estampados medianos (poleras, tazas)',c:'40–60 % de la hoja',min:700,max:1200},lleno:{l:'Página completa o fondos oscuros',c:'80–100 % de la hoja',min:300,max:500}};
 const catDe=x=>TCAT[x.cat]?x.cat:(x.cob!=null&&x.cob!==''?(nz(x.cob)<=25?'logo':nz(x.cob)<=65?'medio':'lleno'):'medio');
-const tinta=()=>{const t=S.ajustes.tinta;if(!t||typeof t!=='object')S.ajustes.tinta={juego:'',ml:400,mlHoja:1,prov:''};return S.ajustes.tinta};
+const tinta=()=>{const t=S.ajustes.tinta;if(!t||typeof t!=='object')S.ajustes.tinta={juego:24000,ml:400,prov:''};else if(!nz(t.juego))t.juego=24000;return S.ajustes.tinta};
 const tintaMl=()=>{const t=tinta();return nz(t.ml)?nz(t.juego)/nz(t.ml):0};
 const rinde=cat=>Math.round(TCAT[cat].min*(nz(tinta().ml)||400)/400);
 const tintaHoja=cat=>{const r=rinde(cat);return r?nz(tinta().juego)/r:0};
