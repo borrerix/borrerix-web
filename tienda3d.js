@@ -4,16 +4,17 @@ var Tienda3D=(()=>{
 const T=Polera3D.T(),PI=Math.PI,{sin,cos,sqrt,abs,min,max,exp,hypot,pow}=Math;
 const lim=(v,a,b)=>max(a,min(b,v)),paso=(a,b,v)=>{v=lim((v-a)/(b-a),0,1);return v*v*(3-2*v)},mez=(a,b,t)=>a+(b-a)*t;
 const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const perla=c=>/^#f{6}$/i.test(c)?'#f7fbff':c;
 let R=null,esc,cam,sol,env,suelo,grupo,V3,M4,roto=false;
 function inicia(){if(R||roto)return !roto;try{R=new T.R({canvas:lienzo(8,8),alpha:true,antialias:true,preserveDrawingBuffer:true})}catch(e){roto=true;return false}
- R.outputColorSpace='srgb';R.toneMapping=7;R.shadowMap.enabled=true;R.shadowMap.type=2;R.setPixelRatio(1);
+ R.outputColorSpace='srgb';R.toneMapping=1;R.toneMappingExposure=1.06;R.shadowMap.enabled=true;R.shadowMap.type=2;R.setPixelRatio(1);
  R.domElement.addEventListener('webglcontextlost',()=>{roto=true;api.alPerder&&api.alPerder()});
  esc=new T.Escena();cam=new T.Cam(20,1,10,1500);V3=cam.position.constructor;M4=cam.projectionMatrix.constructor;
  esc.environment=new T.Pmrem(R).fromScene(new T.Sala(),.04).texture;
- env=new T.Hemi('#ffffff','#a9a6b8',.7);esc.add(env);
+ env=new T.Hemi('#ffffff','#d6d6d6',.8);esc.add(env);
  sol=new T.Dir('#ffffff',1.9);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);sol.shadow.radius=6;sol.shadow.normalBias=.35;sol.shadow.bias=-.001;esc.add(sol,sol.target);
- const con=new T.Dir('#dfe4ff',.7);con.position.set(90,40,-110);esc.add(con);
- const c=lienzo(128,128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(20,20,35,.5)');g.addColorStop(.5,'rgba(20,20,35,.17)');g.addColorStop(1,'rgba(20,20,35,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
+ const con=new T.Dir('#dcdcdc',.7);con.position.set(90,40,-110);esc.add(con);
+ const c=lienzo(128,128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(24,24,24,.28)');g.addColorStop(.5,'rgba(24,24,24,.1)');g.addColorStop(1,'rgba(24,24,24,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
  suelo=new T.Malla(new T.Plano(1,1),new T.Basico({map:new T.Tex(c),transparent:true,depthWrite:false}));suelo.rotation.x=-PI/2;esc.add(suelo);
  grupo=new T.Grupo();esc.add(grupo);return true}
 
@@ -173,8 +174,8 @@ const api={
  lista:inicia,ok:()=>!roto,
  // o: {id,clave,sh,cil,color,rot,rots,W,H,px,pad,pie,pinta(x,lado,pieza)}
  dibuja(o){if(!inicia())return null;const d=pieza(o.id,o.clave,o.sh,o.cil);
-  if(o.pinta)for(const l of d.lados){const{cv,t}=d.tex[l],x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle=o.color;x.fillRect(0,0,cv.width,cv.height);x.setTransform(d.k,0,0,d.k,-d.rect.x0*d.k,-d.rect.y0*d.k);o.pinta(x,l,d);d.deco&&d.deco(x,l,o.color);t.needsUpdate=true}
-  const cl=clar(o.color),tap=cl>.72?'#2b2e35':'#d5d8de';for(const m of d.m){const q=m.quien;if(q==='tex')continue;m.color.set(q==='liso'?o.color:q==='tapa'?tap:q==='bombilla'?'#eceef2':q==='cordon'?(cl>.72?'#e9e9ec':'#f2f2f4'):q==='metal'||q==='acero'?'#c9ccd2':q)}
+  if(o.pinta)for(const l of d.lados){const{cv,t}=d.tex[l],x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle=perla(o.color);x.fillRect(0,0,cv.width,cv.height);x.setTransform(d.k,0,0,d.k,-d.rect.x0*d.k,-d.rect.y0*d.k);o.pinta(x,l,d);d.deco&&d.deco(x,l,o.color);t.needsUpdate=true}
+  const cl=clar(o.color),tap=cl>.72?'#2b2e35':'#d5d8de';for(const m of d.m){const q=m.quien;if(q==='tex')continue;m.color.set(q==='liso'?perla(o.color):q==='tapa'?tap:q==='bombilla'?'#eceef2':q==='cordon'?(cl>.72?'#e9e9ec':'#f2f2f4'):q==='metal'||q==='acero'?'#c9ccd2':q)}
   // las prendas claras se iluminan más de lado para que no se pierdan sobre fondo claro
   const s=max(d.caja[3]-d.caja[0],d.caja[4]-d.caja[1]);sol.position.set(-s*(.75+.35*cl),s*(d.corta?.5:1.05),s*(1.25-.25*cl));sol.intensity=d.loza?.95:mez(1.45,1.7,cl);env.intensity=d.loza?.2:mez(.45,.34,cl);esc.environmentIntensity=d.loza?.62:mez(.5,.36,cl);
   const k=s*.95;Object.assign(sol.shadow.camera,{left:-k,right:k,top:k,bottom:-k,near:s*.3,far:s*4});sol.shadow.camera.updateProjectionMatrix();sol.shadow.normalBias=s*.012;

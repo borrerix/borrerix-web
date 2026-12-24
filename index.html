@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Borrerix, versión minimalista: la prenda es la protagonista, un solo color de acento y mucho aire. */
-:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--card:#f5f5f7;--mag:#5b34dc;--cya:#5b34dc;--yel:#8f5b00;--ok:#15803d;--bad:#c4231c;--f:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
+:root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--mut:#6e6e73;--line:#d5d5d5;--card:#f5f5f7;--mag:#5b34dc;--cya:#5b34dc;--yel:#8f5b00;--ok:#15803d;--bad:#c4231c;--f:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);letter-spacing:-.011em;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -34,9 +34,9 @@ main{padding-block:0 96px}
 .step{padding-top:clamp(60px,8vw,96px)}.step h2,.cart>h2{font-size:clamp(25px,3.2vw,34px);letter-spacing:-.022em;line-height:1.15;margin-bottom:clamp(20px,2.6vw,28px);text-wrap:balance}.step h2 i{font-style:normal;color:#86868b}
 .n{display:none}
 .prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.pr{padding:20px 16px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;border-radius:22px;border:2px solid transparent;background:var(--card)}
+.pr{padding:20px 16px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;border-radius:22px;border:2px solid transparent;background:#eaebed}
 .pr img{width:100%;height:170px;object-fit:contain;margin-bottom:12px}
-.pr b{font-size:17px;font-weight:600;letter-spacing:-.02em}.pr small{color:var(--mut);font-size:14px;font-weight:400}
+.pr b{font-size:17px;font-weight:600;letter-spacing:-.02em}.pr small{color:#55555b;font-size:14px;font-weight:400}
 .pr:hover{border-color:var(--line)}.pr.on{border-color:var(--mag)}
 .esp{margin-top:16px}.espb{width:100%;display:flex;align-items:center;gap:16px;text-align:left;padding:24px 28px;border-radius:22px;border:0;background:var(--card)}
 .espi{display:none}.espb b{font-size:17px;font-weight:600;letter-spacing:-.02em;display:block}.espb small{color:var(--mut);font-size:15px;font-weight:400}.espc{margin-left:auto;white-space:nowrap;color:var(--mag);font-weight:500}
@@ -60,7 +60,7 @@ main{padding-block:0 96px}
 .sws{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0}.sw{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid rgb(0 0 0/.18)}.sw.on{outline:2px solid var(--mag);outline-offset:3px}
 .zl{font-size:17px;font-weight:600;letter-spacing:-.02em;margin:20px 0 12px}
 .zs{display:flex;flex-wrap:wrap;gap:8px}.zs button{min-height:44px;font-size:15px;padding:0 16px}.zs button.on{border-color:var(--mag);box-shadow:inset 0 0 0 1px var(--mag);color:var(--mag)}
-.fig{position:relative;height:clamp(360px,56vw,580px);background:var(--card);border-radius:28px;margin-top:20px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;border-radius:28px}
+.fig{position:relative;height:clamp(360px,56vw,580px);background:#eaebed;border-radius:28px;margin-top:20px}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;border-radius:28px}
 .hint{font-size:14px;color:var(--mut);margin:12px 0 0}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:18px;margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}.stats div{font-size:14px;color:var(--mut)}.stats b{display:block;font-size:17px;font-weight:600;color:var(--ink)}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:14px;font-size:16px}.ctl input[type=range]{width:min(190px,100%);accent-color:var(--mag)}.ctl label{display:flex;gap:10px;align-items:center;min-height:44px}
@@ -138,7 +138,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CLP=n=>new Intl.NumberFormat('es-CL',{style:'currency',currency:'CLP',maximumFractionDigits:0}).format(Math.round(+n||0));
 const cm=n=>(+n).toFixed(1).replace('.',',');
-const SW=[['Blanco','#ffffff'],['Gris claro','#d9dbe0'],['Amarillo','#f7d23e'],['Rosado','#f4a7c8'],['Celeste','#9fd3f0'],['Rojo','#c62828'],['Azul marino','#1f2a55'],['Negro','#141414']];
+const SW=[['Blanco','#ffffff'],['Gris','#9a9da2'],['Amarillo','#f7d23e'],['Rosado','#f4a7c8'],['Celeste','#9fd3f0'],['Rojo','#c62828'],['Azul marino','#1f2a55'],['Negro','#141414']];
 const TEC={
  sub:{n:'Sublimación',d:'La tinta se funde en tela de poliéster o en productos con recubrimiento sublimable. Colores vivos y no se siente al tacto. No imprime blanco: lo blanco toma el color del producto.',min:150,ok:200,ck:['prenda','res','area','trim','white','mirror']},
  dtf:{n:'DTF textil',d:'Film impreso que se plancha sobre cualquier tela y color, incluso algodón oscuro. Necesita bordes definidos: sombras y difuminados salen como manchas.',min:200,ok:300,mm:1,ck:['res','area','trim','bg','soft','fine']},
@@ -446,9 +446,10 @@ function scene3(x,W,H,o){const sh=shape('f'),m=med(),col=P.id==='lamina'?'#f4f6f
   for(const[id,z]of Object.entries(sh.z)){if(!P.wrap&&z.v!==l||!!z.lib!==lib)continue;const on=sel&&sel.zone===id,e=en(z,id);c.setLineDash(on?[6*g,4*g]:[3*g,4*g]);c.lineWidth=(on?1.8:.9)*g;c.strokeStyle=on?cya:'rgba(125,128,145,.75)';for(const k of vs)c.strokeRect(z.cx-z.w/2+k+e[0],z.cy-z.h/2+e[1],z.w,z.h)}c.setLineDash([]);
   if(sel){const z=sh.z[sel.zone];if(z&&(P.wrap||z.v===l)){const D=sel.D,e=en(z,sel.zone);for(const k of vs){c.save();c.translate(z.cx+sel.ox+k+e[0],z.cy+sel.oy+e[1]);c.rotate((sel.rot||0)*Math.PI/180);c.lineWidth=1.8*g;c.strokeStyle='#9b3dff';c.strokeRect(-D.pw/2,-D.ph/2,D.pw,D.ph);c.restore()}}}};
  try{r=Tienda3D.dibuja({id:P.id,clave:[P.id,ESTI,JSON.stringify(m)].join('|'),sh,cil,color:col,rot,rots:o.guides?(P.r&&!P.wrap?[0]:[0,Math.PI]):null,W,H,px:x.getTransform().a||1,pad:o.pad3??(o.guides?18:o.pad??20),pie:o.guides?24:o.pie||0,pinta})}catch(e){console.error(e);r=null}
- if(!r){D3=false;return null}x.drawImage(r.cv,0,0,W,H);
+ if(!r){D3=false;return null}x.save();x.shadowColor='rgba(24,24,24,.7)';x.shadowBlur=1.6*(x.getTransform().a||1);x.drawImage(r.cv,0,0,W,H);x.restore();   // contorno para que lo blanco no se pierda en el fondo
+ 
  if(o.guides){const SH={largo:'largo',ancho:P.g==='polera'||P.g==='poleron'?'pecho':P.g==='mono'?'cintura':'ancho',manga:'manga'},txt=P.wrap?`${m.t}: ${cm(cil.A)} cm de vuelta × ${cm(cil.L)} cm de alto`:P.r?`${cm(m.ancho)} × ${cm(m.largo)} cm`:`Talla ${m.t}: `+(MEDL[P.g]||[]).map(([k])=>`${SH[k]} ${cm(m[k])}`).join(' · ')+' cm';
-  let fs=12;x.fillStyle='#6e6e73';x.textAlign='center';do x.font=`500 ${fs}px Inter,sans-serif`;while(x.measureText(txt).width>W-16&&--fs>9);x.fillText(txt,W/2,H-10)}
+  let fs=12;x.fillStyle='#55555b';x.textAlign='center';do x.font=`500 ${fs}px Inter,sans-serif`;while(x.measureText(txt).width>W-16&&--fs>9);x.fillText(txt,W/2,H-10)}
  return{s:1,X0:0,Y0:0,sh,d3:1,inv:(X,Y)=>{const h=r.toca(X,Y);if(!h||h.x==null)return[1e4,1e4];return[h.x,h.y,h.lado]}}}
 const lado3=a=>Math.cos(a)>=0?'f':'b';
 function giraA(v){const q=v==='b'?Math.PI:0;let d=(q-ROT)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const de=ROT,t0=performance.now(),id=++giro;if(Math.abs(d)<.01||matchMedia('(prefers-reduced-motion:reduce)').matches){ROT=q;requestAnimationFrame(draw);return}
@@ -655,4 +656,4 @@ if(EMB){const post=()=>parent.postMessage({type:'borrerix-h',h:document.document
 render();
 }
 </script>
-<script defer src="fiesta/polera3d.js?v=2"></script><script defer src="tienda3d.js?v=3" onload="en3D(true)" onerror="en3D(false)"></script></body></html>
+<script defer src="fiesta/polera3d.js?v=3"></script><script defer src="tienda3d.js?v=4" onload="en3D(true)" onerror="en3D(false)"></script></body></html>
