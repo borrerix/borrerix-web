@@ -85,6 +85,7 @@ main{padding-block:0 96px}
 .done{background:var(--card);border-radius:28px;padding:28px;margin-top:20px}
 .comp{margin-top:16px;border:1px solid var(--line);border-radius:22px;padding:24px;background:#fff}.comp .mk{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}.comp .mk img{width:min(220px,46%);border-radius:16px;background:var(--card)}.comp pre{white-space:pre-wrap;font:15px/1.5 var(--f);background:var(--card);border-radius:16px;padding:18px;margin:10px 0 0}
 .note{font-size:14px;color:var(--mut);margin-top:72px;padding-top:20px;border-top:1px solid var(--line)}
+.wa{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 20px 0 16px;border-radius:980px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 18px rgba(24,24,24,.12);text-decoration:none;font-weight:500}.wa:hover{border-color:#86868b}.wa svg{width:22px;height:22px;color:var(--mag)}.wa[hidden]{display:none}@media(max-width:560px){.wa{width:52px;height:52px;padding:0;justify-content:center}.wa span{display:none}.wa svg{width:26px;height:26px}}body{padding-bottom:64px}.done a{color:var(--mag)}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:14px 22px;border-radius:980px;z-index:30;max-width:92vw}.toast button{margin-left:14px;min-height:36px;background:none;border:0;color:#b9a4ff;padding:0 6px}
 @media(max-width:560px){.prods{grid-template-columns:1fr 1fr;gap:12px}.pr{padding:14px 10px 18px}.pr img{height:116px;margin-bottom:8px}.pr b{font-size:17px}.pr small{font-size:14px}.quote{padding:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
@@ -130,6 +131,7 @@ main{padding-block:0 96px}
  <div class="acts"><button class="pri" id="send">Enviar pedido</button><span class="mut" style="font-size:13px;align-self:center;max-width:520px">Antes de producir te contactamos para confirmar la ubicación y el precio final. Si algo no se puede hacer como lo ubicaste, te proponemos el ajuste.</span></div><div id="sent"></div></section>
 <p class="note">Envíos a todo Chile. Los precios son estimados y los confirma el taller. Las revisiones se calculan en tu navegador; al enviar, tus diseños y datos llegan al taller Borrerix.</p>
 </main>
+<a class="wa" id="wa" href="https://wa.me/56986403785?text=Hola%20Borrerix%2C%20quiero%20personalizar%20un%20producto." target="_blank" rel="noopener" aria-label="Escribir a Borrerix por WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/></svg><span>WhatsApp</span></a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
@@ -545,7 +547,8 @@ function render(){
 const reanalyze=()=>{files.forEach(analyze);render()};
 
 /* ---------- pedido ---------- */
-const CART=[],EMB=window.parent!==window;let DONE=null,SENDT=0;
+const CART=[],EMB=window.parent!==window;$('#wa').hidden=EMB;   // dentro del taller no hace falta
+let DONE=null,SENDT=0;
 /* Versión web: si hay config de Supabase, los pedidos se guardan directo allí */
 const SBC=(()=>{const c=window.BORRERIX||{};try{return !EMB&&c.supabaseUrl&&c.supabaseKey&&window.supabase?supabase.createClient(c.supabaseUrl,c.supabaseKey,{auth:{persistSession:false}}):null}catch(e){return null}})();
 if(SBC)SBC.from('docs').select('data').eq('col','ajustes').eq('id','tienda').maybeSingle().then(({data})=>{if(data&&data.data)setCfg(data.data)},()=>{});
@@ -571,7 +574,7 @@ function entrega(){if(ENV==='retiro')return{txt:'Entrega: retiro a convenir',dir
  const dir=`${d.cal} ${d.num}${d.tip!=='Casa'?`, ${d.tip==='Departamento'?'depto.':'of.'} ${d.dep}`:''}, ${d.com}, Región ${d.reg}`;
  return{txt:`Entrega: despacho a domicilio (${d.tip.toLowerCase()})\nDirección: ${dir}${d.ref?`\nReferencia: ${d.ref}`:''}`,dir}}
 function comprobante(num,items,cli,demoMode){const tot=items.reduce((a,c)=>a+c.unit*c.cant,0);
- return `<div class="done"><b>${demoMode?'Vista de demostración: así se vería tu comprobante.':`¡Pedido #${esc(num)} recibido!`}</b> <span class="mut">${demoMode?'Dentro de la tienda Borrerix este botón envía el pedido al taller.':'Te escribiremos por WhatsApp para confirmar la ubicación, el precio y la fecha de entrega.'+(cli.email?' El respaldo llegará a '+esc(cli.email)+'.':'')}</span></div>
+ return `<div class="done"><b>${demoMode?'Vista de demostración: así se vería tu comprobante.':`¡Pedido #${esc(num)} recibido!`}</b> <span class="mut">${demoMode?'Dentro de la tienda Borrerix este botón envía el pedido al taller.':'Te escribiremos por WhatsApp para confirmar la ubicación, el precio y la fecha de entrega.'+(cli.email?' El respaldo llegará a '+esc(cli.email)+'.':'')}</span>${demoMode?'':` <a href="https://wa.me/56986403785?text=${encodeURIComponent('Hola Borrerix, les escribo por mi pedido #'+num+'.')}" target="_blank" rel="noopener">Escribirnos por WhatsApp</a>`}</div>
  <div class="comp"><h3 style="font-size:18px">Comprobante de tu pedido${num?' #'+esc(num):''}</h3><p class="mut" style="margin:4px 0 0;font-size:14px">${esc(cli.nombre)} · ${esc(cli.tel)}${cli.fecha?' · para el '+esc(cli.fecha):''}</p>${cli.entrega?`<pre>${esc(cli.entrega)}</pre>`:''}
  ${items.map(c=>`<div class="mk">${c.mocks.map(m=>`<img src="${m.url}" alt="Maqueta ${vName(m.v)}">`).join('')}</div><pre>${esc(c.ficha.replace(/Precio estimado:.*$/m,`Precio estimado: ${CLP(c.unit)} por unidad × ${c.cant} = ${CLP(c.unit*c.cant)}`))}</pre>`).join('')}
  <p style="margin:12px 0 0"><b>Total estimado: ${CLP(tot)}</b></p><p class="mut" style="font-size:13px;margin:6px 0 0">Producimos tal como lo ubicaste una vez que lo confirmemos contigo. Si algo no se puede hacer así, te proponemos el ajuste antes de imprimir.</p></div>`}
