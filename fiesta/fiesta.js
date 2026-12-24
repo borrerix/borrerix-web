@@ -229,6 +229,7 @@ function vMed(){const s=$('medAv');s.hidden=vista==='pantalla'||vista==='enviar'
  $('medR').textContent=cfg.usa.map(g=>`${GRU[g]}: ${cfg[g].map(([t,a])=>`${t} = ${String(a).replace('.',',')} cm`).join(', ')}`).join('. ')+'. Es el ancho de axila a axila. Colores: '+cfg.colores.map(c=>c[0]).join(', ')+'.';
  const c=$('medC');c.textContent='';for(const[,x]of cfg.colores){const i=el('i');i.style.background=x;c.append(i)}}
 $('medVer').onclick=()=>{location.hash='taller';setTimeout(()=>{$('cfg').open=true;$('cfg').scrollIntoView({block:'start'})},60)};
+{const R=document.documentElement,b=$('fondo'),t=()=>b.textContent=R.dataset.fondo?'Fondo blanco':'Fondo oscuro';t();b.onclick=()=>{if(R.dataset.fondo)delete R.dataset.fondo;else R.dataset.fondo='oscuro';pon('fondo',R.dataset.fondo||'');t()}}
 $('medSi').onclick=()=>{pon('medOk',marcaMed());$('err').textContent='';vMed();toast('Medidas y colores confirmados para esta fiesta')};
 /* respaldo: un .zip sin comprimir (las imágenes ya vienen comprimidas) */
 async function hazZip(l){const T=new TextEncoder(),d=new Date(),h=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,f=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate(),out=[],cen=[];let pos=0,tc=0;
