@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),N=1024;
 // Lo que cambia en cada fiesta. Se edita en Taller, "Preparar la fiesta". Los anchos de pecho (cm) de adulto son los de la tienda; los infantiles son supuestos.
 const BASE={colores:[['Blanco','#ffffff'],['Gris','#9a9da2'],['Amarillo','#f7d23e'],['Rosado','#f4a7c8'],['Celeste','#9fd3f0'],['Rojo','#c62828'],['Azul marino','#1f2a55'],['Negro','#141414']],
- inf:[['2',30],['4',33],['6',35],['8',38],['10',41],['12',44],['14',46]],adu:[['S',47],['M',50],['L',53],['XL',56],['XXL',59]],usa:['inf','adu'],hoja:'a3',qr:true,cod:'',op:false,opk:'',opn:{}};
+ inf:[['2',30],['4',33],['6',35],['8',38],['10',41],['12',44],['14',46]],adu:[['S',46],['M',51],['L',56],['XL',61],['2XL',66]],usa:['inf','adu'],hoja:'a3',qr:true,cod:'',op:false,opk:'',opn:{}};
 const GRU={inf:'Infantil',adu:'Adultos'},HOJA={a4:{n:'A4',w:20,h:28},a3:{n:'A3',w:28,h:34}};
 const VIEJO=[['Blanco','#ffffff'],['Gris claro','#dcdee3'],['Amarillo','#f9da4a'],['Rosado','#f6b3cf'],['Celeste','#a6d8f3'],['Rojo','#cf2b2b'],['Azul marino','#223064'],['Negro','#1d1d21']];
 // Mismos mínimos de la tienda: por debajo de "min" se ve pixelado; desde "ok" se ve nítido.
@@ -15,7 +15,7 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const cmT=n=>n.toFixed(1).replace('.',',')+' cm';
-const copia=o=>JSON.parse(JSON.stringify(o));let cfg=copia(BASE);const leeCfg=()=>{try{const c=JSON.parse(lee('cfg','null'));cfg=c&&Array.isArray(c.colores)&&c.colores.length?{...copia(BASE),...c}:copia(BASE);cfg.colores=cfg.colores.map(q=>q[0]==='Gris claro'&&/^#(d9dbe0|dcdee3)$/i.test(q[1])?[...BASE.colores[1]]:q)}catch(e){cfg=copia(BASE)}};leeCfg();
+const copia=o=>JSON.parse(JSON.stringify(o));let cfg=copia(BASE);const leeCfg=()=>{try{const c=JSON.parse(lee('cfg','null'));cfg=c&&Array.isArray(c.colores)&&c.colores.length?{...copia(BASE),...c}:copia(BASE);if(JSON.stringify(cfg.adu)==='[["S",47],["M",50],["L",53],["XL",56],["XXL",59]]')cfg.adu=copia(BASE.adu);cfg.colores=cfg.colores.map(q=>q[0]==='Gris claro'&&/^#(d9dbe0|dcdee3)$/i.test(q[1])?[...BASE.colores[1]]:q)}catch(e){cfg=copia(BASE)}};leeCfg();
 const codigo=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
 let nube=null,nubeOk=false;                                    // solo en borrerix.com: envíos reales desde otros teléfonos
 const clara=h=>{const[r,g,b]=hex(h);return(r*299+g*587+b*114)/1000>185};
