@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<script src="../fondo.js?v=2"></script><title>Envía tu diseño, Borrerix</title><link rel="icon" href="logo-b.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Baloo+2:wght@800&family=Inter:wght@400;500;600&display=swap"><link rel="stylesheet" href="fiesta.css?v=5"></head><body>
+<script src="../fondo.js?v=2"></script><title>Envía tu diseño, Borrerix</title><link rel="icon" href="logo-b.png"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Baloo+2:wght@800&family=Inter:wght@400;500;600&display=swap"><link rel="stylesheet" href="fiesta.css?v=6"></head><body>
 <header class="top"><img src="logo-b.png" alt="" width="33" height="40"><img src="logo-texto.png" alt="Borrerix" width="127" height="16"><span>Fiesta</span><button type="button" data-tema></button></header>
 <main><div id="c" aria-live="polite"><p class="nota">Abriendo la fiesta…</p></div></main>
-<script src="../config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="nube.js"></script><script src="invitado.js"></script><script>
+<script src="../config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="nube.js?v=2"></script><script src="invitado.js"></script><script>
 (async()=>{const c=document.getElementById('c'),di=t=>{const p=document.createElement('p');p.className='nota';p.textContent=t;c.replaceChildren(p)};
 const f=(new URLSearchParams(location.search).get('f')||'').toUpperCase();if(!/^[A-Z2-9]{8}$/.test(f))return di('Este enlace no es de una fiesta. Escanea otra vez el QR.');
 try{const n=await BXNube.invitado(f);if(!n)return di('Esta fiesta ya no está recibiendo diseños.');const G={inf:'Infantil',adu:'Adultos'};

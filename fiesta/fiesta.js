@@ -2,7 +2,7 @@
 const $=i=>document.getElementById(i),N=1024;
 // Lo que cambia en cada fiesta. Se edita en Taller, "Preparar la fiesta". Los anchos de pecho (cm) de adulto son los de la tienda; los infantiles son supuestos.
 const BASE={colores:[['Blanco','#ffffff'],['Gris','#9a9da2'],['Amarillo','#f7d23e'],['Rosado','#f4a7c8'],['Celeste','#9fd3f0'],['Rojo','#c62828'],['Azul marino','#1f2a55'],['Negro','#141414']],
- inf:[['2',30],['4',33],['6',35],['8',38],['10',41],['12',44],['14',46]],adu:[['S',47],['M',50],['L',53],['XL',56],['XXL',59]],usa:['inf','adu'],hoja:'a3',qr:true,cod:''};
+ inf:[['2',30],['4',33],['6',35],['8',38],['10',41],['12',44],['14',46]],adu:[['S',47],['M',50],['L',53],['XL',56],['XXL',59]],usa:['inf','adu'],hoja:'a3',qr:true,cod:'',op:false,opk:'',opn:{}};
 const GRU={inf:'Infantil',adu:'Adultos'},HOJA={a4:{n:'A4',w:20,h:28},a3:{n:'A3',w:28,h:34}};
 const VIEJO=[['Blanco','#ffffff'],['Gris claro','#dcdee3'],['Amarillo','#f9da4a'],['Rosado','#f6b3cf'],['Celeste','#a6d8f3'],['Rojo','#cf2b2b'],['Azul marino','#223064'],['Negro','#1d1d21']];
 // Mismos mínimos de la tienda: por debajo de "min" se ve pixelado; desde "ok" se ve nítido.
@@ -34,7 +34,7 @@ const mete=async(s,o)=>{bd?await tx('readwrite',t=>t.put(o),s):memo[s].set(o.id,
 const saca=async(s,id)=>{bd?await tx('readwrite',t=>t.delete(id),s):memo[s].delete(id)};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const guarda=async o=>{const{_a,...d}=o;bd?await tx('readwrite',s=>s.put(d)):mem.set(d.id,d);avisa()};
-const borraTodo=async()=>{if(nubeOk)await nube.termina(cfg.cod);if(bd)for(const s of['p','f','e'])await tx('readwrite',t=>t.clear(),s);else{mem.clear();memo.f.clear();memo.e.clear()}cfg.cod=codigo();guardaCfg();avisa()};
+const borraTodo=async()=>{if(nubeOk)await nube.termina(cfg.cod);if(bd)for(const s of['p','f','e'])await tx('readwrite',t=>t.clear(),s);else{mem.clear();memo.f.clear();memo.e.clear()}cfg.cod=codigo();cfg.op=false;cfg.opk='';guardaCfg();avisa()};
 const artes=new Map();
 const relee=async()=>{const l=bd?await tx('readonly',s=>s.getAll()):[...mem.values()];P=l.sort((a,b)=>a.num-b.num);for(const o of P){if(typeof o.color==='number')[o.colorN,o.color]=VIEJO[o.color]||VIEJO[0];if(!artes.has(o.id))artes.set(o.id,await createImageBitmap(o.art));o._a=artes.get(o.id)}};
 let canal=null;try{canal=new BroadcastChannel('borrerix-fiesta');canal.onmessage=()=>{leeCfg();vista==='pedido'?(opciones(),vPedido()):refresca()}}catch(e){}
@@ -194,7 +194,7 @@ async function buzon(){if(nubeOk){try{const l=await nube.lista(cfg.cod);sinNube=
 const imagenEnvio=e=>e.archivo?nube.imagen(e):Promise.resolve(e.img);
 async function cambiaEnvio(e,d){e.archivo?await nube.cambia(e,d):await mete('e',{...e,...d});avisa()}
 const enlace=()=>'https://borrerix.com/fiesta/enviar.html?f='+cfg.cod;
-function dibQr(cv,px){const q=qrcode(0,'M');q.addData(enlace());q.make();const n=q.getModuleCount(),t=Math.max(2,Math.floor(px/(n+8))),l=t*(n+8);cv.width=cv.height=l;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,l,l);x.fillStyle='#14142b';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+4)*t,(i+4)*t,t,t)}
+function dibQr(cv,px,url=enlace()){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),t=Math.max(2,Math.floor(px/(n+8))),l=t*(n+8);cv.width=cv.height=l;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,l,l);x.fillStyle='#14142b';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+4)*t,(i+4)*t,t,t)}
 const hace=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'recién':m<60?`hace ${m} min`:m<1440?`hace ${Math.round(m/60)} h`:new Date(t).toLocaleDateString('es-CL',{day:'numeric',month:'short'})};
 const urls=new Map();const verImg=async(im,id,f)=>{if(!urls.has(id))urls.set(id,URL.createObjectURL(await f()));im.src=urls.get(id)};
 async function vRecibidos(){const g=++turno,l=await buzon();if(g!==turno)return;ENV=l;const c=$('recib');c.textContent='';const s=l.filter(e=>e.estado==='nuevo'),u=l.filter(e=>e.estado!=='nuevo'),h=el('h2','','Recibidos por QR ');h.append(el('span','',s.length));c.append(h);if(sinNube){const p=el('p','c-med',sinNube);c.append(p);if(/Entra/.test(sinNube)){const a=el('a','','Entrar al taller');a.href='../taller/';a.target='_top';p.append(' ',a)}}
@@ -208,7 +208,7 @@ const MUESTRA=$('qrM').textContent;
 function vQr(){$('qrOn').checked=cfg.qr;$('qrC').hidden=!cfg.qr;if(cfg.qr){dibQr($('qrV'),240);$('qrU').textContent=enlace();$('qrM').hidden=nubeOk;$('qrM').textContent=nube?'El QR todavía no recibe envíos: falta entrar al Taller o activar la recepción en Supabase.':MUESTRA;$('qrG').disabled=!!nube&&!nubeOk;$('qrP').href=nubeOk?enlace():'#enviar';$('qrP').target=nubeOk?'_blank':''}}
 $('qrOn').onchange=e=>{cfg.qr=e.target.checked;guardaCfg();vQr();vRecibidos()};
 $('qrG').onclick=async()=>{if(!baja)return toast('Aquí no se pueden guardar archivos.');const c=lienzo(1240,1754),x=c.getContext('2d'),q=lienzo(1,1);dibQr(q,900);x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.textAlign='center';x.fillStyle='#1d1d1f';const cabe=(t,s,y,f='-apple-system,BlinkMacSystemFont,Inter,sans-serif')=>{x.font=`600 ${s}px ${f}`;const a=x.measureText(t).width;if(a>1080)x.font=`600 ${s*1080/a}px ${f}`;x.fillText(t,620,y)};cabe('Haz tu polera',170,250);x.fillStyle='#5b34dc';cabe(lee('evento','Fiesta de ejemplo'),80,370);x.fillStyle='#f5f5f7';x.beginPath();x.roundRect(140,440,960,960,50);x.fill();x.imageSmoothingEnabled=false;x.drawImage(q,170,470,900,900);x.fillStyle='#1d1d1f';cabe('Escanea y envía tu foto o dibujo',72,1530);if(!nube){x.fillStyle='#6e6e73';cabe('MUESTRA: todavía no recibe envíos',44,1640)}await baja('QR-fiesta.png',await conMedida(await blob(c),150));toast('QR guardado')};
-function vTaller(){vCfg();vQr();vRecibidos();if(document.activeElement!==$('evento'))$('evento').value=lee('evento','Fiesta de ejemplo');
+function vTaller(){vCfg();vQr();vOp();vRecibidos();if(document.activeElement!==$('evento'))$('evento').value=lee('evento','Fiesta de ejemplo');
  const c=$('cola'),act=enPant();c.textContent='';if(!P.length){c.append(el('p','vacio','Todavía no hay pedidos. Se crean en la vista Pedido.'));return}
  EST.forEach((n,k)=>{const l=P.filter(o=>o.estado===k);if(!l.length)return;const s=el('section','et'),h=el('h2','',n+' ');h.append(el('span','',l.length));s.append(h);
   for(const o of l){const t=el('article','tar'),v=lienzo(260,260);dibuja(v,o,o._a);const i=el('div'),q=nivel(o.rw||o.aw,o.cm,o.tec);
@@ -222,7 +222,7 @@ async function conMedida(b,dp){const u=new Uint8Array(await b.arrayBuffer()),k=n
 async function impresion(o){const w=Math.round(o.cm/2.54*300),c=lienzo(w,w*o.ah/o.aw),x=c.getContext('2d');x.imageSmoothingQuality='high';if(o.tec==='sub'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(o._a,0,0,c.width,c.height);return conMedida(await blob(c),300)}
 $('cola').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const o=P.find(q=>q.id===b.dataset.id),a=b.dataset.a;if(!o)return;
  if(a==='arch'){b.disabled=true;try{await baja(`${o.num}-${o.nombre.normalize('NFD').replace(/[^\w]+/g,'-')}-${o.tec}.png`,await impresion(o));toast('Archivo guardado')}catch(x){toast('No se guardó el archivo.')}b.disabled=false;return}
- if(a==='pant')pon('pant',o.id);else{o.estado+=a==='mas'?1:-1;if(o.estado>1&&o.estado<5)pon('pant',o.id)}await guarda(o);await refresca()};
+ if(a==='pant')pon('pant',o.id);else{o.estado+=a==='mas'?1:-1;if(o.estado>1&&o.estado<5)pon('pant',o.id)}await guarda(o);await refresca();sincOp()};
 $('evento').oninput=e=>{pon('evento',e.target.value);guardaCfg();vMed()};
 // Aviso antes de cada fiesta: medidas y colores reales de las poleras. Vuelve a salir al borrar la fiesta (cambia el código) o al ponerle otro nombre.
 const marcaMed=()=>cfg.cod+'|'+lee('evento','').trim(),pideMed=()=>lee('medOk','')!==marcaMed();
@@ -231,6 +231,33 @@ function vMed(){const s=$('medAv');s.hidden=vista==='pantalla'||vista==='enviar'
  const c=$('medC');c.textContent='';for(const[,x]of cfg.colores){const i=el('i');i.style.background=x;c.append(i)}}
 $('medVer').onclick=()=>{location.hash='taller';setTimeout(()=>{$('cfg').open=true;$('cfg').scrollIntoView({block:'start'})},60)};
 $('medSi').onclick=()=>{pon('medOk',marcaMed());$('err').textContent='';vMed();toast('Medidas y colores confirmados para esta fiesta')};
+/* ---------- plancha: pantalla del operador ---------- */
+// CUELLO: borde de abajo del cuello, en píxeles de la foto.
+// Los pedidos viven en este computador. A la base sube solo lo que el operador necesita: sin nombres ni quién lo envió.
+const CUELLO={frente:205,espalda:153},opUrl=()=>'https://borrerix.com/fiesta/plancha.html#'+cfg.opk;let opErr='',opYa=false,opOtra=false;
+const cmN=n=>String(Math.round(n*2)/2).replace('.',',')+' cm';
+function lineas(o){const e=PX/ancho(o),q=caja(o,o.aw,o.ah),dx=o.x/e,ab=(q.y-CUELLO[o.lado])/e,l=[['Medida',`${cmT(o.cm)} de ancho × ${cmT(o.cm*o.ah/o.aw)} de alto`],['Altura',`borde de arriba a ${cmN(Math.max(0,ab))} del cuello`]];
+ l.push(['Posición',Math.abs(dx)<.5?'centrado':`su centro va ${cmN(Math.abs(dx))} a la ${dx>0?'derecha':'izquierda'} del centro, mirando la polera`],['Técnica',TEC[o.tec].n+(o.tec==='sub'?', la hoja con la impresión hacia la tela':'')]);return l}
+async function paraOp(o){const v=lienzo(640,640);dibuja(v,o,o._a);const k=Math.min(1,560/Math.max(o._a.width,o._a.height)),a=lienzo(o._a.width*k,o._a.height*k),x=a.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(o._a,0,0,a.width,a.height);return{id:o.id,num:o.num,estado:o.estado,marca:o.opm||0,datos:{talla:o.talla,color:o.color,colorN:o.colorN,lado:o.lado,tec:o.tec,lineas:lineas(o)},maqueta:v.toDataURL('image/webp',.88),arte:a.toDataURL('image/webp',.88)}}
+// Primero recibe lo que marcó el operador y después sube lo que cambió aquí.
+async function sincOp(){if(!nube||!nubeOk||!cfg.op||!cfg.opk)return;if(opYa){opOtra=true;return}opYa=true;try{const cod=cfg.cod,R=await nube.opLista(cod);await relee();let cambio=false;const ya=new Map(R.map(r=>[r.id,r]));
+  for(const r of R){const o=P.find(q=>q.id===r.id);if(o&&r.marca>(o.opm||0)){o.opm=r.marca;if(o.estado>=2&&o.estado<=4&&o.estado!==r.estado){o.estado=r.estado;if(r.estado===3)pon('pant',o.id)}await guarda(o);cambio=true}}
+  for(const o of P){const r=ya.get(o.id),va=o.estado>=2&&o.estado<=4;if(va&&!r)await nube.opPone(cod,await paraOp(o));else if(va&&r.estado!==o.estado)await nube.opEstado(cod,o.id,o.estado);else if(!va&&r)await nube.opQuita(cod,o.id)}
+  for(const r of R)if(!P.some(o=>o.id===r.id))await nube.opQuita(cod,r.id);
+  if(antesOp()!==opAnt)await opNotas();
+  if(cambio)await refresca();if(opErr){opErr='';vOp()}}catch(e){console.error(e);opErr=e&&e.aviso||'No se pudo actualizar la pantalla del operador. Se reintenta solo.';vista==='taller'&&vOp()}opYa=false;if(opOtra){opOtra=false;sincOp()}}
+function vOp(){const s=cfg.op&&!!cfg.opk;$('opOn').checked=s;$('opOn').disabled=!nubeOk;$('opC').hidden=$('opK').hidden=$('opB').hidden=!s;$('opM').textContent=!nubeOk?'Para usarla, entra al Taller con tu cuenta en borrerix.com.':opErr||(s?'El operador escanea este QR con su teléfono, o abre la pantalla y escribe la clave. Ve solo las poleras por planchar, sin nombres ni datos de clientes.':'El operador entra con su propia clave y ve solo qué planchar: talla, color, imagen y dónde va.');
+ if(s){dibQr($('opV'),240,opUrl());$('opK').textContent=cfg.opk.match(/.{4}/g).join(' ');$('opA').href=opUrl()}for(const t of['sub','dtf','min'])if(document.activeElement!==$('op-'+t))$('op-'+t).value=(cfg.opn||{})[t]||''}
+// Pedidos que todavía no llegan a la plancha: el operador ve solo cuántos son.
+let opAnt=-1;const antesOp=()=>P.filter(o=>o.estado<2).length;
+const opClave=()=>(codigo()+codigo()).slice(0,12);
+async function opNotas(){const n=antesOp();await nube.opAbre(cfg.cod,cfg.opk,{...cfg.opn,antes:n});opAnt=n}
+async function opSube(k){opAnt=antesOp();await nube.opAbre(cfg.cod,k,{...cfg.opn,antes:opAnt});cfg.opk=k;cfg.op=true;pon('cfg',JSON.stringify(cfg));avisa()}
+const opError=e=>{console.error(e);toast(e&&e.aviso?e.aviso.replace('la recepción por QR','la pantalla de la plancha'):'No se pudo guardar. Revisa la conexión.')};
+$('opOn').onchange=async e=>{const s=e.target.checked;e.target.disabled=true;try{if(s)await opSube(opClave());else{await nube.opCierra(cfg.cod);cfg.op=false;cfg.opk='';pon('cfg',JSON.stringify(cfg));avisa()}opErr=''}catch(x){opError(x)}vOp();sincOp()};
+$('opN').onclick=async()=>{try{await opSube(opClave());toast('Clave nueva. La anterior ya no sirve.')}catch(x){opError(x)}vOp()};
+for(const t of['sub','dtf','min'])$('op-'+t).onchange=async e=>{cfg.opn={...cfg.opn,[t]:e.target.value.trim()};pon('cfg',JSON.stringify(cfg));avisa();if(cfg.op&&cfg.opk&&nubeOk)try{await opSube(cfg.opk)}catch(x){opError(x)}};
+
 /* respaldo: un .zip sin comprimir (las imágenes ya vienen comprimidas) */
 async function hazZip(l){const T=new TextEncoder(),d=new Date(),h=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,f=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate(),out=[],cen=[];let pos=0,tc=0;
  for(const[nom,dato]of l){const n=T.encode(nom),u=new Uint8Array(await new Blob([dato]).arrayBuffer());let c=0xffffffff;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);c=(c^0xffffffff)>>>0;
@@ -304,7 +331,7 @@ $('full').onclick=()=>$('esc').requestFullscreen?.().catch(()=>toast('Este naveg
 /* ---------- navegación e inicio ---------- */
 let vista='pedido';
 function ruta(){scrollTo(0,0);const h=location.hash.slice(1);vista=['pedido','fotos','taller','pantalla','enviar'].includes(h)?h:'pedido';for(const v of['pedido','fotos','taller','pantalla','enviar'])$('v-'+v).hidden=v!==vista;document.querySelectorAll('nav a').forEach(a=>a.hash.slice(1)===vista?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));previo='';cancelAnimationFrame(anim);m3&&m3.para();p3&&p3.para();parado();if(vista==='pedido'){opciones();vPedido();m3&&m3.mira(ANG[W.lado])}else if(vista==='enviar')vEnviar();else refresca();vMed()}
-(async()=>{if(!cfg.cod){cfg.cod=codigo();pon('cfg',JSON.stringify(cfg))}await Promise.all([prepara('frente'),prepara('espalda'),abre(),window.Prenda3D&&Prenda3D.hay('polera')&&Prenda3D.prepara()]);MS=await todos('m');await relee();if(window.BXNube)nube=await BXNube.taller();if(nube){setInterval(()=>{vista==='taller'&&!document.hidden&&vRecibidos()},15000);await subeCfg();setInterval(()=>nubeOk||subeCfg(),30000)}
+(async()=>{if(!cfg.cod){cfg.cod=codigo();pon('cfg',JSON.stringify(cfg))}await Promise.all([prepara('frente'),prepara('espalda'),abre(),window.Prenda3D&&Prenda3D.hay('polera')&&Prenda3D.prepara()]);MS=await todos('m');await relee();if(window.BXNube)nube=await BXNube.taller();if(nube){setInterval(()=>{vista==='taller'&&!document.hidden&&vRecibidos()},15000);await subeCfg();setInterval(()=>nubeOk||subeCfg(),30000);sincOp();setInterval(()=>vista!=='pantalla'&&sincOp(),5000)}
  if(!P.length&&!lee('ini','')){pon('ini','1');orig=null;const im=await carga('ejemplo.jpg'),o0=lienzo(im.width,im.height);o0.getContext('2d').drawImage(im,0,0);const c=sinFondo(o0,bordes(o0));
   for(const[nombre,talla,color,estado,cm]of[['Ejemplo Leo','8',4,3,20],['Ejemplo Mia','6',2,1,18],['Ejemplo Teo','M',0,0,27]]){const an=ancho({talla}),e=PX/an;await crea({nombre,talla,an,color:BASE.colores[color][1],colorN:BASE.colores[color][0],lado:'frente',zona:'centro',x:0,y:285+cm*e*c.height/c.width/2,cm,tec:'sub',ver:true,estado},c);await relee()}}
  addEventListener('hashchange',ruta);ruta();
