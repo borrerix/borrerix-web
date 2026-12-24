@@ -9,6 +9,9 @@
 | `taller/supabase-conector.js` | Conecta el ERP con la base de datos y pide el inicio de sesión | — |
 | `config.js` | Los dos datos públicos de Supabase (se llenan una vez) | — |
 | `supabase/esquema.sql` | Crea la base de datos, el espacio para diseños y las reglas de seguridad | — |
+| `fiesta/index.html` | Borrerix Fiesta; se usa desde la pestaña del Taller ERP | `https://borrerix.com/taller/#fiesta` |
+| `fiesta/enviar.html` | La página que abre el QR para enviar un diseño | `https://borrerix.com/fiesta/enviar.html?f=CÓDIGO` |
+| `supabase/fiesta.sql` | Activa la recepción por QR. Se pega una vez en Supabase, SQL Editor | — |
 | `logo-b.png`, `logo-texto.png` | Logo | — |
 
 Los clientes **no pueden ver el ERP**: aunque alguien escriba `/taller/`, sin usuario y clave no ve nada, y la base de datos rechaza cualquier lectura sin sesión. Lo único que un cliente puede hacer es leer los precios de la tienda y crear su propio pedido.

@@ -1,0 +1,22 @@
+// Portarretratos de ejemplo, dibujados aquí mismo. Cada uno deja un hueco transparente donde va la foto.
+window.MARCOS=(()=>{const T=Math.PI*2,S=2400;
+const nuevo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+const globo=(x,a,b,r,c)=>{x.save();x.strokeStyle='#4a3f6b';x.lineWidth=7;x.beginPath();x.moveTo(a,b+r*1.2);x.quadraticCurveTo(a+r*.35,b+r*1.9,a-r*.05,b+r*2.6);x.stroke();x.fillStyle=c;x.beginPath();x.ellipse(a,b,r,r*1.2,0,0,T);x.fill();x.beginPath();x.moveTo(a,b+r*1.14);x.lineTo(a-r*.16,b+r*1.38);x.lineTo(a+r*.16,b+r*1.38);x.fill();x.fillStyle='#ffffffb0';x.beginPath();x.ellipse(a-r*.38,b-r*.48,r*.13,r*.27,.5,0,T);x.fill();x.restore()};
+const estrella=(x,a,b,r,c,g=0)=>{x.fillStyle=c;x.beginPath();for(let i=0;i<10;i++){const q=g-Math.PI/2+i*Math.PI/5,k=i%2?r*.5:r;x.lineTo(a+Math.cos(q)*k,b+Math.sin(q)*k)}x.closePath();x.lineJoin='round';x.lineWidth=r*.22;x.strokeStyle=c;x.stroke();x.fill()};
+const hueco=(x,f)=>{x.save();x.globalCompositeOperation='destination-out';x.beginPath();f();x.fill();x.restore()};
+function globos(){const[c,x]=nuevo(S,S),m=S/2,col=['#ff5d73','#ffc53d','#38b6ff','#6fd08c','#a678f0'];
+ x.fillStyle='#ffc53d';x.beginPath();for(let i=0;i<=360;i++){const q=i/360*T,r=900+34*Math.cos(q*28);x.lineTo(m+Math.cos(q)*r,m+60+Math.sin(q)*r)}x.fill();
+ x.fillStyle='#fff';x.beginPath();x.arc(m,m+60,838,0,T);x.fill();hueco(x,()=>x.arc(m,m+60,795,0,T));
+ for(const[a,b,r,k]of[[330,700,170,0],[590,400,190,1],[150,1010,140,2],[2070,700,170,2],[1810,400,190,4],[2250,1010,140,3],[420,1040,130,3],[1980,1040,130,0]])globo(x,a,b,r,col[k]);
+ for(let i=0;i<9;i++){const q=.42+i*(T/2-.84)/8;estrella(x,m+Math.cos(q)*905,m+60+Math.sin(q)*905,i%2?52:78,col[i%5],i)}return c}
+function banderin(){const[c,x]=nuevo(2200,2500),col=['#ff5d73','#ffc53d','#38b6ff','#6fd08c','#a678f0'];
+ x.fillStyle='#5b2be0';x.beginPath();x.roundRect(70,260,2060,2170,190);x.fill();x.fillStyle='#fff';x.beginPath();x.roundRect(170,360,1860,1970,130);x.fill();hueco(x,()=>x.roundRect(225,415,1750,1860,95));
+ const y=t=>150+4*t*(1-t)*300;x.strokeStyle='#4a3f6b';x.lineWidth=14;x.beginPath();for(let i=0;i<=40;i++)x.lineTo(20+i/40*2160,y(i/40));x.stroke();
+ for(let i=0;i<9;i++){const t=(i+.5)/9,a=20+t*2160,p=(1-2*t)*.5;x.save();x.translate(a,y(t));x.rotate(p*.6);x.fillStyle=col[i%5];x.beginPath();x.moveTo(-100,0);x.lineTo(100,0);x.lineTo(0,215);x.closePath();x.lineJoin='round';x.lineWidth=16;x.strokeStyle=col[i%5];x.stroke();x.fill();x.restore()}
+ for(const[a,b,r,k,g]of[[150,2310,150,1,.3],[360,2420,80,0,0],[2060,2300,150,2,-.3],[1840,2415,80,3,.2]])estrella(x,a,b,r,col[k],g);return c}
+function espacio(){const[c,x]=nuevo(S,S),m=S/2;x.fillStyle='#1f2a78';x.beginPath();x.arc(m,m,1040,0,T);x.fill();hueco(x,()=>x.arc(m,m,760,0,T));x.strokeStyle='#fff';x.lineWidth=34;x.beginPath();x.arc(m,m,776,0,T);x.stroke();
+ for(let i=0;i<34;i++){const q=i*2.399,r=835+(i*67%165);x.fillStyle=i%3?'#fff':'#ffc53d';x.beginPath();x.arc(m+Math.cos(q)*r,m+Math.sin(q)*r,7+i%4*5,0,T);x.fill()}
+ for(const[q,r]of[[-2.2,90],[-.4,70],[.9,80],[2.75,64]])estrella(x,m+Math.cos(q)*910,m+Math.sin(q)*910,r,'#ffc53d',q);
+ const p=(q,r,a,b)=>{const u=m+Math.cos(q)*930,v=m+Math.sin(q)*930;x.fillStyle=a;x.beginPath();x.arc(u,v,r,0,T);x.fill();x.save();x.translate(u,v);x.rotate(-.35);x.strokeStyle=b;x.lineWidth=r*.2;x.beginPath();x.ellipse(0,0,r*1.6,r*.42,0,-.35,Math.PI+.35);x.stroke();x.restore()};p(2.2,190,'#ff8f5c','#ffd9a8');p(-2.75,120,'#6fd08c','#cdf5d8');
+ x.save();x.translate(m+Math.cos(-.95)*925,m+Math.sin(-.95)*925);x.rotate(.62);x.scale(1.5,1.5);x.fillStyle='#ff5d73';for(const s of[-1,1]){x.beginPath();x.moveTo(s*62,70);x.quadraticCurveTo(s*150,120,s*135,215);x.lineTo(s*55,165);x.fill()}x.fillStyle='#ffc53d';x.beginPath();x.moveTo(-42,175);x.quadraticCurveTo(0,340,42,175);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(0,-250);x.bezierCurveTo(120,-120,105,60,68,185);x.lineTo(-68,185);x.bezierCurveTo(-105,60,-120,-120,0,-250);x.fill();x.fillStyle='#ff5d73';x.beginPath();x.moveTo(0,-250);x.bezierCurveTo(55,-195,80,-150,92,-100);x.lineTo(-92,-100);x.bezierCurveTo(-80,-150,-55,-195,0,-250);x.fill();x.fillStyle='#38b6ff';x.strokeStyle='#1f2a78';x.lineWidth=16;x.beginPath();x.arc(0,-10,46,0,T);x.fill();x.stroke();x.restore();return c}
+return[['globos','Globos',globos],['banderin','Banderines',banderin],['espacio','Espacio',espacio]]})();

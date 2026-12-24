@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Borrerix Fiesta</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Baloo+2:wght@800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="fiesta.css"></head><body>
+<header class="top"><img src="logo-b.png" alt="" width="33" height="40"><img src="logo-texto.png" alt="Borrerix" width="127" height="16"><span>Fiesta</span>
+<nav aria-label="Vistas"><a href="#pedido">Pedido</a><a href="#fotos">Fotos</a><a href="#taller">Taller</a><a href="#pantalla">Pantalla</a></nav></header>
+<p class="aviso">Los pedidos y las fotos de la cámara quedan en este computador. Lo recibido por QR queda en la base de Borrerix hasta terminar la fiesta.</p>
+
+<main id="v-pedido">
+ <section class="vista"><canvas id="cv" width="1024" height="1024" tabindex="0" aria-label="Vista de la polera. Arrastra el diseño o muévelo con las flechas." hidden></canvas><canvas id="cv3" width="900" height="900" tabindex="0" aria-label="Polera en 3D. Arrastra el diseño para moverlo, o la polera para girarla. Con las flechas se mueve el diseño."></canvas>
+  <div class="lados" role="group" aria-label="Lado de la polera"><button data-lado="frente">Frente</button><button data-lado="espalda">Espalda</button><button id="girar" aria-pressed="false">Girar</button></div><p class="pista">Arrastra el diseño para moverlo y la polera para girarla.</p></section>
+ <form id="f" class="pasos" novalidate>
+  <h1>Haz tu polera</h1>
+  <fieldset><legend>1. Tu polera</legend><div class="grupo dos" id="tecs" role="group" aria-label="Técnica"><button type="button" data-tec="sub">Sublimación</button><button type="button" data-tec="dtf">DTF textil</button></div><small id="tecD"></small>
+   <div id="tallas" role="group" aria-label="Talla"></div><div><div class="colores" id="colores" role="group" aria-label="Color"></div><small id="colN"></small></div></fieldset>
+  <fieldset><legend>2. Tu imagen</legend>
+   <label class="sube" id="drop"><input type="file" id="archivo" accept="image/png,image/jpeg,image/webp"><b id="subeT">Subir una foto o un dibujo</b><small id="subeN">JPG, PNG o WEBP. Mejor el archivo original que una captura.</small></label>
+   <a class="link" href="#fotos">Elegir una foto de la cámara</a>
+   <button type="button" class="link" id="ej">Usar el dibujo de ejemplo</button>
+   <div id="cal" class="cal" role="status" hidden></div>
+   <div id="arte" hidden>
+    <label class="chk" id="fondoL"><input type="checkbox" id="fondo"> Quitar el fondo de un solo color</label>
+    <div class="grupo" id="formas" role="group" aria-label="Forma"><button type="button" data-forma="libre">Completa</button><button type="button" data-forma="redonda">Bordes suaves</button><button type="button" data-forma="circulo">Círculo</button><button type="button" data-forma="marco">Portarretrato</button></div>
+    <div id="marco" hidden><div id="listaM" role="group" aria-label="Diseño del portarretrato"></div><div class="fil"><label class="bot"><input type="file" id="archM" accept="image/png,image/webp,image/jpeg">Subir diseño de la fiesta</label><button type="button" id="quitaM">Quitar este diseño</button></div><small>PNG con el centro transparente, o con el centro de un solo color.</small><p id="errM" class="err" role="alert"></p>
+     <label class="cam">Acercar la foto<input type="range" id="zoom" min="1" max="3" step="0.02"></label><div class="par"><label class="cam">Mover a los lados<input type="range" id="mx" min="-1" max="1" step="0.02"></label><label class="cam">Subir o bajar<input type="range" id="my" min="-1" max="1" step="0.02"></label></div></div>
+    <label class="cam">Texto bajo la imagen (opcional)<input id="texto" maxlength="18" autocomplete="off" placeholder="Ej: Mis 6 años"></label>
+    <div class="grupo" id="zonas" role="group" aria-label="Dónde va"><button type="button" data-zona="centro">Grande, al centro</button><button type="button" data-zona="pecho">Chica, en el pecho</button></div>
+    <label class="cam">Tamaño: <output id="cmT" for="cm"></output><input type="range" id="cm" min="5" max="28" step="0.5"></label>
+   </div></fieldset>
+  <fieldset><legend>3. ¿Para quién es?</legend>
+   <label class="cam">Nombre o apodo<input id="nombre" maxlength="24" autocomplete="off"></label>
+   <label class="chk"><input type="checkbox" id="permiso"> Tengo permiso de la persona adulta responsable para usar esta imagen</label>
+   <label class="chk"><input type="checkbox" id="ver"> Se puede mostrar en la pantalla de la fiesta</label></fieldset>
+  <p id="err" class="err" role="alert"></p><button class="pri" id="enviar">Pedir mi polera</button><p id="ok" class="ok" role="status" tabindex="-1"></p>
+ </form></main>
+
+<main id="v-fotos" hidden><h1>Fotos de la cámara</h1><p class="nota">Pon la tarjeta SD en el Mac y elige las fotos. Se copian aquí, así que después puedes devolver la tarjeta a la cámara.</p>
+ <div class="fil"><label class="bot pri"><input type="file" id="fArch" multiple accept="image/jpeg,image/png,image/webp">Elegir fotos</label><label class="bot"><input type="file" id="fCarp" webkitdirectory multiple>Cargar una carpeta completa</label></div><p id="fMsg" role="status"></p>
+ <div id="fHay" class="fil" hidden><b id="fTot"></b><label class="chk"><input type="checkbox" id="fSin"> Solo las que no tienen polera</label></div><div id="grilla"></div></main>
+
+<main id="v-enviar" hidden><p class="nota">Así ve la página cada persona cuando escanea el QR. Lo que envíes aquí llega a Taller, en Recibidos.</p><div id="invC"></div></main>
+
+<main id="v-taller" hidden>
+ <div class="barra"><h1>Cola del taller</h1><label class="cam">Fiesta<input id="evento" maxlength="40"></label></div>
+ <details id="cfg"><summary>Preparar la fiesta: colores, tallas y hoja</summary><div class="cfg">
+  <section><h2>Colores de polera</h2><div id="cCol"></div><button type="button" id="masCol">Agregar color</button></section>
+  <section><h2>Tallas y ancho de pecho en cm</h2><label class="chk"><input type="checkbox" id="u-inf"> Infantil</label><div class="tl" id="t-inf"></div><label class="chk"><input type="checkbox" id="u-adu"> Adultos</label><div class="tl" id="t-adu"></div><small>Mide tus poleras de axila a axila: con eso se calcula el tamaño del estampado.</small></section>
+  <section><h2>Hoja de la impresora</h2><label class="cam">Estampado máximo<select id="hoja"><option value="a4">A4: hasta 20 × 28 cm</option><option value="a3">A3: hasta 28 × 34 cm</option></select></label></section></div></details><details id="qrD"><summary>QR para que la gente envíe su diseño</summary><div class="qr"><div id="qrC"><canvas id="qrV" aria-label="Código QR"></canvas></div><div><label class="chk"><input type="checkbox" id="qrOn"> Recibir diseños y mostrar el QR en la pantalla</label><p id="qrM">Muestra: el QR empezará a funcionar cuando esta herramienta esté en borrerix.com. Mientras, prueba el recorrido como invitado.</p><p id="qrU"></p><div class="fil"><button type="button" id="qrG">Guardar cartel con el QR</button><a class="bot" id="qrP" href="#enviar">Probar como invitado</a></div></div></div></details>
+ <section id="recib" class="et"></section><div id="cola"></div>
+ <div class="fin"><button type="button" id="borrar">Terminar la fiesta y borrar las imágenes</button><p>Borra los pedidos, las fotos de la cámara y los diseños recibidos. El QR cambia para la próxima fiesta.</p><div id="conf" hidden><b>No se puede deshacer.</b> <button type="button" id="siBorra" class="pel">Borrar todo</button> <button type="button" id="noBorra">Cancelar</button></div></div></main>
+
+<main id="v-pantalla" hidden><div class="esc" id="esc"><svg class="gui" id="gui" viewBox="0 0 1600 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+ <div class="pol"><canvas id="pv" width="1024" height="1024" aria-label="Polera en producción"></canvas><canvas id="pv3" width="900" height="900" hidden aria-label="Polera en 3D"></canvas><div id="plancha" hidden></div></div>
+ <div class="info"><p id="pEv"></p><p id="pTx"></p><h1 id="pNom"></h1><ol id="pEt"></ol><div id="pSig"></div><div id="pQr" hidden><canvas id="pQrC" aria-label="Código QR"></canvas><p><b>Escanea y envía tu foto</b><small id="pQrM">QR de muestra</small></p></div></div>
+ <button type="button" id="full">Pantalla completa</button></div></main>
+<div id="toast" role="status"></div>
+<script src="fotos.js"></script><script src="polera3d.js"></script><script src="../config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="nube.js"></script><script>if(new URLSearchParams(location.search).has('erp')){document.documentElement.classList.add('erp');const p=document.querySelector('nav a[href="#pantalla"]');p.href='index.html#pantalla';p.target='_blank';p.textContent='Abrir pantalla'}</script><script src="qr.js"></script><script src="marcos.js"></script><script src="invitado.js"></script><script src="fiesta.js"></script></body></html>
