@@ -76,7 +76,7 @@ main{padding-block:0 96px}
 .ck{display:grid;grid-template-columns:22px 1fr;gap:4px 14px;padding:16px 0;border-top:1px solid var(--line)}
 .ck .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700}
 .ok .ic{background:var(--ok)}.warn .ic{background:var(--yel)}.bad .ic{background:var(--bad)}.info .ic{background:#6e6e73}
-.ck h3{font-size:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ck p{grid-column:2;margin:0;font-size:15px;color:var(--mut)}.ck button{grid-column:2;justify-self:start;margin-top:8px}
+.ck h3{font-size:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ck p{grid-column:2;margin:0;font-size:15px;color:var(--mut)}.ck .iab{grid-column:2;display:flex;flex-wrap:wrap;gap:0 8px}.ck button{grid-column:2;justify-self:start;margin-top:8px}
 .tag{font-size:13px;font-weight:500;letter-spacing:0}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .quote{background:var(--card);border-radius:28px;padding:28px;margin-top:28px}.quote h3{font-size:19px;margin-bottom:14px}
@@ -212,7 +212,7 @@ let CFG=JSON.parse(JSON.stringify(DEFCFG));
 const VP=()=>CFG.verPrecios===true,BTN=()=>VP()?'Enviar pedido':'Pedir cotización';
 function modoP(){document.querySelectorAll('[data-cp]').forEach(e=>e.hidden=!VP());document.querySelectorAll('[data-sp]').forEach(e=>e.hidden=VP());const b=$('#send');if(!b.disabled)b.textContent=BTN()}
 const NAMES={prenda:'Producto y color',res:'Resolución de impresión',area:'Tamaño en la zona',trim:'Bordes vacíos',white:'Partes blancas',mirror:'Espejo',bg:'Fondo',soft:'Bordes suaves y sombras',fine:'Detalles finos',colors:'Colores para vinilo'};
-const FIXN={trim:'Recortar bordes',rmbg:'Quitar fondo',harden:'Definir bordes',shrink:'Ajustar tamaño',fit:'Agrandar en la zona',dtf:'Cambiar a DTF textil',mirror:'Activar espejo'};
+const FIXN={trim:'Recortar bordes',rmbg:'Quitar fondo',harden:'Definir bordes',shrink:'Ajustar tamaño',fit:'Agrandar en la zona',dtf:'Cambiar a DTF textil',mirror:'Activar espejo',ia:'Mejorar calidad con IA'};
 const MODES=[['normal','Normal'],['contraste','Contraste'],['mascara','Máscara']];
 let ESTI='capucha',P=PROD[0],T='dtf',C=0,MODE='normal',files=[],cur=-1,OWN='nuestra',TL=1,VIEW='f',QTY=1,LAST=null,DRAG=null;
 const light=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return .3*r+.59*g+.11*b>185};
@@ -284,7 +284,11 @@ function analyze(f){const s=small(f),{d,w,h}=s,bg=detectBg(d,w,h);f.bg=bg;const 
  const R=[],add=(id,st,msg,fix)=>R.push({id,st,msg,fix});const canDtf=P.t.includes('dtf');
  for(const id of t.ck){
   if(id==='prenda'){light(C2[1])?add(id,'ok',`Producto ${C2[0].toLowerCase()}: la sublimación se ve bien.${P.tex?' Recuerda: tela de poliéster.':' Debe ser un producto sublimable.'}`):add(id,'bad',`La sublimación no funciona sobre ${C2[0].toLowerCase()}: solo en productos blancos o claros.`,canDtf?'dtf':null)}
-  if(id==='res'){if(D.dpi>=t.ok)add(id,'ok',`${D.dpi} DPI al tamaño elegido: se verá nítido.`);else{const ns=f.size*D.dpi/t.ok,fx=ns>=.15?'shrink':null;add(id,D.dpi>=t.min?'warn':'bad',`${D.dpi} DPI: ${D.dpi>=t.min?'puede verse algo suave':'se verá pixelado'}. Lo ideal es ${t.ok} DPI.${fx?'':' Sube una imagen de mayor calidad.'}`,fx)}}
+  if(id==='res'){const ia=f.ia?`Mejorada con IA: pasó de ${f.ia.dpi} a ${D.dpi} DPI, con el mismo diseño y tamaño.`:'';
+   if(D.dpi>=t.ok)add(id,'ok',ia||`${D.dpi} DPI al tamaño elegido: se verá nítido.`);
+   else if(f.taller&&f.ia&&D.dpi<t.min)add(id,'warn',`Mejoró de ${f.ia.dpi} a ${D.dpi} DPI, pero la imagen original es muy pequeña para este tamaño. Si tienes una más grande, súbela con «Cambiar imagen». Si no, envíala igual y la revisamos contigo antes de imprimir.`);
+   else if(f.taller)add(id,'info',`${D.dpi} DPI. No te preocupes: la mejoramos nosotros antes de imprimir y te mostramos el resultado. Tu diseño y su tamaño no cambian.`);
+   else add(id,D.dpi>=t.min?'warn':'bad',`${D.dpi} DPI: ${D.dpi>=t.min?'puede verse algo suave':'se verá pixelado'}. Lo ideal es ${t.ok} DPI. Podemos mejorarla sin cambiar tu diseño ni su tamaño.`,'ia')}
   if(id==='area'){const fill=D.pw*D.ph/(D.aw*D.ah);fill<.25&&f.size<1&&D.dpi>t.ok*1.05?add(id,'warn',`Ocupa solo ${Math.round(fill*100)}% de la zona ${z.n.toLowerCase()} (${cm(D.aw)} × ${cm(D.ah)} cm).`,'fit'):add(id,'ok',`${cm(D.pw)} × ${cm(D.ph)} cm en la zona ${z.n.toLowerCase()} (máximo ${cm(D.aw)} × ${cm(D.ah)} cm).`)}
   if(id==='trim'){margin>.04?add(id,'warn',`${Math.round(margin*100)}% del archivo es espacio vacío alrededor: el diseño queda más chico y descentrado.`,'trim'):add(id,'ok','Sin espacio vacío sobrante.')}
   if(id==='white'){const wf=white/op;wf<.03?add(id,'ok','Sin partes blancas importantes.'):C2[0]==='Blanco'?add(id,'ok',`El ${Math.round(wf*100)}% del diseño es blanco: en producto blanco queda igual.`):add(id,'warn',`El ${Math.round(wf*100)}% del diseño es blanco y quedará color ${C2[0].toLowerCase()}, porque la sublimación no imprime blanco.`)}
@@ -301,6 +305,7 @@ function fix(f,k){
  if(k==='shrink'){f.size=Math.max(.15,f.size*dims(f).dpi/tec().ok*.98)}
  else if(k==='fit'){const D=dims(f);f.size=Math.max(f.size,Math.min(1,Math.floor(f.size*D.dpi/tec().ok*100)/100))}
  else if(k==='dtf'){T='dtf'}else if(k==='mirror'){f.mir=true}
+ if(['harden','rmbg','trim'].includes(k)&&f.ia)f.ia.base=null;
  else if(k==='harden'){const{x,im}=full(f),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>=128?255:0;x.putImageData(im,0,0)}
  else if(k==='rmbg'&&f.bg.c){const{x,im}=full(f),d=im.data,w=f.cv.width,h=f.cv.height,seen=new Uint8Array(w*h),st=new Int32Array(w*h);let sp=0;
   const push=p=>{if(!seen[p]&&near(d,p*4,f.bg.c,60)){seen[p]=1;st[sp++]=p}};for(let x2=0;x2<w;x2++){push(x2);push((h-1)*w+x2)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
@@ -308,7 +313,19 @@ function fix(f,k){
  else if(k==='trim'){const{im}=full(f),d=im.data,w=f.cv.width,h=f.cv.height,b=f.bg;let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++)for(let x2=0;x2<w;x2++){const i=(y*w+x2)*4;if(d[i+3]>16&&!(b.type==='solid'&&near(d,i,b.c,45))){if(x2<x0)x0=x2;if(x2>x1)x1=x2;if(y<y0)y0=y;if(y>y1)y1=y}}
   if(x1>=x0){const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(f.cv,x0,y0,c.width,c.height,0,0,c.width,c.height);f.cv=c}}}
-function fixFile(f){analyze(f);for(const k of ['rmbg','trim','harden','shrink','fit','mirror']){if(f.res.some(r=>r.fix===k&&r.st!=='ok')){fix(f,k);analyze(f)}}}
+function fixFile(f){analyze(f);for(const k of ['rmbg','trim','harden','fit','mirror']){if(f.res.some(r=>r.fix===k&&r.st!=='ok')){fix(f,k);analyze(f)}}}
+
+/* ---------- mejorar calidad con IA (ia/ia.js, corre en el equipo del cliente) ---------- */
+let IA=null;const falta=f=>f.res.some(r=>r.id==='res'&&r.fix==='ia');
+const iaTxt=()=>IA.p?`Mejorando… ${Math.round(IA.p*100)}% · Cancelar`:'Preparando… · Cancelar';
+async function mejorar(f){if(IA){IA=null;render();return}
+ if(!f.cv0)f.cv0=f.cv;const yo=IA={f,p:0},cv=f.ia&&f.ia.base||f.cv,dpi=Math.round(cv.width/(dims(f).pw/2.54)),vive=()=>IA===yo&&files.includes(f);render();let out=null,err='';
+ try{if(!window.mejoraIA)await new Promise((ok,no)=>{const e=document.createElement('script');e.src='ia/ia.js?v=1';e.onload=ok;e.onerror=()=>{e.remove();no(new Error('descarga'))};document.head.append(e)});
+  out=await mejoraIA(cv,Math.min(4,tec().ok/dpi*1.02),p=>{yo.p=p;const b=$('#iaB');if(b)b.textContent=iaTxt()},{sigue:vive,maxSeg:100})}catch(e){err=e.message;if(err!=='cancelado')console.warn('IA:',err)}
+ if(!vive())return;IA=null;
+ if(out&&(f.ia&&f.ia.base||f.cv)===cv){const antes={cv:f.cv,ia:f.ia,taller:f.taller};f.cv=out;f.ia={base:cv,dpi};f.taller=false;analyze(f);if(falta(f)){f.taller=true;analyze(f)}render();
+  toast(f.taller?'Mejoró, pero la revisaremos antes de imprimir':`Lista: ahora tiene ${f.D.dpi} DPI`,()=>{Object.assign(f,antes);analyze(f);render()})}
+ else{f.taller=true;analyze(f);render();toast('La mejoramos nosotros antes de imprimir')}}
 
 /* ---------- precio ---------- */
 const tramo=a=>{const t=CFG.tramos;let i=0;while(i<t.length&&a>t[i])i++;return i};
@@ -539,7 +556,7 @@ const probs=f=>f.res.filter(r=>r.st==='bad'||r.st==='warn').length;
 function medTxt(){const m=med();if(P.wrap)return `${m.t} (diámetro ${cm(+m.diam||0)} cm, alto ${cm(m.largo)} cm)`;return P.r?`${cm(m.ancho)} × ${cm(m.largo)} cm`:`talla ${m.t} (`+(MEDL[P.g]||[]).map(([k,l])=>`${l.split(' (')[0].toLowerCase()} ${cm(m[k])} cm`).join(', ')+')'}
 function fichaPieza(q){const lines=[`Producto: ${pname()} · color ${SW[C][0].toLowerCase()} · ${medTxt()}`];
  if(!P.np)lines.push(`Prenda: ${OWN==='nuestra'?'la pone Borrerix':'la trae el cliente'}`);lines.push(`Técnica: ${tec().n}`,'Ubicaciones:');
- files.forEach((f,i)=>{const D=f.D,pend=f.res.filter(r=>r.st==='bad'||r.st==='warn');lines.push(`${i+1}. ${zoneOf(f).n}: ${f.name}, ${cm(D.pw)} × ${cm(D.ph)} cm, ${posTxt(f)}. ${D.dpi} DPI${f.mir?' (espejo)':''}. Revisión ${f.score}/100 — ${lab(f.score)}`+(pend.length?`. Pendientes: ${pend.map(r=>NAMES[r.id].toLowerCase()).join(', ')}`:''))});
+ files.forEach((f,i)=>{const D=f.D,pend=f.res.filter(r=>r.st==='bad'||r.st==='warn');lines.push(`${i+1}. ${zoneOf(f).n}: ${f.name}, ${cm(D.pw)} × ${cm(D.ph)} cm, ${posTxt(f)}. ${D.dpi} DPI${f.ia?` (mejorada con IA, original ${f.ia.dpi} DPI)`:''}${f.mir?' (espejo)':''}.${f.taller&&D.dpi<tec().ok?' MEJORAR EN EL TALLER antes de imprimir, sin cambiar el diseño ni el tamaño.':''} Revisión ${f.score}/100 — ${lab(f.score)}`+(pend.length?`. Pendientes: ${pend.map(r=>NAMES[r.id].toLowerCase()).join(', ')}`:''))});
  lines.push(VP()?`Precio estimado: ${CLP(q.unit)} por unidad × ${QTY} = ${CLP(q.unit*QTY)}`:`Cantidad: ${QTY}`,...(VP()?[]:['Precio: por cotizar, se envía al correo del cliente']));return lines.join('\n')}
 
 /* ---------- render ---------- */
@@ -574,7 +591,7 @@ function render(){
  $('#stats').innerHTML=`<div>Tamaño impreso<b class="num">${cm(D.pw)} × ${cm(D.ph)} cm</b></div><div>Resolución<b class="num">${D.dpi} DPI</b></div><div>Ubicación<b style="font-size:13px">${esc(posTxt(f))}</b></div><div>Revisiones<b class="num">${ok}/${f.res.length}</b></div>`;
  $('#score').innerHTML=`${ring(f.score)}<div><span class="mut" style="font-size:13px">${esc(pname())} · ${tec().n}</span><b>${lab(f.score)}</b><span class="mut" style="font-size:13px">${probs(f)?probs(f)+' por revisar':'Todo en orden'}</span></div>`;
  const IC={ok:'✓',warn:'!',bad:'✕',info:'i'},TG={ok:['Bien','var(--ok)'],warn:['Revisar','var(--yel)'],bad:['Corregir','var(--bad)'],info:['Info','var(--cya)']};
- $('#checks').innerHTML=f.res.map((r,i)=>`<div class="ck ${r.st}"><span class="ic">${IC[r.st]}</span><h3>${NAMES[r.id]} <span class="tag" style="color:${TG[r.st][1]}">${TG[r.st][0]}</span></h3><p>${esc(r.msg)}</p>${r.fix&&r.st!=='ok'?`<button class="sm" data-fix="${i}">${FIXN[r.fix]}</button>`:''}</div>`).join('');
+ $('#checks').innerHTML=f.res.map((r,i)=>`<div class="ck ${r.st}"><span class="ic">${IC[r.st]}</span><h3>${NAMES[r.id]} <span class="tag" style="color:${TG[r.st][1]}">${TG[r.st][0]}</span></h3><p>${esc(r.msg)}</p>${IA&&IA.f===f&&r.id==='res'?`<button class="sm" data-ia id="iaB">${iaTxt()}</button>`:r.fix==='ia'?`<div class="iab"><button class="sm pri" data-ia>${FIXN.ia}</button><button class="sm" data-chico>Achicar el diseño</button></div>`:r.fix&&r.st!=='ok'?`<button class="sm" data-fix="${i}">${FIXN[r.fix]}</button>`:''}</div>`).join('');
  const q=cotiza();
  const v=VP();
  $('#quote').innerHTML=`<h3>${v?'Cotización estimada':'Tu cotización'}</h3>${v?'':'<p class="avp"><b>Estamos actualizando nuestros precios.</b> Agrega tu pieza, déjanos tu correo y te enviamos la cotización.</p>'}${!v?'':q.L.map(l=>`<div class="ql"><span>${esc(l[0])}</span><span class="num">${CLP(l[1])}</span></div>`).join('')}
@@ -650,7 +667,7 @@ function addPiece(){const q=cotiza(),vs=P.wrap?(files.some(f=>f.zone==='env')?['
  const ficha=fichaPieza(q),m=med();
  CART.push({prod:pname(),tec:tec().n,det:[P.np?'':(OWN==='nuestra'?'Prenda Borrerix':'Prenda del cliente'),SW[C][0].toLowerCase(),P.wrap?m.t:P.r?'':'talla '+m.t].filter(Boolean).join(' · '),
   places:files.map(f=>`${zoneOf(f).n} ${cm(f.D.pw)}×${cm(f.D.ph)} cm`).join(' · '),unit:q.unit,cant:QTY,ficha,mocks,th:thumb(mocks[0].cv),
-  files:files.map(f=>{const c=document.createElement('canvas');c.width=f.cv.width;c.height=f.cv.height;c.getContext('2d').drawImage(f.cv,0,0);return{name:f.name,cv:c}})});
+  files:files.flatMap(f=>[[f.name,f.cv],...(f.ia&&f.cv0?[['Original del cliente · '+f.name,f.cv0]]:[])]).map(([name,cv])=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return{name,cv:c}})});
  DONE=null;renderCart();toast(VP()?'Agregado al pedido':'Agregado a tu cotización',EMB?null:miraQuedo,'Mira cómo quedó');$('#cart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'})}
 let ENV='despacho';
 function entrega(){if(ENV==='retiro')return{txt:'Entrega: retiro a convenir',dir:''};const v=id=>$(id).value.trim(),d={reg:v('#dReg'),com:v('#dCom'),cal:v('#dCal'),num:v('#dNum'),tip:v('#dTip'),dep:v('#dDep'),ref:v('#dRef')};
@@ -678,11 +695,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(ds.z){setZone(files[cur],ds.z)}
  else if(ds.lib!=null){const f=files[cur],zs=ZS();if(ds.lib==='1'){const id=VIEW==='b'&&zs.libreb?'libreb':'libref';setZone(f,id);f.size=.6;analyze(f);if(f.D.dpi<tec().ok)f.size=Math.max(.15,f.size*f.D.dpi/tec().ok*.98);f.oy=-99;analyze(f);render();toast('Modo libre: arrastra, cambia el tamaño y gira')}else{const used=files.filter(g=>g!==f).map(g=>g.zone),ids=Object.keys(zs).filter(k=>!zs[k].lib&&zs[k].v===VIEW);setZone(f,ids.find(k=>!used.includes(k))||ids[0]||freeZone())}}
  else if(ds.i){cur=+ds.i;VIEW=zoneOf(files[cur]).v;render()}
+ else if(ds.ia!=null)mejorar(files[cur]);
+ else if(ds.chico!=null){const f=files[cur];fix(f,'shrink');analyze(f);render();toast('Diseño más chico, a '+f.D.dpi+' DPI')}
  else if(ds.fix){const f=files[cur],r=f.res[+ds.fix];fix(f,r.fix);if(r.fix==='dtf'){reanalyze();toast('Cambiado a DTF textil')}else{analyze(f);render();toast('Corregido: '+FIXN[r.fix].toLowerCase())}}
- else if(b.id==='fixAll'){fixFile(files[cur]);render();toast('Diseño corregido')}
+ else if(b.id==='fixAll'){if(IA)return;const f=files[cur];fixFile(f);render();if(falta(f))mejorar(f);else toast('Diseño corregido')}
  else if(b.id==='center'){const f=files[cur];f.rot=0;f.ox=0;f.oy=TOPZ.includes(f.zone)?-99:0;clampPos(f);render()}
  else if(b.id==='add2'){$('#file').click()}
- else if(b.id==='ready'){addPiece()}
+ else if(b.id==='ready'){if(IA){toast('Espera un momento: estamos mejorando tu imagen');return}addPiece()}
  else if(b.id==='mira')miraQuedo();else if(b.id==='newp'){files.length=0;cur=-1;QTY=1;render();$('#drop').scrollIntoView({block:'center'})}
  else if(b.id==='rm'){removeFile(cur)}
  else if(ds.rmi!=null){removeFile(+ds.rmi)}
@@ -695,9 +714,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   const snap=CART.map(c=>({...c,mocks:c.mocks.map(m=>({v:m.v,url:thumb(m.cv,520)}))}));
   if(!EMB&&!SBC){$('#sent').innerHTML=comprobante('',snap,cli,true);return}
   b.disabled=true;b.textContent='Enviando…';const blob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+  // El depósito acepta hasta 15 MB por archivo: si el PNG pesa más, va en WebP o JPG de alta calidad y, si aún no cabe, algo más chico.
+  const liviano=async cv=>{let k=1,b=await blob(cv);for(let n=0;b&&b.size>14.5e6&&n<5;n++){const c=document.createElement('canvas');c.width=Math.round(cv.width*k);c.height=Math.round(cv.height*k);c.getContext('2d').drawImage(cv,0,0,c.width,c.height);b=await new Promise(r=>c.toBlob(r,'image/webp',.96));if(b&&b.type!=='image/webp'&&b.size>14.5e6&&detectBg(...(s=>[s.d,s.w,s.h])(small({cv}))).type!=='alpha')b=await new Promise(r=>c.toBlob(r,'image/jpeg',.95));k*=.85}return b};
   const items=[];for(const c of CART){items.push({d:`${c.prod} · ${c.tec} · ${c.det}`,cant:c.cant,precio:VP()?c.unit:0,ficha:c.ficha.replace(/^Cantidad:.*$/m,`Cantidad: ${c.cant}`),
    mocks:await Promise.all(c.mocks.map(async m=>({name:`Maqueta ${c.prod.toLowerCase()} ${vName(m.v)}`,blob:await blob(m.cv)}))),
-   files:await Promise.all(c.files.map(async f=>({name:f.name,blob:await blob(f.cv)})))})}
+   files:await Promise.all(c.files.map(async f=>({name:f.name,blob:await liviano(f.cv)})))})}
   const nov=$('#cNov').checked;PENDING={snap,cli};if(SBC)sbSend({cliente:cli,items}).then(r=>{if(nov)guardaCon({acepta:true,origen:'pedido',nombre:cli.nombre,tel:cli.tel,email:cli.email,pieza:items[0].d});onMsg({type:'borrerix-ok',...r})},()=>onMsg({type:'borrerix-err'}));else parent.postMessage({type:'borrerix-pedido',data:{cliente:cli,items}},'*');
   SENDT=setTimeout(()=>{b.disabled=false;b.textContent=BTN();toast('El taller no respondió. Intenta de nuevo.')},45000)}
  else if(b.id==='espOpen'||b.id==='espClose'){const op=b.id==='espOpen'&&$('#espForm').hidden;$('#espForm').hidden=!op;$('#espOpen').setAttribute('aria-expanded',op);if(op){$('#espOk').innerHTML='';$('#eQue').focus()}}
@@ -717,7 +738,7 @@ let PENDING=null;
 $('#dTip').addEventListener('change',e=>{$('#dDepL').hidden=e.target.value==='Casa'});
 $('#file').addEventListener('change',e=>{load(e.target.files);e.target.value=''});
 $('#replFile').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';const f=files[cur];if(!file||!f)return;if(!/^image\/(png|jpeg|webp)$/.test(file.type)){toast('Formato no soportado: usa PNG, JPG o WEBP');return}const u=URL.createObjectURL(file),im=new Image();
- im.onload=()=>{const m=Math.min(1,6000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);f.cv=c;f.name=file.name;f.mir=false;analyze(f);render();toast('Imagen cambiada: misma zona y posición')};im.onerror=()=>toast('No se pudo leer '+file.name);im.src=u});
+ im.onload=()=>{const m=Math.min(1,6000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);f.cv=c;f.cv0=f.ia=null;f.taller=false;f.name=file.name;f.mir=false;analyze(f);render();toast('Imagen cambiada: misma zona y posición')};im.onerror=()=>toast('No se pudo leer '+file.name);im.src=u});
 const dr=$('#drop');['dragenter','dragover'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.remove('over')}));dr.addEventListener('drop',e=>load(e.dataTransfer.files));
 $('#size').addEventListener('input',e=>{const f=files[cur];if(!f)return;f.size=+e.target.value/100;analyze(f);render()});
