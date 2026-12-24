@@ -603,7 +603,7 @@ function comprobante(num,items,cli,demoMode){const tot=items.reduce((a,c)=>a+c.u
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
- if(ds.p){P=PROD.find(p=>p.id===ds.p);if(!P.t.includes(T))T=P.t[0];TL=Math.min(1,tallas().length-1);files.forEach(f=>{if(!ZS()[f.zone])f.zone=freeZone()});VIEW='f';if(files[cur])VIEW=zoneOf(files[cur]).v;reanalyze()}
+ if(ds.p){P=PROD.find(p=>p.id===ds.p);if(!P.t.includes(T))T=P.t[0];TL=Math.min(1,tallas().length-1);files.forEach(f=>{if(!ZS()[f.zone])f.zone=freeZone()});VIEW='f';if(files[cur])VIEW=zoneOf(files[cur]).v;SPIN=null;ROT=VIEW==='b'?Math.PI:0;reanalyze()}
  else if(ds.t){T=ds.t;reanalyze()}
  else if(ds.c){C=+ds.c;reanalyze()}
  else if(ds.own){OWN=ds.own;render()}
@@ -681,5 +681,7 @@ if(EMB){const post=()=>parent.postMessage({type:'borrerix-h',h:document.document
 render();
 }
 </script>
-<script defer src="fiesta/polera3d.js?v=3"></script><script src="foto3d.js?v=2"></script>
-<script defer src="prenda3d.js?v=1"></script><script defer src="tienda3d.js?v=5" onload="en3D(true)" onerror="en3D(false)"></script></body></html>
+<script src="foto3d.js?v=2"></script>
+<script>/* Motor 3D: si la señal falla, cada archivo se reintenta antes de caer al dibujo plano. */
+(async()=>{const pon=(u,n=0)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u+(n?'&r='+n:'');e.onload=ok;e.onerror=()=>{e.remove();n<3?setTimeout(()=>pon(u,n+1).then(ok,no),700*(n+1)):no()};document.body.append(e)});
+try{for(const u of['fiesta/polera3d.js?v=3','prenda3d.js?v=2','tienda3d.js?v=6'])await pon(u);en3D(true)}catch(e){en3D(false)}})()</script></body></html>

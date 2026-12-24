@@ -11,7 +11,7 @@ const F={polera:{A:50,L:72,D:.30,f:{y0:88,y1:932,cx:512,an:418,mg:[292,330]},b:{
  gorra:{A:20,L:12,D:.81,plano:1,f:{y0:204,y1:606,cx:512,an:672},b:{y0:214,y1:648,cx:512,an:722}},
  tote:{A:38,L:42,D:.07,plano:1,f:{y0:456,y1:936,cx:512,an:454},b:{y0:456,y1:936,cx:512,an:454,de:'f'}}};
 const ft={},fotos={},listas=new Set(),fallas=new Set(),datos=new Map();
-const img=s=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=BASE+s+'?v=1'});
+const img=(s,n=0)=>new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>n<3?setTimeout(()=>img(s,n+1).then(ok,no),700*(n+1)):no();i.src=BASE+s+'?v=1'+(n?'&r='+n:'')});
 function carga(id){return fotos[id]||(fotos[id]=(async()=>{const r={};try{await Promise.all(['f','b'].map(async l=>{const n=id+'-'+(F[id][l].de||l),[a,z]=await Promise.all([img(n+'.webp'),img(n+'-z.png')]);
   const N=1024,c=lienzo(N,N),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(a,0,0,N,N);const m=x.getImageData(0,0,N,N),d=m.data,al=new Uint8Array(128*128);let X0=N,X1=0,Y0=N,Y1=0;
   // brillo: solo se usa en telas oscuras, para que los pliegues se vean como en la foto
