@@ -112,6 +112,12 @@ html{scroll-padding-top:76px}main.wrap{padding-bottom:clamp(72px,9vw,112px)}html
 .quote{border:1px solid var(--line);background:var(--bg);box-shadow:0 10px 30px rgb(24 24 24/.07)}
 .pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);list-style:none;margin:0;padding:0;counter-reset:p}.pasos li{counter-increment:p;border-top:1px solid var(--line);padding-top:20px;color:var(--mut);font-size:16px}.pasos li::before{content:counter(p);display:block;color:var(--mag);font-size:15px;font-weight:600;margin-bottom:18px}.pasos b{display:block;color:var(--ink);font-size:20px;font-weight:600;letter-spacing:-.02em;margin-bottom:6px}@media(max-width:719px){.pasos{grid-template-columns:minmax(0,1fr)}.pasos li{display:grid;grid-template-columns:28px 1fr}.pasos li::before{grid-row:1/3;margin:3px 0 0}}
 .pie{background:#000;color:#a1a1a6;font-size:15px;padding:52px 0 104px}.pie .wrap{max-width:1240px;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:36px}.pie p{margin:16px 0 0;max-width:28em}.pie b{display:block;color:#f5f5f7;font-weight:600;margin-bottom:6px}.pie a{color:#d2d2d7;text-decoration:none;display:flex;align-items:center;min-height:44px;width:fit-content}.pie a:hover{color:#fff;text-decoration:underline}.pie .leg{grid-column:1/-1;font-size:14px;max-width:none;margin:0;padding-top:22px;border-top:1px solid #333}@media(max-width:719px){.pie .wrap{grid-template-columns:1fr 1fr}.pie .wrap>:first-child{grid-column:1/-1}}
+/* Mira cómo quedó: la pieza terminada, en grande y girando sobre la marca de agua. */
+.vq{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink);overflow:hidden}.vq[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;animation:vq .35s ease-out}@keyframes vq{from{opacity:0;transform:translateY(14px)}}
+.vq canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}.vq canvas:active{cursor:grabbing}.vq>div{position:relative;z-index:1;pointer-events:none}.vq button{pointer-events:auto}
+.vqt{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:max(20px,env(safe-area-inset-top)) max(4vw,20px) 0}.vqt h2{font-size:clamp(27px,4vw,44px);letter-spacing:-.03em}.vqt p{margin:6px 0 0;color:var(--mut);font-size:16px}.vqt button{flex:none}
+.vqb{display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px max(22px,env(safe-area-inset-bottom))}.vqb div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.vqb .pri{min-height:50px;padding:0 26px}.vqb div button{min-height:50px}.vqb p{margin:0;color:var(--mut);font-size:14px;text-align:center}
+@media(prefers-reduced-motion:reduce){.vq[open]{animation:none}}
 /* Fondo oscuro: las prendas van sobre gris medio para que las negras no se pierdan. */
 :root[data-fondo=oscuro]{color-scheme:dark;--bg:#101010;--ink:#f5f5f7;--mut:#a1a1a6;--line:#3c3c3c;--card:#1d1d1d;--mag:#a992ff;--cya:#a992ff;--yel:#f0b44c;--ok:#5fd38a;--bad:#ff8a80}
 [data-fondo=oscuro] :is(.pri,.dark,.cta){background:#5b34dc;border-color:#5b34dc}[data-fondo=oscuro] :is(.pri,.dark,.cta):hover{background:#6d48e8}
@@ -163,6 +169,7 @@ html{scroll-padding-top:76px}main.wrap{padding-bottom:clamp(72px,9vw,112px)}html
 </main>
 <footer class="pie"><div class="wrap"><div><span class="marca"><img class="lgb" src="logo-b.png" alt="" width="25" height="30"><img class="lgt" src="logo-texto.png" alt="Borrerix" width="128" height="16"></span><p>Poleras y regalos personalizados. Envíos a todo Chile.</p></div><div><b>Tienda</b><a href="#paso1">Productos</a><a href="#disena">Tu diseño</a><a href="#como">Cómo funciona</a></div><div><b>Contacto</b><a href="https://wa.me/56986403785?text=Hola%20Borrerix%2C%20quiero%20personalizar%20un%20producto." target="_blank" rel="noopener">+56 9 8640 3785</a></div><p class="leg">Los precios son estimados y los confirma el taller. Las revisiones se calculan en tu navegador; al enviar, tus diseños y datos llegan al taller Borrerix.</p></div></footer>
 <a class="wa" id="wa" href="https://wa.me/56986403785?text=Hola%20Borrerix%2C%20quiero%20personalizar%20un%20producto." target="_blank" rel="noopener" aria-label="Escribir a Borrerix por WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/></svg><span>WhatsApp</span></a>
+<dialog class="vq" id="vq" aria-labelledby="vqh"><canvas id="vqc" aria-label="Tu pieza terminada. Arrastra para girarla."></canvas><div class="vqt"><span><h2 id="vqh">Mira cómo quedó.</h2><p id="vqd"></p></span><button type="button" id="vqx">Cerrar</button></div><div></div><div class="vqb"><p id="vqm" role="status">Arrastra para girarla.</p><div><button type="button" class="pri" id="vqw">Enviar por WhatsApp</button><button type="button" id="vqg">Guardar imagen</button></div></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
@@ -202,7 +209,7 @@ let ESTI='capucha',P=PROD[0],T='dtf',C=0,MODE='normal',files=[],cur=-1,OWN='nues
 const light=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return .3*r+.59*g+.11*b>185};
 const tec=()=>TEC[T];
 const pname=()=>P.g==='poleron'?`Polerón ${ESTI==='capucha'?'con capucha':'cuello redondo'}`:P.n;
-function toast(t,undo){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Deshacer';b.onclick=()=>{undo();d.remove()};d.append(b)}document.body.append(d);setTimeout(()=>d.remove(),undo?6000:2400)}
+function toast(t,undo,txt='Deshacer'){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;if(undo){const b=document.createElement('button');b.textContent=txt;b.onclick=()=>{undo();d.remove()};d.append(b)}document.body.append(d);setTimeout(()=>d.remove(),undo?6000:2400)}
 function removeFile(i){const f=files[i];if(!f)return;files.splice(i,1);cur=Math.min(i,files.length-1);if(files[cur])VIEW=zoneOf(files[cur]).v;render();toast('Quitaste '+f.name,()=>{files.splice(i,0,f);cur=i;VIEW=zoneOf(f).v;render()})}
 
 /* ---------- prenda: tallas, forma y zonas ---------- */
@@ -469,7 +476,7 @@ function scene(x,W,H,o){if(D3&&o.mode==='normal'&&o.v!=='d'){const q=scene3(x,W,
  return{s,X0,Y0,sh}}
 const cv=$('#cv'),ro=new ResizeObserver(()=>draw());ro.observe(cv);
 /* ---------- 3D: motor de fiesta/polera3d.js y piezas de tienda3d.js; si no carga, queda el dibujo plano ---------- */
-let D3=false,ROT=0,SPIN=null,giro=0;
+let vqSucia=true,D3=false,ROT=0,SPIN=null,giro=0;
 function scene3(x,W,H,o){const sh=shape('f'),m=med(),col=P.id==='lamina'?'#f4f6f9':SW[C][1],rot=o.rot??(o.v==='b'?Math.PI:0),cil=P.wrap?cyl():null;let r;if(sh.k&&sh.k.kind==='polera')sh.paB=shape('b').pa;
  const sel=o.guides?files[o.sel]:null,cya=o.cya||'#5b34dc',lib=sel?!!(sh.z[sel.zone]||{}).lib:false,vs=P.wrap?[-1,0,1].map(k=>k*cil.A):[0];
  const pinta=(c,l,d)=>{const en=(z,id)=>d.lleva?d.lleva(id):[0,0];
@@ -477,7 +484,7 @@ function scene3(x,W,H,o){const sh=shape('f'),m=med(),col=P.id==='lamina'?'#f4f6f
   if(!o.guides)return;const g=Math.max(sh.bb.x1-sh.bb.x0,sh.bb.y1-sh.bb.y0)/420;
   for(const[id,z]of Object.entries(sh.z)){if(!P.wrap&&z.v!==l||!!z.lib!==lib)continue;const on=sel&&sel.zone===id,e=en(z,id);c.setLineDash(on?[6*g,4*g]:[3*g,4*g]);c.lineWidth=(on?1.8:.9)*g;c.strokeStyle=on?cya:'rgba(125,128,145,.75)';for(const k of vs)c.strokeRect(z.cx-z.w/2+k+e[0],z.cy-z.h/2+e[1],z.w,z.h)}c.setLineDash([]);
   if(sel){const z=sh.z[sel.zone];if(z&&(P.wrap||z.v===l)){const D=sel.D,e=en(z,sel.zone);for(const k of vs){c.save();c.translate(z.cx+sel.ox+k+e[0],z.cy+sel.oy+e[1]);c.rotate((sel.rot||0)*Math.PI/180);c.lineWidth=1.8*g;c.strokeStyle='#9b3dff';c.strokeRect(-D.pw/2,-D.ph/2,D.pw,D.ph);c.restore()}}}};
- try{r=Tienda3D.dibuja({id:P.id,clave:[P.id,ESTI,JSON.stringify(m)].join('|'),sh,cil,color:col,rot,rots:o.guides?(P.r&&!P.wrap?[0]:[0,Math.PI]):null,W,H,px:x.getTransform().a||1,pad:o.pad3??(o.guides?18:o.pad??20),pie:o.guides?24:o.pie||0,pinta})}catch(e){console.error(e);r=null}
+ try{r=Tienda3D.dibuja({id:P.id,clave:[P.id,ESTI,JSON.stringify(m)].join('|'),sh,cil,color:col,rot,rots:o.rots||(o.guides?(P.r&&!P.wrap?[0]:[0,Math.PI]):null),W,H,px:x.getTransform().a||1,pad:o.pad3??(o.guides?18:o.pad??20),pie:o.guides?24:o.pie||0,pinta:o.pintada?null:pinta})}catch(e){console.error(e);r=null}
  if(!r){D3=false;return null}x.save();x.shadowColor='rgba(24,24,24,.7)';x.shadowBlur=1.6*(x.getTransform().a||1);x.drawImage(r.cv,0,0,W,H);x.restore();   // contorno para que lo blanco no se pierda en el fondo
  
  if(o.guides){const SH={largo:'largo',ancho:P.g==='polera'||P.g==='poleron'?'pecho':P.g==='mono'?'cintura':'ancho',manga:'manga'},txt=P.wrap?`${m.t}: ${cm(cil.A)} cm de vuelta × ${cm(cil.L)} cm de alto`:P.r?`${cm(m.ancho)} × ${cm(m.largo)} cm`:`Talla ${m.t}: `+(MEDL[P.g]||[]).map(([k])=>`${SH[k]} ${cm(m[k])}`).join(' · ')+' cm';
@@ -488,7 +495,7 @@ function giraA(v){const q=v==='b'?Math.PI:0;let d=(q-ROT)%(2*Math.PI);if(d>Math.
  const paso=t=>{if(id!==giro)return;const k=Math.min(1,Math.max(0,(t-t0)/480)),e=1-Math.pow(1-k,3);ROT=k<1?de+d*e:q;draw(true);k<1?requestAnimationFrame(paso):giro++};requestAnimationFrame(paso)}
 window.en3D=bien=>{D3=!!bien&&!!window.Tienda3D&&Tienda3D.lista();if(D3){Tienda3D.alPerder=()=>{D3=false;render()};Tienda3D.alCargar=()=>render()}listo3=true;render()};
 setTimeout(()=>{if(!listo3)en3D(false)},7000);addEventListener('fondo',()=>draw());                       // conexión lenta: muestra el dibujo plano mientras llega el 3D
-function draw(girando){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);if(!files.length)return;
+function draw(girando){vqSucia=true;const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);if(!files.length)return;
  if(D3&&MODE==='normal'&&girando!==true&&!SPIN&&lado3(ROT)!==VIEW)giraA(VIEW);LAST=scene(x,W,H,{v:VIEW,rot:ROT,mode:MODE,guides:true,sel:cur,cya:getComputedStyle(document.body).getPropertyValue('--cya').trim()||'#2457e6'})}
 function mock(v,W=720,H=760){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#f5f5f7';x.fillRect(0,0,W,H);scene(x,W,H,{v,mode:'normal',guides:false,sel:-1,pad:30,pad3:34,pie:20});
  x.fillStyle='#14142b';x.font='600 20px Inter,sans-serif';x.textAlign='center';{const t=vName(v);x.fillText(t[0].toUpperCase()+t.slice(1),W/2,H-14)};return c}
@@ -563,10 +570,44 @@ function render(){
  $('#quote').innerHTML=`<h3>Cotización estimada</h3>${q.L.map(l=>`<div class="ql"><span>${esc(l[0])}</span><span class="num">${CLP(l[1])}</span></div>`).join('')}
   <div class="ql"><b>Por unidad</b><b class="num">${CLP(q.unit)}</b></div><label class="qty">Cantidad <input type="number" id="qty" min="1" value="${QTY}"></label>
   <div class="qt"><span class="mut">Total de esta pieza</span><b class="num" id="qtot">${CLP(q.unit*QTY)}</b></div>
-  <div class="acts"><button class="pri" id="ready">Agregar al pedido</button><button class="sm" id="newp">Empezar otra pieza</button></div>
+  <div class="acts"><button class="pri" id="ready">Agregar al pedido</button>${EMB?'':'<button class="sm" id="mira">Mira cómo quedó</button>'}<button class="sm" id="newp">Empezar otra pieza</button></div>
   <p class="mut" style="font-size:12px;margin:8px 0 0">Precio referencial: el taller lo confirma al contactarte.${P.r||P.np?'':' ¿Varias tallas? Agrega esta, cambia la talla arriba y vuelve a agregar.'}</p>`;
  draw()}
 const reanalyze=()=>{files.forEach(analyze);render()};
+
+/* ---------- mira cómo quedó ---------- */
+const VQ={rot:0,quieta:false,cuadro:0,on:false,marca:null};
+// Logo completo; sobre fondo claro las letras blancas pasan a tinta oscura.
+const vqLogos=Promise.all(['logo-b.png','logo-texto.png'].map(u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u}))).then(([b,t])=>{if(!b||!t)return;const hace=osc=>{const h=120,wb=h*b.width/b.height,ht=60,wt=ht*t.width/t.height,c=document.createElement('canvas');c.width=Math.ceil(wb+30+wt);c.height=h;const x=c.getContext('2d');x.drawImage(t,wb+30,(h-ht)/2,wt,ht);
+ if(!osc){const m=x.getImageData(0,0,c.width,h),d=m.data;for(let i=0;i<d.length;i+=4)if(Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])<70){d[i]=d[i+1]=29;d[i+2]=31}x.putImageData(m,0,0)}x.drawImage(b,0,0,wb,h);return c};VQ.marca={claro:hace(false),oscuro:hace(true)}});
+function vqFondo(x,W,H){const o=!!document.documentElement.dataset.fondo,g=x.createRadialGradient(W/2,H*.44,0,W/2,H*.44,Math.max(W,H)*.68);for(const[k,c]of o?[[0,'#626265'],[1,'#2c2c2e']]:[[0,'#ffffff'],[1,'#dfe1e5']])g.addColorStop(k,c);x.fillStyle=g;x.fillRect(0,0,W,H);vqSello(x,W,H,.05)}
+// Marca de agua repetida. Va en el fondo y, más suave, sobre la pieza: así no se puede recortar y siempre se ve el origen.
+function vqSello(x,W,H,al,m=VQ.marca&&VQ.marca[document.documentElement.dataset.fondo?'oscuro':'claro']){if(!m)return;const w=Math.max(92,Math.min(W*.17,190)),h=w*m.height/m.width,dx=w*1.35,dy=h*3.1,R=Math.hypot(W,H)/2;x.save();x.globalAlpha=al;x.translate(W/2,H/2);x.rotate(-.42);for(let j=-Math.ceil(R/dy);j<=R/dy;j++)for(let i=-Math.ceil(R/dx)-1;i<=R/dx+1;i++)x.drawImage(m,(i+(j&1?.5:0))*dx-w/2,j*dy-h/2,w,h);x.restore()}
+// Doble trazo, claro y oscuro, para que se note en telas de cualquier color.
+function vqEncima(x,W,H){if(!VQ.marca)return;x.save();vqSello(x,W,H,.15,VQ.marca.oscuro);x.translate(1.2,1.2);vqSello(x,W,H,.13,VQ.marca.claro);x.restore()}
+const vqPlana=()=>!!P.r&&!P.wrap,vqRots=()=>vqPlana()?[0]:[0,Math.PI];
+function vqDibuja(){const c=$('#vqc'),W=c.clientWidth,H=c.clientHeight;if(!W)return;const d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)||!VQ.f){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+ const o=document.documentElement.dataset.fondo||'',k=[c.width,c.height,o,!!VQ.marca].join();if(VQ.k!==k){VQ.k=k;VQ.f=document.createElement('canvas');VQ.f.width=c.width;VQ.f.height=c.height;const y=VQ.f.getContext('2d');y.scale(d,d);vqFondo(y,W,H);VQ.s=document.createElement('canvas');VQ.s.width=c.width;VQ.s.height=c.height;const z=VQ.s.getContext('2d');z.scale(d,d);vqEncima(z,W,H)}
+ const x=c.getContext('2d');x.setTransform(1,0,0,1,0,0);x.drawImage(VQ.f,0,0);const ar=Math.min(120,H*.16),ab=Math.min(130,H*.17),h=H-ar-ab;x.setTransform(d,0,0,d,0,ar*d);
+ const s=vqSucia;scene(x,W,h,{v:lado3(VQ.rot),rot:VQ.rot,rots:vqRots(),mode:'normal',guides:false,sel:-1,pad:16,pad3:14,pie:0,pintada:D3&&!s});vqSucia=false;x.setTransform(1,0,0,1,0,0);if(VQ.s)x.drawImage(VQ.s,0,0)}
+function vqAnda(t){if(!$('#vq').open){VQ.on=false;return}const k=Math.min(.05,(t-(VQ.t||t))/1e3);VQ.t=t;if(!VQ.quieta&&D3){VQ.a+=k;VQ.rot=vqPlana()?Math.sin(VQ.a*.9)*.45:VQ.rot+k*.75}
+ if(!VQ.quieta||VQ.toca||vqSucia){VQ.toca=false;vqDibuja()}requestAnimationFrame(vqAnda)}
+function miraQuedo(){if(!files.length)return;const v=files.some(f=>zoneOf(f).v==='f')?0:Math.PI;Object.assign(VQ,{rot:v,a:0,t:0,movida:false,toca:true,quieta:matchMedia('(prefers-reduced-motion:reduce)').matches});vqSucia=true;$('#vqd').textContent=`${P.n} · ${SW[C][0]} · ${medTxt()}`;$('#vqm').textContent=D3?'Arrastra para girarla.':'';$('#vq').showModal();document.body.style.overflow='hidden';vqLogos.then(()=>VQ.toca=true);if(!VQ.on){VQ.on=true;requestAnimationFrame(vqAnda)}}
+$('#vq').addEventListener('close',()=>{document.body.style.overflow='';draw()});$('#vqx').onclick=()=>$('#vq').close();new ResizeObserver(()=>VQ.toca=true).observe($('#vqc'));addEventListener('resize',()=>VQ.toca=true);
+{let g=null;const c=$('#vqc');c.addEventListener('pointerdown',e=>{if(!D3)return;g={x:e.clientX,r:VQ.rot};c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!g||Math.abs(e.clientX-g.x)<3&&!VQ.movida)return;VQ.quieta=VQ.movida=VQ.toca=true;VQ.rot=g.r+(e.clientX-g.x)/Math.min(c.clientWidth,700)*3.6});const f=()=>g=null;c.addEventListener('pointerup',f);c.addEventListener('pointercancel',f)}
+// Imagen para guardar o compartir: el ángulo que dejó el cliente o, si no la movió, los lados que llevan diseño.
+async function vqImagen(){await vqLogos;const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');vqFondo(x,W,H);
+ const lados=[...new Set(files.map(f=>zoneOf(f).v))].sort().reverse(),ang=VQ.movida||!D3?[VQ.rot]:P.wrap||vqPlana()?[0]:lados.map(v=>v==='b'?Math.PI:0),n=ang.length,h=H-230;vqSucia=true;
+ ang.forEach((a,i)=>{const w=n>1?W*.58:W;x.save();x.translate(n>1?i*(W-w):0,n>1?(i?h*.36:0)+40:50);scene(x,w,n>1?h*.64:h,{v:lado3(a),rot:a,rots:n>1?[a]:vqRots(),mode:'normal',guides:false,sel:-1,pad:40,pad3:30,pie:0});x.restore()});
+ vqEncima(x,W,H);const m=VQ.marca&&VQ.marca[document.documentElement.dataset.fondo?'oscuro':'claro'];if(m){const w=400,q=w*m.height/m.width;x.drawImage(m,(W-w)/2,H-150,w,q)}x.fillStyle=document.documentElement.dataset.fondo?'#d2d2d7':'#55555b';x.font='500 28px -apple-system,BlinkMacSystemFont,Inter,sans-serif';x.textAlign='center';x.fillText('borrerix.com',W/2,H-48);
+ VQ.toca=true;return new Promise((ok,no)=>c.toBlob(async b=>b?ok(new File([await vqOrigen(b)],`borrerix-${P.id}.jpg`,{type:'image/jpeg'})):no(),'image/jpeg',.92))}
+// Origen y derechos dentro del archivo JPEG (se conservan mientras no lo recompriman).
+async function vqOrigen(b){const d=new Uint8Array(await b.arrayBuffer()),t=new TextEncoder().encode(`Creado en Borrerix, https://borrerix.com, ${new Date().toISOString().slice(0,10)}. Vista previa con marca de agua. El diseño pertenece a su autor.`),n=t.length+2;return new Blob([d.slice(0,2),new Uint8Array([255,254,n>>8,n&255]),t,d.slice(2)],{type:'image/jpeg'})}
+function vqBaja(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e4)}
+const vqTexto='Mira cómo quedó mi diseño en Borrerix. Haz el tuyo en https://borrerix.com',vqTel=()=>matchMedia('(pointer:coarse)').matches;
+$('#vqg').onclick=async()=>{try{const f=await vqImagen();vqBaja(f);$('#vqm').textContent='Imagen guardada en tus descargas.'}catch(e){console.error(e);$('#vqm').textContent='No se pudo crear la imagen. Inténtalo de nuevo.'}};
+$('#vqw').onclick=async()=>{const tel=vqTel()&&!!navigator.canShare,w=tel?null:window.open('https://wa.me/?text='+encodeURIComponent(vqTexto),'_blank');if(w)w.opener=null;try{const f=await vqImagen();if(tel&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:vqTexto});return}
+ vqBaja(f);if(tel)location.href='https://wa.me/?text='+encodeURIComponent(vqTexto);$('#vqm').textContent='Imagen guardada. Adjúntala en el chat de WhatsApp.'}catch(e){if(e&&e.name==='AbortError')return;console.error(e);$('#vqm').textContent='No se pudo compartir. Prueba con Guardar imagen.'}};
 
 /* ---------- pedido ---------- */
 const CART=[],EMB=window.parent!==window;$('#wa').hidden=EMB;   // dentro del taller no hace falta
@@ -588,7 +629,7 @@ function addPiece(){const q=cotiza(),vs=P.wrap?(files.some(f=>f.zone==='env')?['
  CART.push({prod:pname(),tec:tec().n,det:[P.np?'':(OWN==='nuestra'?'Prenda Borrerix':'Prenda del cliente'),SW[C][0].toLowerCase(),P.wrap?m.t:P.r?'':'talla '+m.t].filter(Boolean).join(' · '),
   places:files.map(f=>`${zoneOf(f).n} ${cm(f.D.pw)}×${cm(f.D.ph)} cm`).join(' · '),unit:q.unit,cant:QTY,ficha,mocks,th:thumb(mocks[0].cv),
   files:files.map(f=>{const c=document.createElement('canvas');c.width=f.cv.width;c.height=f.cv.height;c.getContext('2d').drawImage(f.cv,0,0);return{name:f.name,cv:c}})});
- DONE=null;renderCart();toast('Agregado al pedido');$('#cart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'})}
+ DONE=null;renderCart();toast('Agregado al pedido',EMB?null:miraQuedo,'Mira cómo quedó');$('#cart').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'})}
 let ENV='despacho';
 function entrega(){if(ENV==='retiro')return{txt:'Entrega: retiro a convenir',dir:''};const v=id=>$(id).value.trim(),d={reg:v('#dReg'),com:v('#dCom'),cal:v('#dCal'),num:v('#dNum'),tip:v('#dTip'),dep:v('#dDep'),ref:v('#dRef')};
  const miss=[['#dCom',d.com,'la comuna'],['#dCal',d.cal,'la calle'],['#dNum',d.num,'el número']].concat(d.tip!=='Casa'?[['#dDep',d.dep,'el número de departamento u oficina']]:[]).find(m=>!m[1]);
@@ -620,7 +661,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.id==='center'){const f=files[cur];f.rot=0;f.ox=0;f.oy=TOPZ.includes(f.zone)?-99:0;clampPos(f);render()}
  else if(b.id==='add2'){$('#file').click()}
  else if(b.id==='ready'){addPiece()}
- else if(b.id==='newp'){files.length=0;cur=-1;QTY=1;render();$('#drop').scrollIntoView({block:'center'})}
+ else if(b.id==='mira')miraQuedo();else if(b.id==='newp'){files.length=0;cur=-1;QTY=1;render();$('#drop').scrollIntoView({block:'center'})}
  else if(b.id==='rm'){removeFile(cur)}
  else if(ds.rmi!=null){removeFile(+ds.rmi)}
  else if(b.id==='repl'){$('#replFile').click()}
