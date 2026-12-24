@@ -5,6 +5,7 @@ const T=Polera3D.T(),PI=Math.PI,{sin,cos,sqrt,abs,min,max,exp,hypot,pow}=Math;
 const lim=(v,a,b)=>max(a,min(b,v)),paso=(a,b,v)=>{v=lim((v-a)/(b-a),0,1);return v*v*(3-2*v)},mez=(a,b,t)=>a+(b-a)*t;
 const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const perla=c=>/^#f{6}$/i.test(c)?'#f7fbff':c;
+const MOV=matchMedia('(pointer:coarse)').matches||innerWidth<700;   // teléfonos: menos memoria
 let R=null,esc,cam,sol,env,suelo,grupo,V3,M4,roto=false;
 function inicia(){if(R||roto)return !roto;try{R=new T.R({canvas:lienzo(8,8),alpha:true,antialias:true,preserveDrawingBuffer:true})}catch(e){roto=true;return false}
  R.outputColorSpace='srgb';R.toneMapping=1;R.toneMappingExposure=1.06;R.shadowMap.enabled=true;R.shadowMap.type=2;R.setPixelRatio(1);
@@ -12,7 +13,7 @@ function inicia(){if(R||roto)return !roto;try{R=new T.R({canvas:lienzo(8,8),alph
  esc=new T.Escena();cam=new T.Cam(20,1,10,1500);V3=cam.position.constructor;M4=cam.projectionMatrix.constructor;
  esc.environment=new T.Pmrem(R).fromScene(new T.Sala(),.04).texture;
  env=new T.Hemi('#ffffff','#d6d6d6',.8);esc.add(env);
- sol=new T.Dir('#ffffff',1.9);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);sol.shadow.radius=6;sol.shadow.normalBias=.35;sol.shadow.bias=-.001;esc.add(sol,sol.target);
+ sol=new T.Dir('#ffffff',1.9);sol.castShadow=true;sol.shadow.mapSize.set(MOV?1024:2048,MOV?1024:2048);sol.shadow.radius=6;sol.shadow.normalBias=.35;sol.shadow.bias=-.001;esc.add(sol,sol.target);
  const con=new T.Dir('#dcdcdc',.7);con.position.set(90,40,-110);esc.add(con);
  const c=lienzo(128,128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(24,24,24,.28)');g.addColorStop(.5,'rgba(24,24,24,.1)');g.addColorStop(1,'rgba(24,24,24,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
  suelo=new T.Malla(new T.Plano(1,1),new T.Basico({map:new T.Tex(c),transparent:true,depthWrite:false}));suelo.rotation.x=-PI/2;esc.add(suelo);
@@ -171,14 +172,14 @@ function deLuz(map,n,y0,y1,fijo){const m=new T.Basico({map:map||null,toneMapped:
 const CACHE=new Map(),clar=h=>{const n=parseInt(h.slice(1),16);return(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))/255};
 // Prendas con foto real (prenda3d.js). Mientras llegan las fotos no se dibuja nada; si fallan, queda el modelo.
 const fotoId=(id,sh)=>id==='poleron'&&!sh.k.hood?'cuello':id;
-function deFoto(id,sh){const o=Prenda3D.arma(id,sh.k.A,sh.k.L,innerWidth<700?1280:1536),mz=sh.z.mizq,mv=o.manga&&mz?[o.manga[0]-mz.cx,o.manga[1]-mz.cy]:null;
+function deFoto(id,sh){const o=Prenda3D.arma(id,sh.k.A,sh.k.L,MOV?1024:1536),mz=sh.z.mizq,mv=o.manga&&mz?[o.manga[0]-mz.cx,o.manga[1]-mz.cy]:null;
  const d={foto:o,rect:o.rect,k:o.k,lados:['f','b'],partes:[{geo:o.geo.f,mats:'f'},{geo:o.geo.b,mats:'b'}],suelo:[(o.rect.w)*(id==='tote'?.9:.62),14],tex:{},m:[]};
  if(mv){d.lleva=z=>/^m(izq|der)$/.test(z)?[z==='mizq'?mv[0]:-mv[0],mv[1]]:[0,0];d.trae=(x,y,l)=>l==='f'&&abs(x)>sh.k.A/2-.5?[x-(x>0?mv[0]:-mv[0]),y-mv[1]]:[x,y]}
  for(const l of d.lados){d.tex[l]=Prenda3D.textura(o,R)}return d}
 function pieza(id,clave,sh,c){const fo=window.Prenda3D&&sh.k&&Prenda3D.hay(fotoId(id,sh))?fotoId(id,sh):null;if(fo){if(!Prenda3D.lista(fo)){const av=()=>api.alCargar&&api.alCargar();Prenda3D.carga(fo).then(av,av);return null}clave='foto|'+clave}
  const nl={taza:['taza'],vaso:['vaso'],termo:['termo','tapa']}[id];let luz=false;if(nl){inicia();luz=luces(nl);if(!luz)return null;luz=luz===true}
  let p=CACHE.get(clave);if(p){CACHE.delete(clave);CACHE.set(clave,p);return p}
- const d=fo?deFoto(fo,sh):PIEZAS[id](sh,c);if(!fo){const px=innerWidth<700?1536:2048,k=px/max(d.rect.w,d.rect.h);d.k=k;d.tex={};d.lados=d.vuelta||id==='mouse'||id==='lamina'?['f']:['f','b'];
+ const d=fo?deFoto(fo,sh):PIEZAS[id](sh,c);if(!fo){const px=MOV?1024:2048,k=px/max(d.rect.w,d.rect.h);d.k=k;d.tex={};d.lados=d.vuelta||id==='mouse'||id==='lamina'?['f']:['f','b'];
  for(const l of d.lados){const cv=lienzo(Math.round(d.rect.w*k),Math.round(d.rect.h*k)),t=new T.Tex(cv);t.colorSpace='srgb';t.anisotropy=R.capabilities.getMaxAnisotropy();if(d.vuelta)t.wrapS=1000;d.tex[l]={cv,t}}}
  d.g=new T.Grupo();d.m=[];const mat=(q,l)=>{if(fo){const m=Prenda3D.material(d.tex[l].t);m.quien='tex';d.m.push(m);return m}if(q.luz&&luz){const m=deLuz(l==='f'?d.tex.f.t:null,...q.luz);m.quien=q.color||(l==='f'?'tex':'liso');d.m.push(m);return m}if(d.plana&&l==='f'){const m=new T.Basico({map:d.tex.f.t,toneMapped:false});m.quien='tex';d.m.push(m);return m}const lz=d.loza||q.loza,o={};if(l==='f'||l==='b'){o.map=d.tex[l].t;if(d.relieve){o.bumpMap=d.relieve;o.bumpScale=2.2}}if(d.corta&&l==='b')o.alphaTest=.5;if(d.film){o.roughness=.35;o.clearcoat=.3;o.vertexColors=false}
   const m=lz?loza({vertexColors:false,...(d.mate?{roughness:d.mate,clearcoat:.15}:{}),...o}):tela(o);m.quien=q.color||(l==='f'||l==='b'?'tex':'liso');if(['tapa','cordon','bombilla'].includes(m.quien)){m.roughness=m.quien==='cordon'?.9:.45;m.clearcoat=0}if(m.quien==='acero'||m.quien==='metal'){m.metalness=1;m.roughness=.3;m.envMapIntensity=1.2}if(m.quien==='vidrio'){m.transparent=true;m.opacity=.34;m.roughness=.08;m.clearcoat=1;m.depthWrite=false;m.envMapIntensity=1.5}if(id==='mouse'){m.vertexColors=false;m.roughness=m.quien==='tex'?.8:.95}m.needsUpdate=true;d.m.push(m);return m};
@@ -186,7 +187,7 @@ function pieza(id,clave,sh,c){const fo=window.Prenda3D&&sh.k&&Prenda3D.hay(fotoI
  // caja para encuadrar y centrar
  const M=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const q of d.partes){const a=q.geo.attributes.position,e=q.en||[0,0,0];for(let i=0;i<a.count;i++)for(let z=0;z<3;z++){const v=a.array[i*3+z]+e[z];M[z]=min(M[z],v);M[z+3]=max(M[z+3],v)}}d.caja=M;d.cy=(M[1]+M[4])/2;d.g.position.y=-d.cy;
  d.nube=[];for(const q of d.partes){const a=q.geo.attributes.position,e=q.en||[0,0,0],s=max(1,Math.floor(a.count/700));for(let i=0;i<a.count;i+=s)d.nube.push(a.array[i*3]+e[0],a.array[i*3+1]+e[1]-d.cy,a.array[i*3+2]+e[2])}
- CACHE.set(clave,d);if(CACHE.size>16){const v=CACHE.keys().next().value,x=CACHE.get(v);CACHE.delete(v);x.m.forEach(m=>m.dispose());x.partes.forEach(q=>q.geo.dispose());for(const l in x.tex)x.tex[l].t.dispose();x.relieve&&x.relieve.dispose()}
+ CACHE.set(clave,d);if(CACHE.size>(MOV?3:16)){const v=CACHE.keys().next().value,x=CACHE.get(v);CACHE.delete(v);x.m.forEach(m=>m.dispose());x.partes.forEach(q=>q.geo.dispose());for(const l in x.tex){x.tex[l].t.dispose();x.tex[l].cv.width=x.tex[l].cv.height=1}x.relieve&&x.relieve.dispose();x.foto&&Prenda3D.suelta(x.foto)}
  return d}
 const api={
  lista:inicia,ok:()=>!roto,
