@@ -223,6 +223,35 @@ $('cola').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
  if(a==='arch'){b.disabled=true;try{await baja(`${o.num}-${o.nombre.normalize('NFD').replace(/[^\w]+/g,'-')}-${o.tec}.png`,await impresion(o));toast('Archivo guardado')}catch(x){toast('No se guardó el archivo.')}b.disabled=false;return}
  if(a==='pant')pon('pant',o.id);else{o.estado+=a==='mas'?1:-1;if(o.estado>1&&o.estado<5)pon('pant',o.id)}await guarda(o);await refresca()};
 $('evento').oninput=e=>{pon('evento',e.target.value);guardaCfg()};
+/* respaldo: un .zip sin comprimir (las imágenes ya vienen comprimidas) */
+async function hazZip(l){const T=new TextEncoder(),d=new Date(),h=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,f=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate(),out=[],cen=[];let pos=0,tc=0;
+ for(const[nom,dato]of l){const n=T.encode(nom),u=new Uint8Array(await new Blob([dato]).arrayBuffer());let c=0xffffffff;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);c=(c^0xffffffff)>>>0;
+  const cab=(firma,x)=>{const b=new Uint8Array(x?46:30),v=new DataView(b.buffer);let p=x?6:4;v.setUint32(0,firma,true);if(x)v.setUint16(4,20,true);for(const q of[20,0x800,0,h,f]){v.setUint16(p,q,true);p+=2}for(const q of[c,u.length,u.length]){v.setUint32(p,q,true);p+=4}v.setUint16(p,n.length,true);if(x)v.setUint32(42,pos,true);return b};
+  const z=cab(0x02014b50,1);out.push(cab(0x04034b50),n,new Blob([u]));cen.push(z,n);tc+=46+n.length;pos+=30+n.length+u.length}
+ const e=new Uint8Array(22),v=new DataView(e.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,l.length,true);v.setUint16(10,l.length,true);v.setUint32(12,tc,true);v.setUint32(16,pos,true);return new Blob([...out,...cen,e],{type:'application/zip'})}
+// Punto y coma y BOM: así lo abre Excel en español. El apóstrofo evita que un nombre que parte con "=" se ejecute como fórmula.
+const csv=l=>'\ufeff'+l.map(r=>r.map(v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return'"'+t.replace(/"/g,'""')+'"'}).join(';')).join('\r\n');
+const limpio=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.]+/g,'-').replace(/^[-.]+|-+$/g,'').slice(0,40)||'sin-nombre';
+const extDe=b=>({'image/png':'.png','image/webp':'.webp'}[b.type]||'.jpg'),siNo=v=>v?'Sí':'No',fecha=t=>t?new Date(t).toLocaleString('es-CL',{hour12:false}):'';
+const cuantos=(n,u,v)=>`${n} ${n===1?u:v}`,pideResp=x=>{$('rSi').hidden=$('rNo').hidden=!x;$('resp').disabled=x},notaR=$('rMsg').textContent;
+const cuentaR=(q,f)=>`${cuantos(P.length,'pedido','pedidos')}, ${cuantos(q,'diseño recibido por QR','diseños recibidos por QR')} y ${cuantos(f,'foto','fotos')} de la cámara`;
+$('resp').onclick=async()=>{const m=$('rMsg');$('rDrive').hidden=true;$('resp').disabled=true;m.textContent='Revisando qué hay para guardar.';try{await relee();const f=(await todos('f')).length;let q=(await todos('e')).length,mal=false;if(nube)try{q+=(await nube.lista(cfg.cod)).length}catch(e){mal=true}
+  m.textContent=`Fiesta: ${lee('evento','Fiesta')}. Se va a guardar: ${cuentaR(q,f)}.${mal?' Ojo: ahora no se puede leer lo recibido por QR y quedaría fuera.':''} ¿Está bien?`;pideResp(true)}catch(e){console.error(e);$('resp').disabled=false;m.textContent='No se pudo revisar la fiesta. Prueba otra vez.'}};
+$('rNo').onclick=()=>{pideResp(false);$('rMsg').textContent=notaR};
+$('rSi').onclick=async()=>{const m=$('rMsg'),b=$('resp');pideResp(false);if(!baja){m.textContent='Aquí no se pueden guardar archivos.';return}b.disabled=true;m.textContent='Preparando el respaldo. No cierres esta página.';
+ try{await relee();const l=[],fal=[];let sinQr=false,env=[];const fotos=await todos('f');
+  for(const o of P)l.push([`disenos/${o.num}-${limpio(o.nombre)}${extDe(o.art)}`,o.art]);
+  if(nube)try{env=await nube.lista(cfg.cod)}catch(e){sinQr=true}
+  env=[...env,...await todos('e')];const re=[];let i=0;
+  for(const e of env){i++;m.textContent=`Bajando lo recibido por QR: ${i} de ${env.length}.`;let a='';try{const g=await imagenEnvio(e);a=`recibidos-por-qr/${i}-${limpio(e.para)}${extDe(g)}`;l.push([a,g])}catch(x){a='NO SE PUDO BAJAR';fal.push(e.para)}re.push([fecha(e.ts),e.para,e.envia,e.texto,e.talla,e.colorN,siNo(e.ver),e.estado,a])}
+  fotos.forEach((f,k)=>l.push([`fotos-camara/${k+1}-${limpio(f.nombre.replace(/\.\w+$/,''))}${extDe(f.img)}`,f.img]));
+  l.unshift(['pedidos.csv',csv([['N°','Nombre','Estado','Talla','Color','Lado','Técnica','Ancho cm','Alto cm','Origen','Archivo'],...P.map(o=>[o.num,o.nombre,EST[o.estado],o.talla,o.colorN,o.lado,TEC[o.tec].n,o.cm.toFixed(1).replace('.',','),(o.cm*o.ah/o.aw).toFixed(1).replace('.',','),o.origen?o.origen.tipo==='qr'?'QR: '+o.origen.envia:'Cámara: '+o.origen.nombre:'',`disenos/${o.num}-${limpio(o.nombre)}${extDe(o.art)}`])])],
+   ['recibidos-por-qr.csv',csv([['Fecha','Para','Envía','Texto','Talla','Color','Mostrar en pantalla','Estado','Archivo'],...re])]);
+  m.textContent='Armando el archivo.';const z=await hazZip(l),d=new Date(),dia=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
+  await baja(`Respaldo-${limpio(lee('evento','Fiesta'))}-${dia}.zip`,z);
+  const r=cuentaR(env.length-fal.length,fotos.length);$('rDrive').hidden=false;
+  m.textContent=sinQr?`Respaldo INCOMPLETO: no se pudo leer lo recibido por QR. Se guardó: ${r}. Revisa la conexión y prueba otra vez antes de borrar.`:fal.length?`Respaldo INCOMPLETO: no se pudieron bajar ${fal.length} imágenes del QR (${fal.slice(0,5).join(', ')}). Se guardó: ${r}. Prueba otra vez antes de borrar.`:`Respaldo descargado: ${r}. Está en Descargas: ábrelo para revisarlo, y después abre Google Drive y arrastra el archivo ahí.`}
+ catch(e){console.error(e);m.textContent='No se pudo hacer el respaldo. No borres la fiesta todavía y prueba otra vez.'}b.disabled=false};
 $('borrar').onclick=()=>{$('conf').hidden=false};$('noBorra').onclick=()=>{$('conf').hidden=true};$('siBorra').onclick=async()=>{try{await borraTodo()}catch(e){return toast('No se pudo borrar lo recibido por QR. Revisa la conexión y prueba otra vez.')}artes.clear();pon('ini','1');$('conf').hidden=true;await refresca();toast('Pedidos e imágenes borrados')};
 
 /* ---------- vista: fotos de la cámara ---------- */
