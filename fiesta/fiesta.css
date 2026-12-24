@@ -67,5 +67,5 @@ a.link{color:var(--mortx);font-weight:600}.fil{display:flex;flex-wrap:wrap;gap:1
 /* Fondo oscuro: se elige con el botón de arriba y queda guardado en este computador. */
 :root[data-fondo=oscuro]{color-scheme:dark;--bg:#101010;--ink:#f5f5f7;--mut:#a1a1a6;--mut2:#d2d2d7;--lin:#3c3c3c;--caj:#1d1d1d;--esc:#474747;--mortx:#a992ff;--ok:#5fd38a;--med:#f0b44c;--mal:#ff8a80;--borde:rgba(255,255,255,.7);--pas:#7a7a7a}
 [data-fondo=oscuro] .medav{border-color:var(--mortx)}
-#fondo{background:none;border-color:#48484d;color:#fff;min-height:40px;padding:0 14px;font-size:14px;margin-left:6px;white-space:nowrap}#fondo:hover{border-color:#a1a1a6}
-@media(max-width:560px){#fondo{order:1;margin-left:auto;padding:0 10px;font-size:13px}.top{gap:8px}.top>span{font-size:16px}.top nav{order:2;width:100%;margin:0}.top nav a{flex:1;text-align:center}}
+.top [data-tema]{margin-left:6px}.top>span:last-of-type+[data-tema]{margin-left:auto}
+@media(max-width:560px){.top [data-tema]{order:1;margin-left:auto;padding:0 9px;font-size:13px;gap:5px}.top{gap:6px}.top img{height:26px}.top img+img{height:13px}.top>span{font-size:16px}.top nav{order:2;width:100%;margin:0}.top nav a{flex:1;text-align:center}}

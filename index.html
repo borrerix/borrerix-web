@@ -10,6 +10,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Borrerix","url":"https://borrerix.com/","logo":"https://borrerix.com/logo-b.png","description":"Personalización de poleras, gorras, tazas y regalos con sublimación, DTF y vinilo en Chile."}</script>
 <meta name="claude:search" content="Tienda de personalización de la marca Borrerix: el cliente elige producto (polera, short, gorra, taza, vaso, termo, mousepad), técnica (sublimación, DTF textil, DTF UV, vinilo), si pone su prenda o usa una de Borrerix, la talla con sus medidas, sube su diseño y lo ubica arrastrándolo sobre la prenda (pecho, espalda, hombro, manga), con revisión automática del archivo, cotización automática por tamaño y comprobante del pedido. Estética oscura con degradado morado a azul. También: personalizador de poleras, cotizador online, preflight.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="fondo.js?v=1"></script>
 <style>
 /* Borrerix, versión minimalista: la prenda es la protagonista, un solo color de acento y mucho aire. */
 :root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--mut:#6e6e73;--line:#d5d5d5;--card:#f5f5f7;--mag:#5b34dc;--cya:#5b34dc;--yel:#8f5b00;--ok:#15803d;--bad:#c4231c;--f:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
@@ -25,6 +26,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .pri,.dark{background:var(--mag);border-color:var(--mag);color:#fff}.pri:hover,.dark:hover{background:#4726b8;border-color:#4726b8}.sm{min-height:44px;padding:0 16px;font-size:15px}
 .mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .top{background:#000;color:#fff}.top .wrap{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px}
+.top .wrap{position:relative}.top [data-tema]{position:absolute;right:max(5vw,20px)}@media(max-width:560px){.top .wrap{justify-content:flex-start;gap:9px}.top [data-tema]{padding:0 11px;font-size:13px}}
 .lgb{height:30px;width:auto;display:block}.lgt{height:16px;width:auto;display:block}
 .hero{text-align:center;padding:clamp(48px,7vw,80px) 0 0}.hero h1{font-size:clamp(36px,5.6vw,64px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
 .hero p{font-size:clamp(17px,2vw,21px);line-height:1.38;color:var(--mut);max-width:26em;margin:14px auto 22px;text-wrap:balance}
@@ -93,9 +95,16 @@ main{padding-block:0 96px}
 .wa{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 20px 0 16px;border-radius:980px;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 18px rgba(24,24,24,.12);text-decoration:none;font-weight:500}.wa:hover{border-color:#86868b}.wa svg{width:22px;height:22px;color:var(--mag)}.wa[hidden]{display:none}@media(max-width:560px){.wa{width:52px;height:52px;padding:0;justify-content:center}.wa span{display:none}.wa svg{width:26px;height:26px}}body{padding-bottom:64px}.done a{color:var(--mag)}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:14px 22px;border-radius:980px;z-index:30;max-width:92vw}.toast button{margin-left:14px;min-height:36px;background:none;border:0;color:#b9a4ff;padding:0 6px}
 @media(max-width:560px){.prods{grid-template-columns:1fr 1fr;gap:12px}.pr{padding:14px 10px 18px}.pr img{height:116px;margin-bottom:8px}.pr b{font-size:17px}.pr small{font-size:14px}.quote{padding:22px}}
+/* Fondo oscuro: las prendas van sobre gris medio para que las negras no se pierdan. */
+:root[data-fondo=oscuro]{color-scheme:dark;--bg:#101010;--ink:#f5f5f7;--mut:#a1a1a6;--line:#3c3c3c;--card:#1d1d1d;--mag:#a992ff;--cya:#a992ff;--yel:#f0b44c;--ok:#5fd38a;--bad:#ff8a80}
+[data-fondo=oscuro] :is(.pri,.dark,.cta){background:#5b34dc;border-color:#5b34dc}[data-fondo=oscuro] :is(.pri,.dark,.cta):hover{background:#6d48e8}
+[data-fondo=oscuro] :is(.pr,.fig,.hero4){background:#474747}[data-fondo=oscuro] .pr small{color:#d2d2d7}[data-fondo=oscuro] .hero4{border-radius:28px;padding:24px 0 28px;isolation:isolate}
+@media(min-width:720px){[data-fondo=oscuro] .hero4{--h:min(27vw,310px);padding:32px 0 36px}}
+[data-fondo=oscuro] :is(.tab,.seg button).on{background:#4a4a4c}[data-fondo=oscuro] :is(.fg input,.fg textarea,.fg select,.ci input,.qty input){background:#101010;border-color:#7a7a7a}
+[data-fondo=oscuro] :is(.comp,.wa){background:#1d1d1d}[data-fondo=oscuro] .comp :is(pre,.mk img),[data-fondo=oscuro] .ci img{background:#474747}[data-fondo=oscuro] :is(.ok,.warn,.bad) .ic{color:#101010}[data-fondo=oscuro] .sw{border-color:rgb(255 255 255/.4)}[data-fondo=oscuro] .toast{background:#f5f5f7;color:#1d1d1f}[data-fondo=oscuro] .toast button{color:#5b34dc}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
-<header class="top"><div class="wrap"><img class="lgb" src="logo-b.png" alt="" width="25" height="30"><img class="lgt" src="logo-texto.png" alt="Borrerix" width="128" height="16"></div></header>
+<header class="top"><div class="wrap"><img class="lgb" src="logo-b.png" alt="" width="25" height="30"><img class="lgt" src="logo-texto.png" alt="Borrerix" width="128" height="16"><button type="button" data-tema></button></div></header>
 <section class="hero"><div class="wrap"><h1>Tu diseño.<br>Donde tú quieras.</h1><p>Súbelo, ubícalo y mira el precio al instante.</p><a class="cta" href="#paso1">Empezar</a><div class="hero4" id="hero4" role="img" aria-label="Gorra, polerón, polera y taza con el logo de Borrerix"><span class="h-gorra"><canvas data-f3="gorra"></canvas></span><span class="h-poleron"><canvas data-f3="poleron"></canvas></span><span class="h-polera"><canvas data-f3="polera"></canvas></span><span class="h-taza"><canvas data-f3="taza"></canvas></span></div></div></section>
 <main class="wrap">
 <section class="step" id="paso1"><h2>Producto. <i>¿Qué vas a personalizar?</i></h2><div class="prods" id="prods"></div>
