@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Borrerix · Poleras y regalos personalizados en Chile</title>
-<meta name="description" content="Personaliza poleras, polerones, gorras, tazas, termos, cojines y más con tu diseño. Sublimación, DTF textil, DTF UV y vinilo. Cotiza en línea al instante. Borrerix, Chile.">
+<meta name="description" content="Personaliza poleras, polerones, gorras, tazas, termos y más con tu diseño. Sublimación, DTF textil, DTF UV y vinilo. Cotiza en línea al instante. Borrerix, Chile.">
 <link rel="canonical" href="https://borrerix.com/">
 <link rel="icon" href="/logo-b.png">
 <meta property="og:type" content="website"><meta property="og:url" content="https://borrerix.com/"><meta property="og:site_name" content="Borrerix">
 <meta property="og:title" content="Borrerix · Poleras y regalos personalizados"><meta property="og:description" content="Sube tu diseño, ubícalo en la prenda y cotiza al instante. Sublimación, DTF y vinilo en Chile.">
 <meta property="og:image" content="https://borrerix.com/logo-b.png"><meta property="og:locale" content="es_CL">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Borrerix","url":"https://borrerix.com/","logo":"https://borrerix.com/logo-b.png","description":"Personalización de poleras, gorras, tazas y regalos con sublimación, DTF y vinilo en Chile."}</script>
-<meta name="claude:search" content="Tienda de personalización de la marca Borrerix: el cliente elige producto (polera, short, gorra, cojín, taza, vaso, termo, mousepad), técnica (sublimación, DTF textil, DTF UV, vinilo), si pone su prenda o usa una de Borrerix, la talla con sus medidas, sube su diseño y lo ubica arrastrándolo sobre la prenda (pecho, espalda, hombro, manga), con revisión automática del archivo, cotización automática por tamaño y comprobante del pedido. Estética oscura con degradado morado a azul. También: personalizador de poleras, cotizador online, preflight.">
+<meta name="claude:search" content="Tienda de personalización de la marca Borrerix: el cliente elige producto (polera, short, gorra, taza, vaso, termo, mousepad), técnica (sublimación, DTF textil, DTF UV, vinilo), si pone su prenda o usa una de Borrerix, la talla con sus medidas, sube su diseño y lo ubica arrastrándolo sobre la prenda (pecho, espalda, hombro, manga), con revisión automática del archivo, cotización automática por tamaño y comprobante del pedido. Estética oscura con degradado morado a azul. También: personalizador de poleras, cotizador online, preflight.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Borrerix, versión minimalista: la prenda es la protagonista, un solo color de acento y mucho aire. */
@@ -29,13 +29,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .hero{text-align:center;padding:clamp(48px,7vw,80px) 0 0}.hero h1{font-size:clamp(36px,5.6vw,64px);line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
 .hero p{font-size:clamp(17px,2vw,21px);line-height:1.38;color:var(--mut);max-width:26em;margin:14px auto 22px;text-wrap:balance}
 .cta{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:980px;background:var(--mag);color:#fff;text-decoration:none;font-size:16px;font-weight:500}.cta:hover{background:#4726b8}
-#heroCv{display:block;width:100%;height:clamp(170px,36vw,400px);margin-top:clamp(28px,4vw,44px)}
+.hero4{display:flex;justify-content:center;align-items:flex-end;margin-top:clamp(24px,3.4vw,40px);--h:clamp(250px,37vw,410px)}
+.hero4 span{position:relative;flex:none;width:var(--h);height:var(--h);margin:0 calc(var(--h)*-.09)}.hero4 .h-gorra,.hero4 .h-taza{width:calc(var(--h)*.62);height:calc(var(--h)*.62);margin:0 calc(var(--h)*-.03)}
+.hero4 span::after{content:"";position:absolute;z-index:-1;left:20%;right:20%;bottom:-1%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.2),transparent)}.hero4 .h-gorra::after{bottom:9%}.hero4 .h-taza::after{bottom:14%;right:34%}
+.hero4 .h-gorra canvas{transform:translateY(8%)}.hero4 .h-taza canvas{transform:translateY(12%)}.hero4 .h-gorra::after{bottom:4%}.hero4 .h-taza::after{bottom:3%}
+[data-f3]{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}[data-f3]:active{cursor:grabbing}
+@media(max-width:719px){.hero4{flex-wrap:wrap;--h:min(calc(50vw - 21px),250px);row-gap:0}.hero4 span{margin:0}.hero4 .h-poleron,.hero4 .h-polera{order:-1}.hero4 .h-gorra,.hero4 .h-taza{width:calc(var(--h)*.78);height:calc(var(--h)*.78);margin:0 calc(var(--h)*.11)}}
 main{padding-block:0 96px}
 .step{padding-top:clamp(60px,8vw,96px)}.step h2,.cart>h2{font-size:clamp(25px,3.2vw,34px);letter-spacing:-.022em;line-height:1.15;margin-bottom:clamp(20px,2.6vw,28px);text-wrap:balance}.step h2 i{font-style:normal;color:#86868b}
 .n{display:none}
-.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:560px){.pr:last-child:nth-child(odd){grid-column:1/-1}}
 .pr{padding:20px 16px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;border-radius:22px;border:2px solid transparent;background:#eaebed}
-.pr img{width:100%;height:170px;object-fit:contain;margin-bottom:12px}
+.pr canvas{width:min(100%,210px);height:auto;aspect-ratio:1;margin-bottom:10px}
 .pr b{font-size:17px;font-weight:600;letter-spacing:-.02em}.pr small{color:#55555b;font-size:14px;font-weight:400}
 .pr:hover{border-color:var(--line)}.pr.on{border-color:var(--mag)}
 .esp{margin-top:16px}.espb{width:100%;display:flex;align-items:center;gap:16px;text-align:left;padding:24px 28px;border-radius:22px;border:0;background:var(--card)}
@@ -91,7 +96,7 @@ main{padding-block:0 96px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 </style></head><body>
 <header class="top"><div class="wrap"><img class="lgb" src="logo-b.png" alt="" width="25" height="30"><img class="lgt" src="logo-texto.png" alt="Borrerix" width="128" height="16"></div></header>
-<section class="hero"><div class="wrap"><h1>Tu diseño.<br>Donde tú quieras.</h1><p>Súbelo, ubícalo y mira el precio al instante.</p><a class="cta" href="#paso1">Empezar</a><canvas id="heroCv" role="img" aria-label="Polera, polerón, gorra y taza personalizados"></canvas></div></section>
+<section class="hero"><div class="wrap"><h1>Tu diseño.<br>Donde tú quieras.</h1><p>Súbelo, ubícalo y mira el precio al instante.</p><a class="cta" href="#paso1">Empezar</a><div class="hero4" id="hero4" role="img" aria-label="Gorra, polerón, polera y taza con el logo de Borrerix"><span class="h-gorra"><canvas data-f3="gorra"></canvas></span><span class="h-poleron"><canvas data-f3="poleron"></canvas></span><span class="h-polera"><canvas data-f3="polera"></canvas></span><span class="h-taza"><canvas data-f3="taza"></canvas></span></div></div></section>
 <main class="wrap">
 <section class="step" id="paso1"><h2>Producto. <i>¿Qué vas a personalizar?</i></h2><div class="prods" id="prods"></div>
  <div class="esp" id="esp"><button class="espb" id="espOpen" aria-expanded="false"><span class="espi" aria-hidden="true">✦</span><span><b>¿Buscas otra cosa?</b><small>Banderas, stickers, uniformes. Cuéntanos tu idea.</small></span><span class="espc">Quiero que me contacten</span></button>
@@ -148,10 +153,9 @@ const TEC={
  vin:{n:'Vinilo de corte',d:'Lámina de color recortada por plotter. Solo colores planos (un vinilo por color, cada color se cobra como una capa), sin degradados ni fotos, y sin trazos muy delgados.',min:150,ok:300,mm:1.5,ck:['res','area','trim','bg','colors','fine','mirror']}};
 const PROD=[
  {id:'polera',n:'Polera',t:['dtf','sub','vin'],tex:1,g:'polera'},{id:'poleron',n:'Polerón',t:['dtf','sub','vin'],tex:1,g:'poleron'},{id:'mono',n:'Short o mono',t:['dtf','vin','sub'],tex:1,g:'mono'},
- {id:'gorra',n:'Gorra o jockey',t:['dtf','vin','sub'],tex:1,g:'gorra'},{id:'cojin',n:'Cojín o funda',t:['sub','dtf'],tex:1,g:'cojin'},{id:'tote',n:'Tote bag',t:['dtf','sub','vin'],tex:1,g:'tote'},
+ {id:'gorra',n:'Gorra o jockey',t:['dtf','vin','sub'],tex:1,g:'gorra'},{id:'tote',n:'Tote bag',t:['dtf','sub','vin'],tex:1,g:'tote'},
  {id:'mouse',n:'Mousepad',t:['sub'],r:[22,18,[['sup','Superficie completa',22,18]]]},{id:'taza',n:'Taza',t:['sub','uv'],r:[24,9.5,[['lado','Un lado',9,8.5],['env','Toda la vuelta',20,8.5]]],wrap:1},
- {id:'vaso',n:'Vaso',t:['uv','vin','sub'],r:[24,14,[['lado','Un lado',9,12],['env','Toda la vuelta',20,12]]],wrap:1},{id:'termo',n:'Termo',t:['sub','uv','vin'],r:[22,24,[['lado','Frente',7,15],['env','Toda la vuelta',20,20]]],wrap:1},
- {id:'lamina',n:'Lámina DTF',t:['dtf'],np:1,r:[58,100,[['lam','Lámina completa',58,100]]]}];
+ {id:'vaso',n:'Vaso',t:['uv','vin','sub'],r:[24,14,[['lado','Un lado',9,12],['env','Toda la vuelta',20,12]]],wrap:1},{id:'termo',n:'Termo',t:['sub','uv','vin'],r:[22,24,[['lado','Frente',7,15],['env','Toda la vuelta',20,20]]],wrap:1}];
 const WM=[['diam','Diámetro'],['largo','Alto'],['imp','Alto imprimible']];
 const FORMAS={taza:[['clasica','Clásica'],['enlozada','Enlozada (borde metálico)']],vaso:[['tapa','Con tapa y bombilla'],['sintapa','Sin tapa']],termo:[['rosca','Tapa rosca'],['deportiva','Tapa deportiva con asa']]};
 const MEDL={poleron:[['largo','Largo total'],['ancho','Ancho de pecho (axila a axila)'],['manga','Manga (hombro al puño)']],polera:[['largo','Largo total'],['ancho','Ancho de pecho (axila a axila)'],['manga','Manga (hombro al puño)']],mono:[['largo','Largo'],['ancho','Ancho de cintura']],cojin:[['ancho','Ancho'],['largo','Alto']],gorra:[['ancho','Ancho de copa'],['largo','Alto de copa']],tote:[['ancho','Ancho'],['largo','Alto (sin asas)']],taza:WM,vaso:WM,termo:WM};
@@ -456,7 +460,7 @@ function scene3(x,W,H,o){const sh=shape('f'),m=med(),col=P.id==='lamina'?'#f4f6f
 const lado3=a=>Math.cos(a)>=0?'f':'b';
 function giraA(v){const q=v==='b'?Math.PI:0;let d=(q-ROT)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const de=ROT,t0=performance.now(),id=++giro;if(Math.abs(d)<.01||matchMedia('(prefers-reduced-motion:reduce)').matches){ROT=q;requestAnimationFrame(draw);return}
  const paso=t=>{if(id!==giro)return;const k=Math.min(1,Math.max(0,(t-t0)/480)),e=1-Math.pow(1-k,3);ROT=k<1?de+d*e:q;draw(true);k<1?requestAnimationFrame(paso):giro++};requestAnimationFrame(paso)}
-window.en3D=bien=>{D3=!!bien&&!!window.Tienda3D&&Tienda3D.lista();if(D3)Tienda3D.alPerder=()=>{D3=false;for(const k in FOTOS)delete FOTOS[k];render();portada()};listo3=true;for(const k in FOTOS)delete FOTOS[k];render();portada()};
+window.en3D=bien=>{D3=!!bien&&!!window.Tienda3D&&Tienda3D.lista();if(D3)Tienda3D.alPerder=()=>{D3=false;render()};listo3=true;render()};
 setTimeout(()=>{if(!listo3)en3D(false)},7000);                       // conexión lenta: muestra el dibujo plano mientras llega el 3D
 function draw(girando){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);if(!files.length)return;
  if(D3&&MODE==='normal'&&girando!==true&&!SPIN&&lado3(ROT)!==VIEW)giraA(VIEW);LAST=scene(x,W,H,{v:VIEW,rot:ROT,mode:MODE,guides:true,sel:cur,cya:getComputedStyle(document.body).getPropertyValue('--cya').trim()||'#2457e6'})}
@@ -475,18 +479,10 @@ function setZone(f,id){f.zone=id;f.size=.85;f.rot=f.rot||0;f.ox=0;f.oy=TOPZ.incl
 
 /* ---------- imágenes de producto: el mismo dibujo del personalizador ---------- */
 function con(p,c,fs,hace){const a=[P,C,TL,files,VIEW,ESTI,T];P=p;C=c;TL=1;files=fs;VIEW='f';try{return hace()}finally{[P,C,TL,files,VIEW,ESTI,T]=a}}
-const FOTOS={},VISTA={};let listo3=false,cola=[],anda=false;
-// Las fotos del catálogo se arman de a una para no trabar la página; mientras tanto queda la anterior.
-const VACIA='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',claveF=p=>p.id+C+ESTI+JSON.stringify(CFG.tallas[p.id]||'');
-function foto(p){const k=claveF(p);if(FOTOS[k])return VISTA[p.id]=FOTOS[k];if(!cola.includes(p.id))cola.push(p.id);if(!anda&&listo3){anda=true;setTimeout(sigue)}return VISTA[p.id]||VACIA}
-function sigue(){const id=cola.shift();if(!id){anda=false;return}const p=PROD.find(q=>q.id===id);VISTA[id]=hazFoto(p);const i=document.querySelector(`.pr[data-p="${id}"] img`);if(i)i.src=VISTA[id];setTimeout(sigue)}
-function hazFoto(p){const k=p.id+C+ESTI+JSON.stringify(CFG.tallas[p.id]||'');return FOTOS[k]||(FOTOS[k]=con(p,C,[],()=>{const c=document.createElement('canvas');c.width=c.height=420;scene(c.getContext('2d'),420,420,{v:'f',mode:'normal',guides:false,sel:-1,pad3:{polera:34,poleron:12,mono:72,gorra:62,cojin:66,tote:30,mouse:50,taza:56,vaso:46,termo:26,lamina:44}[p.id]??30,rot:{polera:-.38,poleron:.34,mono:.36,gorra:-.55,cojin:.38,tote:-.42,mouse:.32,taza:-.3,lamina:.42}[p.id]||0,pad:{polera:14,poleron:14,mono:62,gorra:52,cojin:66,tote:34,mouse:52,taza:52,vaso:34,termo:26,lamina:44}[p.id]??30});return c.toDataURL('image/png')}))}
-const LOGO=new Image();function portada(){const h=$('#heroCv'),W=h.clientWidth,H=h.clientHeight;if(!W||!LOGO.naturalWidth||!listo3)return;const d=Math.min(2,devicePixelRatio||1);h.width=W*d;h.height=H*d;const x=h.getContext('2d');x.scale(d,d);
- const l=document.createElement('canvas');l.width=LOGO.naturalWidth;l.height=LOGO.naturalHeight;l.getContext('2d').drawImage(LOGO,0,0);
- const pon=(id,c,cx,w,alto,est,rot)=>{const p=PROD.find(q=>q.id===id),t=document.createElement('canvas'),k=w*H,q=alto*H;t.width=k*d;t.height=q*d;const y=t.getContext('2d');y.scale(d,d);const f={name:'logo',cv:l,size:.62,mir:false,ox:0,oy:0};
-  con(p,c,[f],()=>{T=p.t[0];if(est)ESTI=est;const z=ZS();f.zone=Object.keys(z).find(i=>z[i].v==='f'&&!z[i].lib)||Object.keys(z)[0];analyze(f);scene(y,k,q,{v:'f',mode:'normal',guides:false,sel:-1,pad:6,pad3:10,rot})});x.drawImage(t,cx*W-k/2,H-q,k,q)};
- const m=W<620;if(!m){pon('gorra',7,.1,.52,.5,null,-.45);pon('taza',0,.9,.5,.52,null,-.25)}pon('poleron',6,m?.27:.345,m?1.05:1.12,m?1:1,'capucha',.3);pon('polera',7,m?.76:.675,m?.95:1,1,null,-.32)}
-LOGO.onload=portada;LOGO.src='logo-b.png';addEventListener('resize',portada);
+let listo3=false;
+// Catálogo y portada: fotos con volumen (foto3d.js). Los botones se crean una vez; después solo cambian precio y selección.
+function productos(){const b=$('#prods');if(!b.children.length){b.innerHTML=PROD.map(p=>`<button class="pr" data-p="${p.id}"><canvas data-f3="${p.id}"></canvas><b>${p.n}</b><small></small></button>`).join('');document.querySelectorAll('[data-f3]').forEach(c=>window.foto3d&&foto3d(c,!!c.closest('.hero4')))}
+ PROD.forEach((p,i)=>{const e=b.children[i];e.classList.toggle('on',p===P);e.setAttribute('aria-pressed',p===P);e.lastChild.textContent=p.np?'Precio por lámina':(p.r?'Desde ':'Prenda desde ')+CLP(CFG.prenda[p.id])})}
 
 /* ---------- textos ---------- */
 function posTxt(f){const z=zoneOf(f),D=f.D,dx=f.ox,dy=f.oy,top=z.cy+dy-D.ph/2,t=[];
@@ -507,7 +503,7 @@ function fichaPieza(q){const lines=[`Producto: ${pname()} · color ${SW[C][0].to
 /* ---------- render ---------- */
 function ring(v){const r=26,c=2*Math.PI*r,col=v>=90?'var(--ok)':v>=70?'var(--yel)':'var(--bad)';return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${c*v/100} ${c}" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-family="inherit" font-weight="600" font-size="18" fill="currentColor">${v}</text></svg>`}
 function render(){
- $('#prods').innerHTML=PROD.map(p=>`<button class="pr ${p===P?'on':''}" data-p="${p.id}" aria-pressed="${p===P}"><img src="${foto(p)}" alt=""><b>${p.n}</b><small>${p.np?'Precio por lámina':(p.r?'Desde ':'Prenda desde ')+CLP(CFG.prenda[p.id])}</small></button>`).join('');
+ productos();
  $('#tecs').innerHTML=P.t.map(k=>`<button class="chip ${k===T?'on':''}" data-t="${k}" aria-pressed="${k===T}">${TEC[k].n}</button>`).join('');
  $('#tinfo').textContent=tec().d;
  $('#stPrenda').hidden=!!P.np;$('#nDis').textContent=P.np?3:4;$('#nPed').textContent=P.np?4:5;
@@ -659,4 +655,5 @@ if(EMB){const post=()=>parent.postMessage({type:'borrerix-h',h:document.document
 render();
 }
 </script>
-<script defer src="fiesta/polera3d.js?v=3"></script><script defer src="tienda3d.js?v=4" onload="en3D(true)" onerror="en3D(false)"></script></body></html>
+<script defer src="fiesta/polera3d.js?v=3"></script><script src="foto3d.js?v=2"></script>
+<script defer src="tienda3d.js?v=4" onload="en3D(true)" onerror="en3D(false)"></script></body></html>
