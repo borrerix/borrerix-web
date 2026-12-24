@@ -113,12 +113,12 @@ const COLS=['clientes','productos','insumos','pedidos','gastos','nichos','provee
 const ICATS=['Impresión DTF textil (servicio)','Impresión DTF UV (servicio)','Impresión sublimación (servicio)','Textil en blanco','Tazas, vasos y termos','Gorros y accesorios','Vinilo de corte','Papel sublimación','Tinta sublimación','Despacho / courier','Herramientas y repuestos','Otros'];
 const CAL=['5 – Excelente','4 – Buena','3 – Normal','2 – Regular','1 – Mala'];
 const S={ajustes:{...DEF},tienda:null};COLS.forEach(c=>S[c]=[]);
-const DEFT={tramos:[100,315,625,1250],precios:{sub:[2000,3000,4500,6500,9000],dtf:[2500,3500,5000,7500,10000],uv:[2500,3500,5000,7000,9000],vin:[3000,4500,6500,9500,13000]},prenda:{polera:4500,poleron:12000,mono:6000,gorra:4000,cojin:5000,tote:3500,mouse:2500,taza:2000,vaso:3500,termo:7000,lamina:15000},propia:0,correo:'',
+const DEFT={tramos:[100,315,625,1250],precios:{sub:[2000,3000,4500,6500,9000],dtf:[2500,3500,5000,7500,10000],uv:[2500,3500,5000,7000,9000],vin:[3000,4500,6500,9500,13000]},prenda:{polera:4500,poleron:12000,mono:6000,gorra:4000,cojin:5000,tote:3500,mouse:2500,taza:2000,vaso:3500,termo:7000,lamina:15000},propia:0,correo:'contacto@borrerix.com',
  tallas:{polera:[{t:'S',largo:69,ancho:47,manga:19},{t:'M',largo:72,ancho:50,manga:20},{t:'L',largo:74,ancho:53,manga:21},{t:'XL',largo:76,ancho:56,manga:22},{t:'XXL',largo:78,ancho:59,manga:23}],poleron:[{t:'S',largo:66,ancho:52,manga:60},{t:'M',largo:68,ancho:55,manga:61},{t:'L',largo:70,ancho:58,manga:62},{t:'XL',largo:72,ancho:61,manga:63},{t:'XXL',largo:74,ancho:64,manga:64}],mono:[{t:'S',largo:42,ancho:34},{t:'M',largo:44,ancho:36},{t:'L',largo:46,ancho:38},{t:'XL',largo:48,ancho:40}],cojin:[{t:'40 × 40',ancho:40,largo:40},{t:'45 × 45',ancho:45,largo:45}],gorra:[{t:'Única',ancho:20,largo:12}],tote:[{t:'38 × 42',ancho:38,largo:42},{t:'33 × 37',ancho:33,largo:37}],
  taza:[{t:'Taza 11 oz',diam:8.2,largo:9.5,imp:8.5,forma:'clasica'},{t:'Taza 15 oz',diam:8.7,largo:12,imp:10.5,forma:'clasica'},{t:'Taza enlozada',diam:8.5,largo:8,imp:6.5,forma:'enlozada'}],
  vaso:[{t:'Vaso 20 oz con tapa',diam:7.6,largo:14,imp:12,forma:'tapa'},{t:'Vaso 12 oz',diam:7,largo:11,imp:9,forma:'sintapa'}],
  termo:[{t:'Termo 500 ml',diam:7,largo:24,imp:20,forma:'rosca'},{t:'Botella deportiva 600 ml',diam:7.3,largo:20,imp:16,forma:'deportiva'}]}};
-const tiendaCfg=()=>{const t=S.tienda||{},d=JSON.parse(JSON.stringify(DEFT));return{...d,...t,precios:{...d.precios,...(t.precios||{})},prenda:{...d.prenda,...(t.prenda||{})},tallas:{...d.tallas,...(t.tallas||{})},tramos:Array.isArray(t.tramos)&&t.tramos.length===4?t.tramos:d.tramos}};
+const tiendaCfg=()=>{const t=S.tienda||{},d=JSON.parse(JSON.stringify(DEFT));return{...d,...t,correo:String(t.correo||'').trim()||d.correo,precios:{...d.precios,...(t.precios||{})},prenda:{...d.prenda,...(t.prenda||{})},tallas:{...d.tallas,...(t.tallas||{})},tramos:Array.isArray(t.tramos)&&t.tramos.length===4?t.tramos:d.tramos}};
 let TW=null;
 const F={q:'',canc:false,mes:hoy().slice(0,7)};
 const LS='taller-erp-v1';let db=null,W=null,MODAL=null,CONFP=null;
@@ -354,7 +354,7 @@ const TCOT={sub:'Papel sublimación',dtf:'Impresión DTF textil (servicio)',uv:'
 const TDEF=()=>({sub:{hojas:1,papel:'',cat:'medio',prov:''},dtf:{ancho:'',alto:'',n:1,rollo:58,precioM:'',desp:15,envio:'',prov:''},uv:{ancho:'',alto:'',n:1,rollo:30,precioM:'',desp:15,envio:'',prov:''},vin:{ancho:'',alto:'',n:1,rollo:30.5,precioM:'',desp:20,colores:1,prov:''}});
 function tFix(c){const d=TDEF();c.t=c.t||{};for(const k in d)c.t[k]={...d[k],...(c.t[k]||{})};if(c.tec==null)c.tec='';const o=c.cot||{};c.cot={cants:'',cliente:'',desc:'',plazo:'5 a 7 días hábiles',validez:15,envio:'gratis',envioCosto:'',envMin:15,notas:'',margen:'',...o,p:{...(o.p||{})}};return c}
 const CONTF=[['tel','WhatsApp / teléfono','+56 9 …'],['correo','Correo','contacto@…'],['insta','Instagram','@borrerix'],['web','Página web','borrerix.com']];
-const contD=()=>{const A=S.ajustes;if(!A.contacto||typeof A.contacto!=='object')A.contacto={web:'borrerix.com'};return{c:A.contacto}};
+const contD=()=>{const A=S.ajustes;if(!A.contacto||typeof A.contacto!=='object')A.contacto={web:'borrerix.com'};if(A.contacto.correo===undefined)A.contacto.correo='contacto@borrerix.com';return{c:A.contacto}};
 const contLines=()=>{const{c}=contD();return CONTF.filter(([k])=>String(c[k]||'').trim()).map(([k,l])=>[l,String(c[k]).trim()])};
 const TRANF=[['titular','Titular de la cuenta',''],['rut','RUT','12.345.678-9'],['banco','Banco',''],['tipo','Tipo de cuenta','Cuenta corriente / Vista / RUT'],['cuenta','Número de cuenta',''],['correo','Correo para el comprobante','']];
 const CONFDEF={asunto:'¡Tu pedido #{num} en Borrerix está confirmado! 🎉',texto:`Hola {nombre}:
