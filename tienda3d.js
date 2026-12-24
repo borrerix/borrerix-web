@@ -159,12 +159,19 @@ const PIEZAS={
 
 /* ---------- texturas y dibujo ---------- */
 const CACHE=new Map(),clar=h=>{const n=parseInt(h.slice(1),16);return(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))/255};
-function pieza(id,clave,sh,c){let p=CACHE.get(clave);if(p){CACHE.delete(clave);CACHE.set(clave,p);return p}
- const d=PIEZAS[id](sh,c),px=innerWidth<700?1536:2048,k=px/max(d.rect.w,d.rect.h);d.k=k;d.tex={};d.lados=d.vuelta||id==='mouse'||id==='lamina'?['f']:['f','b'];
- for(const l of d.lados){const cv=lienzo(Math.round(d.rect.w*k),Math.round(d.rect.h*k)),t=new T.Tex(cv);t.colorSpace='srgb';t.anisotropy=R.capabilities.getMaxAnisotropy();if(d.vuelta)t.wrapS=1000;d.tex[l]={cv,t}}
- d.g=new T.Grupo();d.m=[];const mat=(q,l)=>{const lz=d.loza||q.loza,o={};if(l==='f'||l==='b'){o.map=d.tex[l].t;if(d.relieve){o.bumpMap=d.relieve;o.bumpScale=2.2}}if(d.corta&&l==='b')o.alphaTest=.5;if(d.film){o.roughness=.35;o.clearcoat=.3;o.vertexColors=false}
+// Prendas con foto real (prenda3d.js). Mientras llegan las fotos no se dibuja nada; si fallan, queda el modelo.
+const fotoId=(id,sh)=>id==='poleron'&&!sh.k.hood?'cuello':id;
+function deFoto(id,sh){const o=Prenda3D.arma(id,sh.k.A,sh.k.L,innerWidth<700?1280:1536),mz=sh.z.mizq,mv=o.manga&&mz?[o.manga[0]-mz.cx,o.manga[1]-mz.cy]:null;
+ const d={foto:o,rect:o.rect,k:o.k,lados:['f','b'],partes:[{geo:o.geo.f,mats:'f'},{geo:o.geo.b,mats:'b'}],suelo:[(o.rect.w)*(id==='tote'?.9:.62),14],tex:{},m:[]};
+ if(mv){d.lleva=z=>/^m(izq|der)$/.test(z)?[z==='mizq'?mv[0]:-mv[0],mv[1]]:[0,0];d.trae=(x,y,l)=>l==='f'&&abs(x)>sh.k.A/2-.5?[x-(x>0?mv[0]:-mv[0]),y-mv[1]]:[x,y]}
+ for(const l of d.lados){d.tex[l]=Prenda3D.textura(o,R)}return d}
+function pieza(id,clave,sh,c){const fo=window.Prenda3D&&sh.k&&Prenda3D.hay(fotoId(id,sh))?fotoId(id,sh):null;if(fo){if(!Prenda3D.lista(fo)){const av=()=>api.alCargar&&api.alCargar();Prenda3D.carga(fo).then(av,av);return null}clave='foto|'+clave}
+ let p=CACHE.get(clave);if(p){CACHE.delete(clave);CACHE.set(clave,p);return p}
+ const d=fo?deFoto(fo,sh):PIEZAS[id](sh,c);if(!fo){const px=innerWidth<700?1536:2048,k=px/max(d.rect.w,d.rect.h);d.k=k;d.tex={};d.lados=d.vuelta||id==='mouse'||id==='lamina'?['f']:['f','b'];
+ for(const l of d.lados){const cv=lienzo(Math.round(d.rect.w*k),Math.round(d.rect.h*k)),t=new T.Tex(cv);t.colorSpace='srgb';t.anisotropy=R.capabilities.getMaxAnisotropy();if(d.vuelta)t.wrapS=1000;d.tex[l]={cv,t}}}
+ d.g=new T.Grupo();d.m=[];const mat=(q,l)=>{if(fo){const m=Prenda3D.material(d.tex[l].t);m.quien='tex';d.m.push(m);return m}const lz=d.loza||q.loza,o={};if(l==='f'||l==='b'){o.map=d.tex[l].t;if(d.relieve){o.bumpMap=d.relieve;o.bumpScale=2.2}}if(d.corta&&l==='b')o.alphaTest=.5;if(d.film){o.roughness=.35;o.clearcoat=.3;o.vertexColors=false}
   const m=lz?loza({vertexColors:false,...(d.mate?{roughness:d.mate,clearcoat:.15}:{}),...o}):tela(o);m.quien=q.color||(l==='f'||l==='b'?'tex':'liso');if(['tapa','cordon','bombilla'].includes(m.quien)){m.roughness=m.quien==='cordon'?.9:.45;m.clearcoat=0}if(m.quien==='acero'||m.quien==='metal'){m.metalness=1;m.roughness=.3;m.envMapIntensity=1.2}if(id==='mouse'){m.vertexColors=false;m.roughness=m.quien==='tex'?.8:.95}m.needsUpdate=true;d.m.push(m);return m};
- for(const q of d.partes){const ms=Array.isArray(q.mats)?q.mats.map(l=>mat(q,l)):mat(q,q.mats||''),o=new T.Malla(q.geo,ms);o.castShadow=o.receiveShadow=true;if(q.en)o.position.set(...q.en);o.lados=Array.isArray(q.mats)?q.mats:[q.mats];d.g.add(o)}
+ for(const q of d.partes){const ms=Array.isArray(q.mats)?q.mats.map(l=>mat(q,l)):mat(q,q.mats||''),o=new T.Malla(q.geo,ms);o.castShadow=o.receiveShadow=!fo;if(q.en)o.position.set(...q.en);o.lados=Array.isArray(q.mats)?q.mats:[q.mats];d.g.add(o)}
  // caja para encuadrar y centrar
  const M=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const q of d.partes){const a=q.geo.attributes.position,e=q.en||[0,0,0];for(let i=0;i<a.count;i++)for(let z=0;z<3;z++){const v=a.array[i*3+z]+e[z];M[z]=min(M[z],v);M[z+3]=max(M[z+3],v)}}d.caja=M;d.cy=(M[1]+M[4])/2;d.g.position.y=-d.cy;
  d.nube=[];for(const q of d.partes){const a=q.geo.attributes.position,e=q.en||[0,0,0],s=max(1,Math.floor(a.count/700));for(let i=0;i<a.count;i+=s)d.nube.push(a.array[i*3]+e[0],a.array[i*3+1]+e[1]-d.cy,a.array[i*3+2]+e[2])}
@@ -173,8 +180,8 @@ function pieza(id,clave,sh,c){let p=CACHE.get(clave);if(p){CACHE.delete(clave);C
 const api={
  lista:inicia,ok:()=>!roto,
  // o: {id,clave,sh,cil,color,rot,rots,W,H,px,pad,pie,pinta(x,lado,pieza)}
- dibuja(o){if(!inicia())return null;const d=pieza(o.id,o.clave,o.sh,o.cil);
-  if(o.pinta)for(const l of d.lados){const{cv,t}=d.tex[l],x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle=perla(o.color);x.fillRect(0,0,cv.width,cv.height);x.setTransform(d.k,0,0,d.k,-d.rect.x0*d.k,-d.rect.y0*d.k);o.pinta(x,l,d);d.deco&&d.deco(x,l,o.color);t.needsUpdate=true}
+ dibuja(o){if(!inicia())return null;const d=pieza(o.id,o.clave,o.sh,o.cil);if(!d)return{cv:lienzo(8,8),espera:1,toca:()=>null};
+  if(o.pinta)for(const l of d.lados){const{cv,t}=d.tex[l];if(d.foto){Prenda3D.viste(cv,d.foto,l,o.color,(x,l)=>o.pinta(x,l,d));t.needsUpdate=true;continue}const x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle=perla(o.color);x.fillRect(0,0,cv.width,cv.height);x.setTransform(d.k,0,0,d.k,-d.rect.x0*d.k,-d.rect.y0*d.k);o.pinta(x,l,d);d.deco&&d.deco(x,l,o.color);t.needsUpdate=true}
   const cl=clar(o.color),tap=cl>.72?'#2b2e35':'#d5d8de';for(const m of d.m){const q=m.quien;if(q==='tex')continue;m.color.set(q==='liso'?perla(o.color):q==='tapa'?tap:q==='bombilla'?'#eceef2':q==='cordon'?(cl>.72?'#e9e9ec':'#f2f2f4'):q==='metal'||q==='acero'?'#c9ccd2':q)}
   // las prendas claras se iluminan más de lado para que no se pierdan sobre fondo claro
   const s=max(d.caja[3]-d.caja[0],d.caja[4]-d.caja[1]);sol.position.set(-s*(.75+.35*cl),s*(d.corta?.5:1.05),s*(1.25-.25*cl));sol.intensity=d.loza?.95:mez(1.45,1.7,cl);env.intensity=d.loza?.2:mez(.45,.34,cl);esc.environmentIntensity=d.loza?.62:mez(.5,.36,cl);
@@ -186,8 +193,8 @@ const api={
   const v=new V3(),B=[9,9,-9,-9],e=[];for(const a of o.rots||[o.rot]){piv.rotation.y=a;piv.updateMatrixWorld(true);for(let i=0;i<d.nube.length;i+=3){v.set(d.nube[i],d.nube[i+1],d.nube[i+2]).applyMatrix4(piv.matrixWorld).project(cam);B[0]=min(B[0],v.x);B[1]=min(B[1],v.y);B[2]=max(B[2],v.x);B[3]=max(B[3],v.y)}}piv.rotation.y=o.rot;piv.updateMatrixWorld(true);
   const{W,H,pad=20,pie=0}=o,f=min((W-2*pad)/(B[2]-B[0]),(H-pie-2*pad)/(B[3]-B[1])),sx=2*f/W,sy=2*f/H,tx=-(B[0]+B[2])/2*sx,ty=-(B[1]+B[3])/2*sy+pie/H;
   cam.projectionMatrix.premultiply(new M4().set(sx,0,0,tx,0,sy,0,ty,0,0,1,0,0,0,0,1));cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-  const pw=Math.round(W*o.px),ph=Math.round(H*o.px);if(R.domElement.width!==pw||R.domElement.height!==ph)R.setSize(pw,ph,false);R.render(esc,cam);
+  const pw=Math.round(W*o.px),ph=Math.round(H*o.px);if(R.domElement.width!==pw||R.domElement.height!==ph)R.setSize(pw,ph,false);if(d.foto)Prenda3D.gira(d.m,o.rot);R.render(esc,cam);
   const im=cam.matrixWorld.clone(),pi=cam.projectionMatrixInverse.clone(),rot=o.rot;
   return{cv:R.domElement,pieza:d,toca(X,Y){piv.rotation.y=rot;if(!g.parent||g.parent!==piv)piv.add(g);piv.updateMatrixWorld(true);cam.matrixWorld.copy(im);cam.projectionMatrixInverse.copy(pi);const ry=new T.Rayo();ry.setFromCamera(new T.V2(X/W*2-1,1-Y/H*2),cam);const h=ry.intersectObjects(g.children)[0];if(!h)return null;const l=h.object.lados[h.face.materialIndex||0]||h.object.lados[0];if(l!=='f'&&l!=='b')return{};let x=d.rect.x0+h.uv.x*d.rect.w,y=d.rect.y0+(1-h.uv.y)*d.rect.h;if(d.trae)[x,y]=d.trae(x,y,l);return{x,y,lado:l}}}},
- alPerder:null};
+ alPerder:null,alCargar:null};
 return api})();
