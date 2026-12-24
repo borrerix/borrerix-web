@@ -8,6 +8,9 @@
 <nav aria-label="Vistas"><a href="#pedido">Pedido</a><a href="#fotos">Fotos</a><a href="#taller">Taller</a><a href="#pantalla">Pantalla</a></nav></header>
 <p class="aviso">Los pedidos y las fotos de la cámara quedan en este computador. Lo recibido por QR queda en la base de Borrerix hasta terminar la fiesta.</p>
 
+<section id="medAv" class="medav" role="region" aria-labelledby="medT" hidden><div><h2 id="medT">Antes de comenzar: revisa medidas y colores</h2><p id="medR"></p><div id="medC" class="medc" aria-hidden="true"></div></div>
+ <div class="fil"><button type="button" id="medVer">Actualizar medidas y colores</button><button type="button" class="pri" id="medSi">Ya están al día</button></div></section>
+
 <main id="v-pedido">
  <section class="vista"><canvas id="cv" width="1024" height="1024" tabindex="0" aria-label="Vista de la polera. Arrastra el diseño o muévelo con las flechas." hidden></canvas><canvas id="cv3" width="900" height="900" tabindex="0" aria-label="Polera en 3D. Arrastra el diseño para moverlo, o la polera para girarla. Con las flechas se mueve el diseño."></canvas>
   <div class="lados" role="group" aria-label="Lado de la polera"><button data-lado="frente">Frente</button><button data-lado="espalda">Espalda</button><button id="girar" aria-pressed="false">Girar</button></div><p class="pista">Arrastra el diseño para moverlo y la polera para girarla.</p></section>
