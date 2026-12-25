@@ -9,6 +9,10 @@
 //   TELEGRAM_CHAT_ID    opcional: si falta, se detecta solo desde el grupo donde agregaron el bot
 // Opcionales: AVISO_EMAIL_A (por defecto contacto@borrerix.com), AVISO_EMAIL_DE.
 //
+// En Telegram el aviso trae el botón «Lo vi, me encargo». Mientras nadie lo toque (ni lo atienda en el
+// Taller), la base llama cada 5 minutos con {repasa:true} (supabase/avisos.sql) y el bot insiste con la
+// lista de pedidos sin atender. De noche (21:00 a 9:00 en Chile) no insiste; el primer aviso sí llega.
+//
 // También envía el correo de confirmación al cliente ({confirmar, para, asunto, texto}),
 // solo si lo pide el socio con su sesión del taller (correo autorizado y código de verificación).
 
@@ -68,8 +72,114 @@ async function chatTelegram(): Promise<string> {
   return "";
 }
 
-async function enviar(asunto: string, html: string, texto: string) {
+// ---------- Telegram ----------
+type Boton = { text: string; callback_data: string };
+type Ped = { id: string; num: number; web?: boolean; visto?: string; vistoPor?: string; avisado?: string; estado?: string; clienteId?: string };
+const REPITE = 4 * 60000, DE_DIA = [9, 21];
+const listaPed = (n: number) => (n === 1 ? "1 pedido" : n + " pedidos");
+const horaCL = (d = new Date()) => d.toLocaleTimeString("es-CL", { timeZone: "America/Santiago", hour: "2-digit", minute: "2-digit", hour12: false });
+const boton = (id: string, num?: number): Boton[] => [{ text: `✅ ${num ? "#" + num + " " : ""}Lo vi, me encargo`, callback_data: "v:" + id }];
+
+async function tg(metodo: string, cuerpo: unknown) {
+  const r = await fetch(`https://api.telegram.org/bot${TG}/${metodo}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo),
+  });
+  return await r.json().catch(() => ({ ok: false, error_code: r.status }));
+}
+async function huella(t: string) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+// Conecta los botones con esta función. Se rehace sola si cambian la clave del bot.
+async function conectar() {
+  const secreto = await huella("borrerix-botones:" + TG);
+  const marca = (await huella(secreto)).slice(0, 16);
+  const aj = (await doc("ajustes", "avisos")) ?? {};
+  if (aj.botones === marca) return;
+  const r = await tg("setWebhook", { url: `${URL_SB}/functions/v1/aviso-pedido`, secret_token: secreto, allowed_updates: ["callback_query"] });
+  if (r.ok) await guardar("ajustes", "avisos", { ...aj, botones: marca });
+}
+// Pedidos de la web que nadie ha visto: la misma regla que usa el Taller.
+async function pendientes(): Promise<Ped[]> {
+  const r = await fetch(`${URL_SB}/rest/v1/docs?col=eq.pedidos&data->>web=eq.true&data->>estado=eq.${encodeURIComponent("Cotización")}&select=data`, { headers: h });
+  const a = await r.json();
+  return (Array.isArray(a) ? a.map((x: { data: Ped }) => x.data) : []).filter((p: Ped) => !p.visto).sort((a: Ped, b: Ped) => a.num - b.num);
+}
+const hace = (t?: string) => {
+  const m = Math.max(0, Math.round((Date.now() - Date.parse(t || "")) / 60000));
+  return !t || isNaN(m) ? "" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h` : `hace ${Math.floor(m / 1440)} d`;
+};
+
+// Insiste con los pedidos sin atender y limpia los que ya se atendieron desde el Taller.
+async function repasar(forzar = false) {
+  if (!TG) return { telegram: "sin configurar" };
+  await conectar();
+  const chat = await chatTelegram();
+  if (!chat) return { telegram: "sin grupo" };
+  const pend = await pendientes();
+  const aj = (await doc("ajustes", "avisos")) ?? {};
+  const msgs: Record<string, number> = { ...(aj.msgs ?? {}) };
+  let cambio = false;
+  for (const id of Object.keys(msgs)) if (!pend.some((p) => p.id === id)) {
+    await tg("editMessageReplyMarkup", { chat_id: chat, message_id: msgs[id], reply_markup: { inline_keyboard: [] } });
+    delete msgs[id]; cambio = true;
+  }
+  let rec: number = aj.recordatorio || 0, ult: string = aj.ultimoRepaso || "";
+  const hora = +horaCL().slice(0, 2);
+  const viejos = pend.filter((p) => !p.avisado || Date.now() - Date.parse(p.avisado) >= REPITE);
+  const toca = !ult || Date.now() - Date.parse(ult) >= REPITE;
+  let enviado = false;
+  if (!pend.length || forzar) {
+    if (rec) { await tg("deleteMessage", { chat_id: chat, message_id: rec }); rec = 0; cambio = true; }
+  }
+  if (viejos.length && ((toca && hora >= DE_DIA[0] && hora < DE_DIA[1]) || (forzar && !!aj.recordatorio))) {
+    const nom: Record<string, string> = {};
+    for (const p of pend.slice(0, 8)) nom[p.id] = ((p.clienteId && (await doc("clientes", p.clienteId))) || {}).nombre || "cliente web";
+    const texto = `🔴 <b>Sin atender: ${listaPed(pend.length)}</b>\n` +
+      pend.slice(0, 8).map((p) => `#${esc(p.num)} ${esc(nom[p.id])}${p.avisado ? " · " + hace(p.avisado) : ""}`).join("\n") +
+      (pend.length > 8 ? `\ny ${pend.length - 8} más en el Taller` : "");
+    // Al insistir se borra el recordatorio anterior, para que el grupo no se llene de mensajes repetidos.
+    if (rec) await tg("deleteMessage", { chat_id: chat, message_id: rec });
+    const r = await tg("sendMessage", { chat_id: chat, text: texto, parse_mode: "HTML", disable_notification: forzar,
+      reply_markup: { inline_keyboard: pend.slice(0, 8).map((p) => boton(p.id, p.num)) } });
+    rec = r.ok ? r.result.message_id : 0; enviado = !!r.ok; cambio = true;
+    if (!forzar) ult = new Date().toISOString();
+  }
+  if (cambio) await guardar("ajustes", "avisos", { ...((await doc("ajustes", "avisos")) ?? {}), msgs, recordatorio: rec, ultimoRepaso: ult });
+  return { pendientes: pend.length, recordatorio: enviado };
+}
+
+// Alguien tocó «Lo vi, me encargo».
+async function tocar(q: { id: string; data?: string; from?: { first_name?: string }; message?: { message_id: number; chat: { id: number }; text?: string; entities?: unknown[] } }) {
+  const chat = await chatTelegram();
+  const m = q.message;
+  const di = (text: string) => tg("answerCallbackQuery", { callback_query_id: q.id, text });
+  if (!m || String(m.chat.id) !== chat) return await di("Este botón solo funciona en el grupo de Borrerix.");
+  const quien = String(q.from?.first_name || "Un socio").slice(0, 40);
+  const firma = (msg: number, texto: string, ents: unknown[], nombre: string) => tg("editMessageText", { chat_id: chat, message_id: msg, text: `${texto.replace(/\n+🔴 Sin atender: [^\n]*$/, "")}\n\n✅ Lo atiende ${nombre} · ${horaCL()}`, entities: ents, disable_web_page_preview: true });
+  if (q.data === "demo") { await firma(m.message_id, m.text || "", m.entities || [], quien); return await di("Así queda cuando alguien lo atiende."); }
+  const id = String(q.data || "").replace(/^v:/, "");
+  if (!/^[a-z0-9]{6,40}$/.test(id)) return await di("No reconozco ese botón.");
+  const p = await doc("pedidos", id);
+  if (!p) return await di("Ese pedido ya no existe.");
+  if (p.visto) await di(`El #${p.num} ya lo tomó ${p.vistoPor || "alguien en el Taller"}.`);
+  else {
+    await guardar("pedidos", id, { ...p, visto: new Date().toISOString(), vistoPor: quien });
+    await di(`Pedido #${p.num}: lo atiendes tú.`);
+    const aj = (await doc("ajustes", "avisos")) ?? {};
+    const esAviso = aj.msgs?.[id] === m.message_id;
+    if (esAviso) {
+      await firma(m.message_id, m.text || "", m.entities || [], quien);
+      const msgs = { ...aj.msgs }; delete msgs[id];
+      await guardar("ajustes", "avisos", { ...aj, msgs });
+    } else await tg("sendMessage", { chat_id: chat, text: `✅ Pedido #${p.num}: lo atiende ${quien}.`, disable_notification: true });
+  }
+  await repasar(true);   // actualiza el contador en silencio
+}
+
+async function enviar(asunto: string, html: string, texto: string, teclado?: Boton[][]) {
   const res: Record<string, string> = {};
+  let msg = 0;
   if (RESEND) {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -81,15 +191,13 @@ async function enviar(asunto: string, html: string, texto: string) {
   if (TG) {
     const chat = await chatTelegram();
     if (chat) {
-      const r = await fetch(`https://api.telegram.org/bot${TG}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: chat, text: texto, parse_mode: "HTML", disable_web_page_preview: true }),
-      });
-      res.telegram = r.ok ? "enviado" : `error ${r.status}: ${(await r.text()).slice(0, 200)}`;
+      const r = await tg("sendMessage", { chat_id: chat, text: texto, parse_mode: "HTML", disable_web_page_preview: true,
+        ...(teclado ? { reply_markup: { inline_keyboard: teclado } } : {}) });
+      res.telegram = r.ok ? "enviado" : `error ${r.error_code}: ${String(r.description || "").slice(0, 200)}`;
+      msg = r.ok ? r.result.message_id : 0;
     } else res.telegram = "falta escribirle al bot (o agregarlo al grupo y mandar un mensaje)";
   } else res.telegram = "sin configurar";
-  return res;
+  return { res, msg };
 }
 
 // ¿Quién llama? Solo el socio del taller con sesión y código de verificación (aal2).
@@ -146,20 +254,32 @@ Deno.serve(async (req: Request) => {
     const vars = ["SUPABASE_SECRET_KEYS", "SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"].filter((v) => Deno.env.get(v));
     return out({ ok: r.ok, base: r.status, tipo: KEY.slice(0, 3), vars, correo: !!RESEND, telegram: !!TG });
   }
-  let body: { id?: string; prueba?: boolean; confirmar?: string; para?: string; asunto?: string; texto?: string } = {};
+  // Botones de Telegram: solo se aceptan si vienen firmados con el secreto que registró conectar().
+  const firmaTg = req.headers.get("x-telegram-bot-api-secret-token");
+  if (firmaTg !== null) {
+    if (!TG || firmaTg !== await huella("borrerix-botones:" + TG)) return out({ ok: false }, 401);
+    const u = await req.json().catch(() => ({}));
+    if (u.callback_query) await tocar(u.callback_query);
+    return out({ ok: true });
+  }
+  let body: { repasa?: boolean; id?: string; prueba?: boolean; confirmar?: string; para?: string; asunto?: string; texto?: string } = {};
   try { body = await req.json(); } catch { /* vacío */ }
 
   if (body.confirmar) { const r = await confirmar(req, body); return out(r.o, r.s); }
+
+  if (body.repasa) return out({ ok: true, ...(await repasar()) });
 
   // Mensaje de prueba (máximo uno cada 2 minutos).
   if (body.prueba) {
     const aj = (await doc("ajustes", "avisos")) ?? {};
     if (aj.ultimaPrueba && Date.now() - Date.parse(aj.ultimaPrueba) < 120000) return out({ ok: false, motivo: "espera 2 minutos" }, 429);
     await guardar("ajustes", "avisos", { ...aj, ultimaPrueba: new Date().toISOString() });
-    const r = await enviar("Prueba de avisos Borrerix",
+    if (TG) await conectar();
+    const { res } = await enviar("Prueba de avisos Borrerix",
       `<p>Los avisos de pedidos nuevos de <b>borrerix.com</b> están funcionando.</p>`,
-      "✅ <b>Avisos Borrerix funcionando.</b>\nAquí llegarán los pedidos nuevos de borrerix.com.");
-    return out({ ok: true, ...r });
+      "🧪 <b>EJEMPLO, no es un pedido real</b>\n\n🛍️ <b>Pedido nuevo #125</b>\n👤 Camila Rojas\n📱 +56 9 0000 0000\n• 2 × Polera blanca talla M\n• 1 × Tazón blanco\n💰 <b>Total: $25.000</b>\n🎨 2 diseño(s)\n\n🔴 Sin atender: 1 pedido",
+      [[{ text: "✅ Lo vi, me encargo", callback_data: "demo" }]]);
+    return out({ ok: true, ...res });
   }
 
   const id = String(body.id ?? "");
@@ -186,12 +306,19 @@ Deno.serve(async (req: Request) => {
 <p>${nDis ? `Subió ${nDis} diseño(s).` : "Sin diseños subidos."}${p.especial ? " <b>Pidió ubicación especial.</b>" : ""}</p>
 ${notas ? `<p style="white-space:pre-wrap;color:#444"><b>Notas:</b>\n${esc(notas)}</p>` : ""}
 <p><a href="https://borrerix.com/taller/" style="background:#7c3aed;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none">Abrir en el taller</a></p></div>`;
-  const texto = `🛍️ <b>Pedido nuevo #${esc(p.num)}</b>${total ? " · " + clp(total) : ""}
+  const texto = `🛍️ <b>Pedido nuevo #${esc(p.num)}</b>
 👤 ${esc(c.nombre)}${wa ? `\n📱 <a href="${wa}">${esc(c.tel)}</a>` : ""}
-${items.map((i) => `• ${i.cant} × ${esc(i.d)}`).join("\n")}${nDis ? `\n🎨 ${nDis} diseño(s)` : ""}${p.entrega ? `\n📅 Para: ${esc(p.entrega)}` : ""}
+${items.map((i) => `• ${i.cant} × ${esc(i.d)}`).join("\n")}
+💰 <b>Total: ${total ? clp(total) : "por cotizar"}</b>${nDis ? `\n🎨 ${nDis} diseño(s)` : ""}${p.entrega ? `\n📅 Para: ${esc(p.entrega)}` : ""}
 <a href="https://borrerix.com/taller/">Abrir el taller</a>`;
 
-  const r = await enviar(asunto, html, texto);
-  if (r.correo === "enviado" || r.telegram === "enviado") await guardar("pedidos", id, { ...p, avisado: new Date().toISOString() });
-  return out({ ok: true, ...r });
+  let cuenta = "";
+  if (TG) { await conectar(); const n = (await pendientes()).length; if (n) cuenta = `\n\n🔴 Sin atender: ${listaPed(n)}`; }
+  const { res, msg } = await enviar(asunto, html, texto + cuenta, [boton(id)]);
+  if (res.correo === "enviado" || res.telegram === "enviado") {
+    const act = (await doc("pedidos", id)) ?? p;   // por si alguien lo tocó mientras se enviaba
+    await guardar("pedidos", id, { ...act, avisado: new Date().toISOString() });
+  }
+  if (msg) { const aj = (await doc("ajustes", "avisos")) ?? {}; await guardar("ajustes", "avisos", { ...aj, msgs: { ...(aj.msgs ?? {}), [id]: msg } }); }
+  return out({ ok: true, ...res });
 });
