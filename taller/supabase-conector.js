@@ -121,15 +121,17 @@
   /* ---------- base de datos con la forma que usa el ERP ---------- */
   const subs = {};                         // 'c:pedidos' o 'd:ajustes/general' → [funciones]
   const on = (k, f) => (subs[k] = subs[k] || []).push(f);
+  let ult = '';                            // fecha del último pedido leído
   async function leerCol(col) {
     const out = []; let from = 0;
     for (;;) {
-      const { data, error } = await sb.from('docs').select('id,data').eq('col', col).range(from, from + 999);
+      const { data, error } = await sb.from('docs').select('id,data,updated_at').eq('col', col).range(from, from + 999);
       if (error) throw error;
       out.push(...data); if (data.length < 1000) break; from += 1000;
     }
     if (col === 'pedidos') for (const r of out) for (const d of (r.data && r.data.disenos) || []) if (d && d.asset) window.SB_URL(d.asset);   // adelanta los enlaces de los diseños
-    return { docs: out.map(r => ({ id: r.id, data: () => r.data })) };
+    if (col === 'pedidos') ult = out.reduce((m, r) => r.updated_at > m ? r.updated_at : m, '');
+    return { docs: out.map(r => ({ id: r.id, up: r.updated_at, data: () => r.data })) };
   }
   async function leerDoc(col, id) {
     const { data, error } = await sb.from('docs').select('data').eq('col', col).eq('id', id).maybeSingle();
@@ -149,6 +151,15 @@
       const col = (p.new && p.new.col) || (p.old && p.old.col); if (!col) return;
       clearTimeout(pend[col]); pend[col] = setTimeout(() => avisar(col), 250);
     }).subscribe();
+
+  // Respaldo por si se corta la conexión en vivo: cada minuto pregunta solo si hay un pedido más reciente.
+  const repasa = async () => {
+    if (!subs['c:pedidos']) return;
+    const { data } = await sb.from('docs').select('updated_at').eq('col', 'pedidos').order('updated_at', { ascending: false }).limit(1);
+    if (data && data[0] && data[0].updated_at !== ult) avisar('pedidos');
+  };
+  setInterval(repasa, 60000); addEventListener('online', repasa);
+  document.addEventListener('visibilitychange', () => document.hidden || repasa());
 
   const ref = (col, id) => ({
     async set(o) {
