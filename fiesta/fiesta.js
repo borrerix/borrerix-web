@@ -2,8 +2,8 @@
 const $=i=>document.getElementById(i),N=1024;
 // Lo que cambia en cada fiesta. Se edita en Taller, "Preparar la fiesta". Los anchos de pecho (cm) de adulto son los de la tienda; los infantiles son supuestos.
 const BASE={colores:[['Blanco','#ffffff'],['Gris','#9a9da2'],['Amarillo','#f7d23e'],['Rosado','#f4a7c8'],['Celeste','#9fd3f0'],['Rojo','#c62828'],['Azul marino','#1f2a55'],['Negro','#141414']],
- inf:[['2',30],['4',33],['6',35],['8',38],['10',41],['12',44],['14',46]],adu:[['S',46],['M',51],['L',56],['XL',61],['2XL',66]],usa:['inf','adu'],hoja:'a3',qr:true,cod:'',op:false,opk:'',opn:{}};
-const GRU={inf:'Infantil',adu:'Adultos'},HOJA={a4:{n:'A4',w:20,h:28},a3:{n:'A3',w:28,h:34}};
+ inf:[['2',30],['4',33],['6',35],['8',38],['10',41],['12',44],['14',46]],adu:[['S',46],['M',51],['L',56],['XL',61],['2XL',66]],usa:['inf','adu'],hoja:'a4',hv:1,qr:true,cod:'',op:false,opk:'',opn:{}};
+const GRU={inf:'Infantil',adu:'Adultos'},HOJA={a4:{n:'A4',w:20,h:26},a3:{n:'A3',w:28,h:34}};
 const VIEJO=[['Blanco','#ffffff'],['Gris claro','#dcdee3'],['Amarillo','#f9da4a'],['Rosado','#f6b3cf'],['Celeste','#a6d8f3'],['Rojo','#cf2b2b'],['Azul marino','#223064'],['Negro','#1d1d21']];
 // Mismos mínimos de la tienda: por debajo de "min" se ve pixelado; desde "ok" se ve nítido.
 const TEC={sub:{n:'Sublimación',d:'Para poleras claras de poliéster. No se siente al tacto y no imprime blanco.',min:150,ok:200},dtf:{n:'DTF textil',d:'Para cualquier color y tela, también algodón oscuro. Necesita bordes definidos.',min:200,ok:300}};
@@ -15,7 +15,8 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const cmT=n=>n.toFixed(1).replace('.',',')+' cm';
-const copia=o=>JSON.parse(JSON.stringify(o));let cfg=copia(BASE);const leeCfg=()=>{try{const c=JSON.parse(lee('cfg','null'));cfg=c&&Array.isArray(c.colores)&&c.colores.length?{...copia(BASE),...c}:copia(BASE);if(JSON.stringify(cfg.adu)==='[["S",47],["M",50],["L",53],["XL",56],["XXL",59]]')cfg.adu=copia(BASE.adu);cfg.colores=cfg.colores.map(q=>q[0]==='Gris claro'&&/^#(d9dbe0|dcdee3)$/i.test(q[1])?[...BASE.colores[1]]:q)}catch(e){cfg=copia(BASE)}};leeCfg();
+const copia=o=>JSON.parse(JSON.stringify(o));let cfg=copia(BASE);const leeCfg=()=>{try{const c=JSON.parse(lee('cfg','null'));cfg=c&&Array.isArray(c.colores)&&c.colores.length?{...copia(BASE),...c}:copia(BASE);if(c&&!c.hv){cfg.hoja='a4';cfg.hv=1}   // la impresora del taller es A4
+ if(JSON.stringify(cfg.adu)==='[["S",47],["M",50],["L",53],["XL",56],["XXL",59]]')cfg.adu=copia(BASE.adu);cfg.colores=cfg.colores.map(q=>q[0]==='Gris claro'&&/^#(d9dbe0|dcdee3)$/i.test(q[1])?[...BASE.colores[1]]:q)}catch(e){cfg=copia(BASE)}};leeCfg();
 const codigo=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(b=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b%31]).join('');
 let nube=null,nubeOk=false;                                    // solo en borrerix.com: envíos reales desde otros teléfonos
 const clara=h=>{const[r,g,b]=hex(h);return(r*299+g*587+b*114)/1000>185};
@@ -52,7 +53,11 @@ const tela=(k,col)=>{const id=k+col;if(telas[id])return telas[id];const{g,a}=bas
  x.putImageData(m,0,0);return telas[id]=c};
 const ancho=o=>o.an||(tallas().find(q=>q[0]===o.talla)||[0,38])[1];
 const caja=(o,w,h)=>{const e=PX/ancho(o),pw=o.cm*e,ph=pw*h/w;return{x:CX+o.x-pw/2,y:o.y-ph/2,w:pw,h:ph}};
-const zona=(o,w,h)=>{const e=PX/ancho(o);return o.zona==='pecho'?{cm:8*Math.min(1,w/h),x:108,y:335}:{cm:Math.min(HOJA[cfg.hoja].w,ancho(o)-9,HOJA[cfg.hoja].h*w/h),x:0,arriba:o.lado==='frente'?285:235,e}};
+// Misma regla de la tienda: el diseño (42,5 % del pecho) y su distancia al cuello (12 %) crecen con la talla. "cm" es el máximo y "rec" el tamaño con que parte.
+// CUELLO: costura de abajo del cuello, en píxeles de la foto.
+const CUELLO={frente:213,espalda:156},BAJA=.12;
+const zona=(o,w,h)=>{const a=ancho(o),H=HOJA[cfg.hoja],r=w/h,m=o.zona==='pecho'?a*.2*Math.min(1,r):Math.min(a*.5,a*.6*r),t=Math.min(H.w,H.h*r);return{cm:Math.min(t,m),rec:Math.min(t,m*.85),...(o.zona==='pecho'?{x:108,y:CUELLO.frente+.22*PX}:{x:0,arriba:CUELLO[o.lado]+BAJA*PX})}};
+const delCuello=o=>Math.max(0,(caja(o,o.aw,o.ah).y-CUELLO[o.lado])*ancho(o)/PX);
 function dibuja(cv,o,art,rev=1){const S=cv.width,x=cv.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,S,S);x.imageSmoothingQuality='high';const real=foto3(o,art,rev,S);if(real){x.drawImage(real,0,0,S,S);return}x.drawImage(tela(o.lado,o.color),0,0,S,S);if(!art||rev<=0)return;
  const q=caja(o,art.width,art.height),x0=Math.max(4,Math.floor(q.x)-6),y0=Math.max(4,Math.floor(q.y)-6),x1=Math.min(N-4,Math.ceil(q.x+q.w)+6),y1=Math.min(N-4,Math.ceil(q.y+q.h)+6),w=x1-x0,h=y1-y0;if(w<2||h<2)return;
  const c=lienzo(w,h),y=c.getContext('2d',{willReadFrequently:true});y.imageSmoothingQuality='high';y.drawImage(art,q.x-x0,q.y-y0,q.w,q.h);
@@ -96,7 +101,9 @@ const dpi=(w,cm)=>Math.round(w/(cm/2.54));
 const nivel=(w,cm,tec)=>{const d=dpi(w,cm),t=TEC[tec];return d>=t.ok?'ok':d>=t.min?'med':'mal'};
 const NIV={ok:'Se verá nítida',med:'Puede verse un poco suave',mal:'Se vería pixelada'};
 function coloca(){const z=zona(W,arte.width,arte.height),t=TEC[W.tec];W.max=Math.max(5,Math.round(z.cm*2)/2);const nit=resol*2.54/t.ok,jus=resol*2.54/t.min;
- W.cm=Math.max(5,Math.floor(2*Math.min(W.max,nit>=W.max*.6?nit:Math.min(jus,W.max*.6)))/2);W.x=z.x;const ph=W.cm*PX/ancho(W)*arte.height/arte.width;W.y=z.arriba?z.arriba+ph/2:z.y}
+ W.cm=Math.max(5,Math.floor(2*Math.min(z.rec,nit>=z.rec*.7?nit:Math.min(jus,z.rec*.7)))/2);W.toca=false;W.prC=0;W.x=z.x;const ph=W.cm*PX/ancho(W)*arte.height/arte.width;W.y=z.arriba?z.arriba+ph/2:z.y}
+// Otra talla: si ya lo movieron o cambiaron de tamaño, se conserva esa proporción.
+function otraTalla(t){const a=ancho(W);W.talla=t[0];W.an=t[1];if(!arte)return;if(!W.toca)return coloca();const y=caja({...W,an:a},arte.width,arte.height).y;if(W.cm!==W.prC)W.pr=W.cm/a;W.max=Math.max(5,Math.round(zona(W,arte.width,arte.height).cm*2)/2);W.prC=W.cm=Math.max(5,Math.min(W.max,Math.round(W.pr*W.an*2)/2));W.y=y+W.cm*PX/W.an*arte.height/arte.width/2}
 async function nueva(im,n,de=null){origen=de;W.zoom=1;W.mx=W.my=0;const k=Math.min(1,4000/Math.max(im.width,im.height));orig=lienzo(im.width*k,im.height*k);orig.getContext('2d').drawImage(im,0,0,orig.width,orig.height);nomArch=n;solido=!!bordes(orig);W.duro=false;$('fondo').checked=solido;await compone();coloca();$('ok').textContent='';vPedido()}
 const sube=async f=>{if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){toast('Ese formato no sirve. Usa JPG, PNG o WEBP.');return}try{await nueva(await createImageBitmap(f),f.name)}catch(e){toast('No se pudo leer la imagen. Prueba con otra.')}};
 
@@ -136,7 +143,7 @@ function revisa(){const R=[],m=mide(),t=TEC[W.tec],d=dpi(resol,W.cm),pc=v=>Math.
   if(!W.duro&&m.semi>.03)add('bordes',m.semi>.15?'mal':'med',`El ${pc(m.semi)} son bordes difuminados o sombras: salen como manchas.`,'duro');else add('bordes','ok','Bordes bien definidos.');
   const f=finos(m);f>.015?add('finos','med','Hay líneas de menos de 1 mm: pueden despegarse. Agranda el diseño o usa sublimación.'):add('finos','ok','Sin líneas demasiado finas.')}
  return R}
-async function arregla(k){if(k==='dtf'){W.tec='dtf';pon('tec','dtf');await compone();coloca()}else if(k==='cm'||k==='agr')W.cm=Math.max(5,Math.min(W.max,Math.floor(resol*2.54/TEC[W.tec].ok*2)/2));else if(k==='fondo'){$('fondo').checked=true;await compone();coloca()}else if(k==='duro'){W.duro=true;await compone()}}
+async function arregla(k){if(k==='dtf'){W.tec='dtf';pon('tec','dtf');await compone();coloca()}else if(k==='cm'||k==='agr'){W.cm=Math.max(5,Math.min(W.max,Math.floor(resol*2.54/TEC[W.tec].ok*2)/2));W.toca=true}else if(k==='fondo'){$('fondo').checked=true;await compone();coloca()}else if(k==='duro'){W.duro=true;await compone()}}
 async function arreglaTodo(){for(let i=0;i<6;i++){const f=revisa().find(r=>r.st!=='ok'&&r.fix);if(!f)break;await arregla(f.fix)}vPedido()}
 
 /* ---------- vista: pedido ---------- */
@@ -144,7 +151,7 @@ const marca=(c,k,v)=>c.querySelectorAll(`[data-${k}]`).forEach(b=>b.setAttribute
 let cuadro=0,m3=null,sin3=false;
 const pinta=(todo=true)=>{if(todo)pinta.t=true;if(cuadro)return;cuadro=requestAnimationFrame(()=>{cuadro=0;const t=pinta.t;pinta.t=false;if(!m3&&!sin3){$('cv3').hidden=false;$('cv').hidden=true;m3=crea3($('cv3'));if(!m3){sin3=true;$('cv3').hidden=true;$('cv').hidden=false;$('girar').hidden=true}}
  if(!m3)return dibuja($('cv'),W,arte);t?m3.viste(W.color,dib3(W,arte)):m3.lado(W.lado,W.color,dib3(W,arte));m3.pinta()})};
-const lim=()=>{const q=caja(W,arte.width,arte.height);W.x=Math.max(-PX/2+q.w/2+8,Math.min(PX/2-q.w/2-8,W.x));W.y=Math.max(180+q.h/2,Math.min(880-q.h/2,W.y))};
+const lim=()=>{W.toca=true;const q=caja(W,arte.width,arte.height);W.x=Math.max(-PX/2+q.w/2+8,Math.min(PX/2-q.w/2-8,W.x));W.y=Math.max(180+q.h/2,Math.min(880-q.h/2,W.y))};
 const flechas=e=>{const m={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(!m||!arte)return;e.preventDefault();W.x+=m[0];W.y+=m[1];lim();pinta(false)};
 const parado=()=>{$('girar').setAttribute('aria-pressed',false)};
 {const c=$('cv3');let g=null;const enArte=t=>{if(!arte||!t||t.lado!==W.lado)return false;const q=caja(W,arte.width,arte.height),x=CX+t.x*KP,y=Y0+t.y*KP;return x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h};
@@ -164,13 +171,13 @@ function opciones(){const ts=tallas();if(!ts.some(t=>t[0]===W.talla)){const t=ts
  $('tallas').textContent='';for(const g of cfg.usa){const d=el('div','fam');d.append(el('small','',GRU[g]));const q=el('div','grupo');for(const[t]of cfg[g]){const b=el('button','',t);b.type='button';b.dataset.talla=t;q.append(b)}d.append(q);$('tallas').append(d)}
  $('colores').textContent='';for(const[n,c]of cfg.colores){const b=el('button');b.type='button';b.dataset.color=c;b.dataset.nom=n;b.style.background=c;b.title=n;b.setAttribute('aria-label',n);$('colores').append(b)}}
 $('v-pedido').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.arr){d.arr==='todo'?await arreglaTodo():(await arregla(d.arr),vPedido());return}
- if(d.lado){W.lado=d.lado;parado();m3&&m3.mira(ANG[d.lado]);if(d.lado==='espalda')W.zona='centro'}else if(d.zona)W.zona=d.zona;else if(d.tec){W.tec=d.tec;pon('tec',d.tec);await compone()}else if(d.talla){W.talla=d.talla;W.an=tallas().find(t=>t[0]===d.talla)[1]}else if(d.color){W.color=d.color;W.colorN=d.nom;await compone()}else if(d.forma){W.forma=d.forma;await compone()}else if(d.marco){W.marco=d.marco;await compone()}else return;
- if(arte&&!d.color)coloca();vPedido()});
+ if(d.lado){W.lado=d.lado;parado();m3&&m3.mira(ANG[d.lado]);if(d.lado==='espalda')W.zona='centro'}else if(d.zona)W.zona=d.zona;else if(d.tec){W.tec=d.tec;pon('tec',d.tec);await compone()}else if(d.talla)otraTalla(tallas().find(t=>t[0]===d.talla));else if(d.color){W.color=d.color;W.colorN=d.nom;await compone()}else if(d.forma){W.forma=d.forma;await compone()}else if(d.marco){W.marco=d.marco;await compone()}else return;
+ if(arte&&!d.color&&!d.talla)coloca();vPedido()});
 $('archivo').onchange=e=>{sube(e.target.files[0]);e.target.value=''};
 $('ej').onclick=async()=>nueva(await carga('ejemplo.jpg'),'Dibujo de ejemplo');
 $('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=e=>{e.preventDefault();sube(e.dataTransfer.files[0])};
 $('fondo').onchange=async()=>{await compone();coloca();vPedido()};$('texto').oninput=async()=>{if(!orig)return;const c=W.cm;await compone();coloca();W.cm=Math.min(c,W.max);vPedido()};
-$('cm').oninput=e=>{W.cm=+e.target.value;calidad();pinta(false)};
+$('cm').oninput=e=>{W.cm=+e.target.value;W.toca=true;calidad();pinta(false)};
 {const cv=$('cv');let g=null;const esc=()=>N/cv.getBoundingClientRect().width;
  cv.onpointerdown=e=>{if(!arte)return;const r=cv.getBoundingClientRect(),k=esc(),q=caja(W,arte.width,arte.height),a=(e.clientX-r.left)*k,b=(e.clientY-r.top)*k;if(a<q.x||a>q.x+q.w||b<q.y||b>q.y+q.h)return;g=[e.clientX,e.clientY,W.x,W.y];cv.setPointerCapture(e.pointerId)};
  cv.addEventListener('touchmove',e=>{if(g)e.preventDefault()},{passive:false});
@@ -178,11 +185,13 @@ $('cm').oninput=e=>{W.cm=+e.target.value;calidad();pinta(false)};
 const blob=c=>new Promise(ok=>c.toBlob(ok,'image/png'));
 const crea=async(o,c)=>guarda({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),num:P.reduce((m,p)=>Math.max(m,p.num),0)+1,estado:0,ts:Date.now(),art:await blob(c),aw:c.width,ah:c.height,...o});
 $('f').onsubmit=async e=>{e.preventDefault();const n=$('nombre').value.trim(),m=!arte?'Sube una imagen primero.':revisa().some(r=>r.st==='mal')?'Corrige lo que está marcado en la revisión de la imagen.':!n?'Escribe un nombre o apodo.':!$('permiso').checked?'Falta marcar el permiso para usar la imagen.':'';$('err').textContent=m;if(m)return;
- if(pideMed()){$('err').textContent='Antes del primer pedido, confirma arriba las medidas y los colores de las poleras.';$('medAv').scrollIntoView({block:'center'});$('medSi').focus({preventScroll:true});return}$('enviar').disabled=true;try{await relee();const{max,forma,duro,marco,zoom,mx,my,...o}=W,avisos=revisa().filter(r=>r.st==='med').map(r=>r.x);const num=P.reduce((m,p)=>Math.max(m,p.num),0)+1;await crea({...o,avisos,rw:resol,origen,nombre:n,ver:$('ver').checked},arte);if(origen&&origen.tipo==='qr'){const s=await buzon();const v=s.find(q=>q.id===origen.id);if(v)await cambiaEnvio(v,{estado:'usado',num})}origen=null;await relee();$('ok').textContent=`Listo, ${n}. Tu número es el ${P[P.length-1].num}.`;$('ok').focus();$('nombre').value=$('texto').value='';$('permiso').checked=$('ver').checked=false;orig=arte=null;$('subeN').textContent='JPG, PNG o WEBP. Mejor el archivo original que una captura.';vPedido()}catch(x){$('err').textContent='No se pudo guardar el pedido. Prueba otra vez.'}$('enviar').disabled=false};
+ if(pideMed()){$('err').textContent='Antes del primer pedido, confirma arriba las medidas y los colores de las poleras.';$('medAv').scrollIntoView({block:'center'});$('medSi').focus({preventScroll:true});return}$('enviar').disabled=true;try{await relee();const{max,toca,pr,prC,forma,duro,marco,zoom,mx,my,...o}=W,avisos=revisa().filter(r=>r.st==='med').map(r=>r.x);const num=P.reduce((m,p)=>Math.max(m,p.num),0)+1;await crea({...o,avisos,rw:resol,origen,nombre:n,ver:$('ver').checked},arte);if(origen&&origen.tipo==='qr'){const s=await buzon();const v=s.find(q=>q.id===origen.id);if(v)await cambiaEnvio(v,{estado:'usado',num})}origen=null;await relee();$('ok').textContent=`Listo, ${n}. Tu número es el ${P[P.length-1].num}.`;$('ok').focus();$('nombre').value=$('texto').value='';$('permiso').checked=$('ver').checked=false;orig=arte=null;$('subeN').textContent='JPG, PNG o WEBP. Mejor el archivo original que una captura.';vPedido()}catch(x){$('err').textContent='No se pudo guardar el pedido. Prueba otra vez.'}$('enviar').disabled=false};
 
 /* ---------- vista: taller ---------- */
 let baja=null;
-const enPant=()=>P.find(o=>o.id===lee('pant','')&&o.estado<5)||P.find(o=>o.estado===3)||P.find(o=>o.estado===2)||P.find(o=>o.estado===1)||P.filter(o=>o.estado===4).pop()||null;
+// Qué se ve en la segunda pantalla. Una polera lista se muestra 15 segundos y sigue sola la próxima; si la fijaron con «Mostrar en pantalla», se queda.
+const LISTA=15e3,enPant=()=>{const f=P.find(o=>o.id===lee('pant','')&&o.estado<5);if(f&&(f.estado<4||lee('pantF','')===f.id||Date.now()-(f.lis||0)<LISTA))return f;return P.find(o=>o.estado===3)||P.find(o=>o.estado===2)||P.find(o=>o.estado===1)||f||P.filter(o=>o.estado===4).pop()||null};
+const muestra=(o,fijo)=>{pon('pant',o.id);pon('pantF',fijo?o.id:'')};
 let pub=0;const subeCfg=async()=>{try{await nube.publica(cfg,lee('evento','Fiesta'));nubeOk=true;sinNube=''}catch(e){nubeOk=false;sinNube=e&&e.aviso||'No se pudo conectar para recibir por QR.'}if(vista==='taller'){vQr();vRecibidos()}vista==='pantalla'&&vPantalla()};function guardaCfg(){pon('cfg',JSON.stringify(cfg));vMed();avisa();if(nube){clearTimeout(pub);pub=setTimeout(async()=>{const antes=nubeOk;await subeCfg();if(antes&&!nubeOk)toast('Los cambios no llegaron a la página del QR.')},800)}}
 function vCfg(){if($('cfg').contains(document.activeElement)&&document.activeElement.matches('input:not([type=checkbox])'))return;$('hoja').value=cfg.hoja;const c=$('cCol');c.textContent='';cfg.colores.forEach(([n,x],i)=>{const f=el('div','fc'),a=el('input'),b=el('input'),q=el('button','','Quitar');a.type='color';a.value=x;a.setAttribute('aria-label','Tono de '+n);a.oninput=()=>{cfg.colores[i][1]=a.value;guardaCfg()};b.value=n;b.maxLength=20;b.setAttribute('aria-label','Nombre del color');b.oninput=()=>{cfg.colores[i][0]=b.value.trim()||'Sin nombre';guardaCfg()};q.type='button';q.disabled=cfg.colores.length<2;q.setAttribute('aria-label','Quitar '+n);q.onclick=()=>{cfg.colores.splice(i,1);guardaCfg();q.blur();vCfg()};f.append(a,b,q);c.append(f)});
  for(const g of['inf','adu']){const s=cfg.usa.includes(g),d=$('t-'+g);$('u-'+g).checked=s;d.hidden=!s;d.textContent='';cfg[g].forEach(([t,w],i)=>{const l=el('label','',t),n=el('input');n.type='number';n.min=20;n.max=80;n.step=.5;n.value=w;n.onchange=()=>{const v=+n.value;if(v>=20&&v<=80){cfg[g][i][1]=v;guardaCfg()}else n.value=cfg[g][i][1]};l.append(n);d.append(l)})}}
@@ -212,17 +221,30 @@ function vTaller(){vCfg();vQr();vOp();vRecibidos();if(document.activeElement!==$
  const c=$('cola'),act=enPant();c.textContent='';if(!P.length){c.append(el('p','vacio','Todavía no hay pedidos. Se crean en la vista Pedido.'));return}
  EST.forEach((n,k)=>{const l=P.filter(o=>o.estado===k);if(!l.length)return;const s=el('section','et'),h=el('h2','',n+' ');h.append(el('span','',l.length));s.append(h);
   for(const o of l){const t=el('article','tar'),v=lienzo(260,260);dibuja(v,o,o._a);const i=el('div'),q=nivel(o.rw||o.aw,o.cm,o.tec);
-   i.append(el('h3','',`${o.num}. ${o.nombre}`),el('p','',`Talla ${o.talla}, ${o.colorN.toLowerCase()}, ${o.lado}`),el('p','',`${TEC[o.tec].n}, ${cmT(o.cm)} × ${cmT(o.cm*o.ah/o.aw)}`),el('p','c-'+q,`${NIV[q]} (${dpi(o.rw||o.aw,o.cm)} DPI)`));for(const x of o.avisos||[])if(!/DPI/.test(x))i.append(el('p','c-med',x));if(o.origen)i.append(el('p','',o.origen.tipo==='qr'?'Enviada por '+o.origen.envia:'Foto de la cámara: '+o.origen.nombre));if(!o.ver)i.append(el('p','','No mostrar la imagen en la pantalla'));
+   i.append(el('h3','',`N.º ${o.num}. ${o.nombre}`),el('p','',`Talla ${o.talla}, ${o.colorN.toLowerCase()}, ${o.lado}`),el('p','',`${TEC[o.tec].n}, ${cmT(o.cm)} × ${cmT(o.cm*o.ah/o.aw)}, a ${cmN(delCuello(o))} del cuello`),el('p','c-'+q,`${NIV[q]} (${dpi(o.rw||o.aw,o.cm)} DPI)`));for(const x of o.avisos||[])if(!/DPI/.test(x))i.append(el('p','c-med',x));if(o.origen)i.append(el('p','',o.origen.tipo==='qr'?'Enviada por '+o.origen.envia:'Foto de la cámara: '+o.origen.nombre));if(!o.ver)i.append(el('p','','No mostrar la imagen en la pantalla'));
    const a=el('div','acc'),b=(x,d,p)=>{const e=el('button',p?'pri':'',x);e.type='button';e.dataset.a=d;e.dataset.id=o.id;a.append(e);return e};
-   if(k<5)b(['Aprobar','Mandar a imprimir','Pasar a la plancha','Marcar lista','Entregar'][k],'mas',1);if(k)b('Volver','menos');if(baja&&k<5)b('Archivo de impresión','arch');if(k&&k<5){const e=b(act&&act.id===o.id?'En pantalla':'Mostrar en pantalla','pant');e.setAttribute('aria-pressed',!!(act&&act.id===o.id))}
+   if(k<5)b(['Aprobar','Mandar a imprimir','Pasar a la plancha','Marcar lista','Entregar'][k],'mas',1);if(k)b('Volver','menos');if(o.tec==='sub'&&k>1&&k<5)b('Imprimir otra vez','impr');if(baja&&k<5)b('Archivo de impresión','arch');if(k&&k<5){const e=b(act&&act.id===o.id?'En pantalla':'Mostrar en pantalla','pant');e.setAttribute('aria-pressed',!!(act&&act.id===o.id))}
    t.append(v,i,a);s.append(t)}c.append(s)})}
 const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 // Agrega al PNG su medida real, para que el programa de impresión lo abra en centímetros correctos.
 async function conMedida(b,dp){const u=new Uint8Array(await b.arrayBuffer()),k=new Uint8Array(21),v=new DataView(k.buffer),m=Math.round(dp/.0254);v.setUint32(0,9);k.set([112,72,89,115],4);v.setUint32(8,m);v.setUint32(12,m);k[16]=1;let c=0xffffffff;for(let i=4;i<17;i++)c=crcT[(c^k[i])&255]^(c>>>8);v.setUint32(17,(c^0xffffffff)>>>0);return new Blob([u.slice(0,33),k,u.slice(33)],{type:'image/png'})}
-async function impresion(o){const w=Math.round(o.cm/2.54*300),c=lienzo(w,w*o.ah/o.aw),x=c.getContext('2d');x.imageSmoothingQuality='high';if(o.tec==='sub'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(o._a,0,0,c.width,c.height);return conMedida(await blob(c),300)}
+// La hoja lleva abajo una franja con el número de impresión, el mismo de la plancha. Va fuera del diseño y se corta antes de planchar: si queda bajo la plancha, se marca en la tela.
+// En sublimación el diseño sale en espejo, pero la franja no, para poder leerla.
+async function impresion(o){const u=300/2.54,w=Math.round(o.cm*u),h=Math.round(w*o.ah/o.aw),c=lienzo(Math.max(w,7*u),h+1.8*u),x=c.getContext('2d'),X=Math.round((c.width-w)/2);x.imageSmoothingQuality='high';x.save();if(o.tec==='sub'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(o._a,X,0,w,h);x.restore();
+ const y=h+.5*u;x.strokeStyle=x.fillStyle='#000';x.lineWidth=3;x.setLineDash([22,16]);x.beginPath();x.moveTo(0,y);x.lineTo(c.width,y);x.stroke();x.textBaseline='middle';const b=y+.68*u,F='Inter,system-ui,sans-serif',n='N.º '+o.num;x.font=`700 ${1.05*u}px ${F}`;x.fillText(n,.1*u,b);const a=x.measureText(n).width+.5*u,s=c.width-a-.1*u;
+ const pon=(t,z,q)=>{x.font=`500 ${z*u}px ${F}`;x.fillText(t,a,q,s)};pon(`Talla ${o.talla}, ${o.colorN.toLowerCase()}, ${o.lado}`,.42,b-.26*u);pon('Cortar esta franja antes de planchar',.3,b+.28*u);return conMedida(await blob(c),300)}
+// Imprime directo desde el navegador, en centímetros reales. La impresora debe estar instalada en este computador.
+// PAG: tamaño de la hoja en cm. La Epson L4360 es A4.
+const PAG={a4:[21,29.7],a3:[29.7,42]};
+const hojaHtml=(o,src)=>{const[W1,H1]=PAG[cfg.hoja],w=Math.max(o.cm,7);return`<!DOCTYPE html><title>N ${o.num}</title><style>@page{size:${W1}cm ${H1}cm;margin:0}html,body{margin:0}img{display:block;width:${w}cm;margin:.5cm auto 0}</style><img src="${src}">`};
+const cabe=o=>Math.max(o.cm,7)<=PAG[cfg.hoja][0]-.6&&o.cm*o.ah/o.aw+1.8<=PAG[cfg.hoja][1]-.9;
+async function imprime(o){const u=URL.createObjectURL(await impresion(o)),f=el('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;visibility:hidden';f.srcdoc=hojaHtml(o,u);await new Promise((ok,no)=>{f.onload=ok;f.onerror=no;document.body.append(f)});await f.contentDocument.images[0].decode();
+ const w=f.contentWindow;let ya=false;const fin=()=>{if(ya)return;ya=true;setTimeout(()=>{f.remove();URL.revokeObjectURL(u)},1000)};w.onafterprint=fin;w.focus();w.print()}
 $('cola').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const o=P.find(q=>q.id===b.dataset.id),a=b.dataset.a;if(!o)return;
  if(a==='arch'){b.disabled=true;try{await baja(`${o.num}-${o.nombre.normalize('NFD').replace(/[^\w]+/g,'-')}-${o.tec}.png`,await impresion(o));toast('Archivo guardado')}catch(x){toast('No se guardó el archivo.')}b.disabled=false;return}
- if(a==='pant')pon('pant',o.id);else{o.estado+=a==='mas'?1:-1;if(o.estado>1&&o.estado<5)pon('pant',o.id)}await guarda(o);await refresca();sincOp()};
+ const manda=a==='impr'||a==='mas'&&o.estado===1&&o.tec==='sub';
+ if(manda){if(!cabe(o)){toast(`No cabe en la hoja ${HOJA[cfg.hoja].n}. Achica el diseño o cambia la hoja.`);return}b.disabled=true;try{await imprime(o)}catch(x){console.error(x);toast('No se pudo abrir la impresión. Usa Archivo de impresión.');b.disabled=false;return}b.disabled=false;if(a==='impr')return}
+ if(a==='pant')muestra(o,true);else{o.estado+=a==='mas'?1:-1;if(o.estado===4)o.lis=Date.now();if(o.estado>1&&o.estado<5)muestra(o)}await guarda(o);await refresca();sincOp()};
 $('evento').oninput=e=>{pon('evento',e.target.value);guardaCfg();vMed()};
 // Aviso antes de cada fiesta: medidas y colores reales de las poleras. Vuelve a salir al borrar la fiesta (cambia el código) o al ponerle otro nombre.
 const marcaMed=()=>cfg.cod+'|'+lee('evento','').trim(),pideMed=()=>lee('medOk','')!==marcaMed();
@@ -232,20 +254,25 @@ function vMed(){const s=$('medAv');s.hidden=vista==='pantalla'||vista==='enviar'
 $('medVer').onclick=()=>{location.hash='taller';setTimeout(()=>{$('cfg').open=true;$('cfg').scrollIntoView({block:'start'})},60)};
 $('medSi').onclick=()=>{pon('medOk',marcaMed());$('err').textContent='';vMed();toast('Medidas y colores confirmados para esta fiesta')};
 /* ---------- plancha: pantalla del operador ---------- */
-// CUELLO: borde de abajo del cuello, en píxeles de la foto.
 // Los pedidos viven en este computador. A la base sube solo lo que el operador necesita: sin nombres ni quién lo envió.
-const CUELLO={frente:205,espalda:153},opUrl=()=>'https://borrerix.com/fiesta/plancha.html#'+cfg.opk;let opErr='',opYa=false,opOtra=false;
+const opUrl=()=>'https://borrerix.com/fiesta/plancha.html#'+cfg.opk;let opErr='',opYa=false,opOtra=false;
 const cmN=n=>String(Math.round(n*2)/2).replace('.',',')+' cm';
-function lineas(o){const e=PX/ancho(o),q=caja(o,o.aw,o.ah),dx=o.x/e,ab=(q.y-CUELLO[o.lado])/e,l=[['Medida',`${cmT(o.cm)} de ancho × ${cmT(o.cm*o.ah/o.aw)} de alto`],['Altura',`borde de arriba a ${cmN(Math.max(0,ab))} del cuello`]];
- l.push(['Posición',Math.abs(dx)<.5?'centrado':`su centro va ${cmN(Math.abs(dx))} a la ${dx>0?'derecha':'izquierda'} del centro, mirando la polera`],['Técnica',TEC[o.tec].n+(o.tec==='sub'?', la hoja con la impresión hacia la tela':'')]);return l}
-async function paraOp(o){const v=lienzo(640,640);dibuja(v,o,o._a);const k=Math.min(1,560/Math.max(o._a.width,o._a.height)),a=lienzo(o._a.width*k,o._a.height*k),x=a.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(o._a,0,0,a.width,a.height);return{id:o.id,num:o.num,estado:o.estado,marca:o.opm||0,datos:{talla:o.talla,color:o.color,colorN:o.colorN,lado:o.lado,tec:o.tec,lineas:lineas(o)},maqueta:v.toDataURL('image/webp',.88),arte:a.toDataURL('image/webp',.88)}}
+const lineas=o=>{const dx=o.x*ancho(o)/PX,l=[];
+ l.push(['Posición',Math.abs(dx)<.5?'centrado':`su centro va ${cmN(Math.abs(dx))} a la ${dx>0?'derecha':'izquierda'} del centro, mirando la polera`],['Técnica',TEC[o.tec].n+(o.tec==='sub'?', la hoja con la impresión hacia la tela':'')]);return l};
+// Raya entre la costura del cuello y el borde de arriba del diseño, con su medida.
+// En la foto 3D la polera se ve más grande que en el molde: EN3 son los píxeles de la foto por cm, y el centro va a 36,5 cm del hombro.
+const EN3=12.75;
+function regla(v,o,en3){const q=caja(o,o.aw,o.ah),k=v.width/N,x=v.getContext('2d'),py=p=>(en3?512-(36.5-(p-Y0)/KP)*EN3:p)*k,X=(CX+(en3?o.x/KP*EN3:o.x))*k,a=py(CUELLO[o.lado]),b=py(q.y),t=cmN(delCuello(o));if(b-a<6)return;x.save();x.setTransform(1,0,0,1,0,0);x.strokeStyle='#5b34dc';x.lineWidth=3;x.beginPath();x.moveTo(X,a);x.lineTo(X,b);for(const y of[a,b]){x.moveTo(X-16,y);x.lineTo(X+16,y)}x.stroke();x.font='600 24px Inter,system-ui,sans-serif';x.textBaseline='middle';const w=x.measureText(t).width+20,y=(a+b)/2;x.fillStyle='#5b34dc';x.beginPath();x.roundRect(X+22,y-17,w,34,17);x.fill();x.fillStyle='#fff';x.fillText(t,X+32,y+1);x.restore()}
+async function paraOp(o){const v=lienzo(640,640);dibuja(v,o,o._a);regla(v,o,!!foto3(o,o._a,1,640));const k=Math.min(1,560/Math.max(o._a.width,o._a.height)),a=lienzo(o._a.width*k,o._a.height*k),x=a.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(o._a,0,0,a.width,a.height);return{id:o.id,num:o.num,estado:o.estado,marca:o.opm||0,datos:{talla:o.talla,color:o.color,colorN:o.colorN,lado:o.lado,tec:o.tec,medidas:[['Del cuello',cmN(delCuello(o))],['Ancho',cmT(o.cm)],['Alto',cmT(o.cm*o.ah/o.aw)]],lineas:lineas(o)},maqueta:v.toDataURL('image/webp',.88),arte:a.toDataURL('image/webp',.88)}}
 // Primero recibe lo que marcó el operador y después sube lo que cambió aquí.
-async function sincOp(){if(!nube||!nubeOk||!cfg.op||!cfg.opk)return;if(opYa){opOtra=true;return}opYa=true;try{const cod=cfg.cod,R=await nube.opLista(cod);await relee();let cambio=false;const ya=new Map(R.map(r=>[r.id,r]));
-  for(const r of R){const o=P.find(q=>q.id===r.id);if(o&&r.marca>(o.opm||0)){o.opm=r.marca;if(o.estado>=2&&o.estado<=4&&o.estado!==r.estado){o.estado=r.estado;if(r.estado===3)pon('pant',o.id)}await guarda(o);cambio=true}}
+// La hacen todas las ventanas abiertas (también la segunda pantalla), de a una por turno: el navegador frena las que están tapadas.
+async function sincOp(){if(!nube||!nubeOk||!cfg.op||!cfg.opk)return;if(opYa){opOtra=true;return}opYa=true;try{await(navigator.locks?navigator.locks.request('bxf-op',sincUna):sincUna())}finally{opYa=false}if(opOtra){opOtra=false;sincOp()}}
+async function sincUna(){try{const cod=cfg.cod,R=await nube.opLista(cod);await relee();let cambio=false;const ya=new Map(R.map(r=>[r.id,r]));
+  for(const r of R){const o=P.find(q=>q.id===r.id);if(o&&r.marca>(o.opm||0)){o.opm=r.marca;if(o.estado>=2&&o.estado<=4&&o.estado!==r.estado){o.estado=r.estado;if(r.estado===4)o.lis=Date.now();if(r.estado>2)muestra(o)}await guarda(o);cambio=true}}
   for(const o of P){const r=ya.get(o.id),va=o.estado>=2&&o.estado<=4;if(va&&!r)await nube.opPone(cod,await paraOp(o));else if(va&&r.estado!==o.estado)await nube.opEstado(cod,o.id,o.estado);else if(!va&&r)await nube.opQuita(cod,o.id)}
   for(const r of R)if(!P.some(o=>o.id===r.id))await nube.opQuita(cod,r.id);
   if(antesOp()!==opAnt)await opNotas();
-  if(cambio)await refresca();if(opErr){opErr='';vOp()}}catch(e){console.error(e);opErr=e&&e.aviso||'No se pudo actualizar la pantalla del operador. Se reintenta solo.';vista==='taller'&&vOp()}opYa=false;if(opOtra){opOtra=false;sincOp()}}
+  if(cambio)await refresca();if(opErr){opErr='';vOp()}}catch(e){console.error(e);opErr=e&&e.aviso||'No se pudo actualizar la pantalla del operador. Se reintenta solo.';vista==='taller'&&vOp()}}
 function vOp(){const s=cfg.op&&!!cfg.opk;$('opOn').checked=s;$('opOn').disabled=!nubeOk;$('opC').hidden=$('opK').hidden=$('opB').hidden=!s;$('opM').textContent=!nubeOk?'Para usarla, entra al Taller con tu cuenta en borrerix.com.':opErr||(s?'El operador escanea este QR con su teléfono, o abre la pantalla y escribe la clave. Ve solo las poleras por planchar, sin nombres ni datos de clientes.':'El operador entra con su propia clave y ve solo qué planchar: talla, color, imagen y dónde va.');
  if(s){dibQr($('opV'),240,opUrl());$('opK').textContent=cfg.opk.match(/.{4}/g).join(' ');$('opA').href=opUrl()}for(const t of['sub','dtf','min'])if(document.activeElement!==$('op-'+t))$('op-'+t).value=(cfg.opn||{})[t]||''}
 // Pedidos que todavía no llegan a la plancha: el operador ve solo cuántos son.
@@ -298,7 +325,7 @@ async function importa(fs){fs=[...fs].filter(f=>!f.name.startsWith('.'));const b
    await mete('f',{id,nombre:f.name,ts:f.lastModified,img:await J(c,.93),mini:await J(v,.8),w:c.width,h:c.height});ya.add(id);n++}catch(e){if(e&&e.name==='QuotaExceededError'){$('fMsg').textContent=`Se llenó el espacio de este navegador después de ${n} fotos.`;cargando=false;vFotos();avisa();return}mal++}if(n%12===0)await vFotos()}
  cargando=false;$('fMsg').textContent=`${n===1?'1 foto copiada':n+' fotos copiadas'}. Ya puedes sacar la tarjeta.${rep?` Ya estaban: ${rep}.`:''}${mal?` No se pudieron leer: ${mal}.`:''}${raw?` Archivos RAW sin copiar: ${raw}.`:''}`;avisa();vFotos()}
 async function vFotos(){F=(await todos('f')).sort((a,b)=>b.ts-a.ts);const de={};for(const o of P)if(o.origen&&o.origen.tipo==='camara')(de[o.origen.id]=de[o.origen.id]||[]).push(o);const solo=$('fSin').checked,l=solo?F.filter(f=>!de[f.id]):F,c=$('grilla');c.textContent='';$('fHay').hidden=!F.length;$('fTot').textContent=F.length===1?'1 foto':F.length+' fotos';
- for(const f of l){const b=el('button','ft'),im=el('img');im.alt='';im.loading='lazy';verImg(im,'f'+f.id,async()=>f.mini);b.type='button';b.dataset.f=f.id;b.append(im,el('b','',f.nombre),el('small','',new Date(f.ts).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false})));if(de[f.id])b.append(el('em','',de[f.id].map(o=>`${o.num}. ${o.nombre}`).join(', ')));c.append(b)}
+ for(const f of l){const b=el('button','ft'),im=el('img');im.alt='';im.loading='lazy';verImg(im,'f'+f.id,async()=>f.mini);b.type='button';b.dataset.f=f.id;b.append(im,el('b','',f.nombre),el('small','',new Date(f.ts).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false})));if(de[f.id])b.append(el('em','',de[f.id].map(o=>`N.º ${o.num}. ${o.nombre}`).join(', ')));c.append(b)}
  if(F.length&&!l.length)c.append(el('p','vacio','Todas las fotos ya tienen polera.'))}
 $('fArch').onchange=$('fCarp').onchange=e=>{const l=[...e.target.files];e.target.value='';importa(l)};$('fSin').onchange=vFotos;
 $('grilla').onclick=async e=>{const b=e.target.closest('button[data-f]');if(!b)return;const f=F.find(q=>q.id===b.dataset.f);b.disabled=true;try{await nueva(await createImageBitmap(f.img),f.nombre,{tipo:'camara',id:f.id,nombre:f.nombre});location.hash='pedido'}catch(x){toast('No se pudo abrir la foto.')}b.disabled=false};
@@ -331,9 +358,10 @@ $('full').onclick=()=>$('esc').requestFullscreen?.().catch(()=>toast('Este naveg
 /* ---------- navegación e inicio ---------- */
 let vista='pedido';
 function ruta(){scrollTo(0,0);const h=location.hash.slice(1);vista=['pedido','fotos','taller','pantalla','enviar'].includes(h)?h:'pedido';for(const v of['pedido','fotos','taller','pantalla','enviar'])$('v-'+v).hidden=v!==vista;document.querySelectorAll('nav a').forEach(a=>a.hash.slice(1)===vista?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));previo='';cancelAnimationFrame(anim);m3&&m3.para();p3&&p3.para();parado();if(vista==='pedido'){opciones();vPedido();m3&&m3.mira(ANG[W.lado])}else if(vista==='enviar')vEnviar();else refresca();vMed()}
-(async()=>{if(!cfg.cod){cfg.cod=codigo();pon('cfg',JSON.stringify(cfg))}await Promise.all([prepara('frente'),prepara('espalda'),abre(),window.Prenda3D&&Prenda3D.hay('polera')&&Prenda3D.prepara()]);MS=await todos('m');await relee();if(window.BXNube)nube=await BXNube.taller();if(nube){setInterval(()=>{vista==='taller'&&!document.hidden&&vRecibidos()},15000);await subeCfg();setInterval(()=>nubeOk||subeCfg(),30000);sincOp();setInterval(()=>vista!=='pantalla'&&sincOp(),5000)}
+(async()=>{if(!cfg.cod){cfg.cod=codigo();pon('cfg',JSON.stringify(cfg))}await Promise.all([prepara('frente'),prepara('espalda'),abre(),window.Prenda3D&&Prenda3D.hay('polera')&&Prenda3D.prepara()]);MS=await todos('m');await relee();if(window.BXNube)nube=await BXNube.taller();if(nube){setInterval(()=>{vista==='taller'&&!document.hidden&&vRecibidos()},15000);await subeCfg();setInterval(()=>nubeOk||subeCfg(),30000);sincOp();setInterval(sincOp,3000);document.addEventListener('visibilitychange',()=>document.hidden||sincOp())}
+ setInterval(()=>{if(vista!=='pantalla')return;const o=enPant();if((o?o.id+o.estado:'vacio')!==previo)vPantalla()},2000);
  if(!P.length&&!lee('ini','')){pon('ini','1');orig=null;const im=await carga('ejemplo.jpg'),o0=lienzo(im.width,im.height);o0.getContext('2d').drawImage(im,0,0);const c=sinFondo(o0,bordes(o0));
-  for(const[nombre,talla,color,estado,cm]of[['Ejemplo Leo','8',4,3,20],['Ejemplo Mia','6',2,1,18],['Ejemplo Teo','M',0,0,27]]){const an=ancho({talla}),e=PX/an;await crea({nombre,talla,an,color:BASE.colores[color][1],colorN:BASE.colores[color][0],lado:'frente',zona:'centro',x:0,y:285+cm*e*c.height/c.width/2,cm,tec:'sub',ver:true,estado},c);await relee()}}
+  for(const[nombre,talla,color,estado,cm]of[['Ejemplo Leo','8',4,3,16],['Ejemplo Mia','6',2,1,14.5],['Ejemplo Teo','M',0,0,21.5]]){const an=ancho({talla}),e=PX/an;await crea({nombre,talla,an,color:BASE.colores[color][1],colorN:BASE.colores[color][0],lado:'frente',zona:'centro',x:0,y:CUELLO.frente+BAJA*PX+cm*e*c.height/c.width/2,cm,tec:'sub',ver:true,estado},c);await relee()}}
  addEventListener('hashchange',ruta);ruta();
  if(!window.claude)baja=async(n,b)=>{const a=el('a');a.href=URL.createObjectURL(b);a.download=n;a.click()};else{const d=await claude.use('downloads');if(d)baja=(n,b)=>d.save({filename:n,data:b})}
  if(vista==='taller')vTaller()})().catch(e=>{console.error(e);toast('No se pudo cargar el prototipo. Recarga la página.')});
