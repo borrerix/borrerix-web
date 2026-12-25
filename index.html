@@ -11,6 +11,7 @@
 <meta name="claude:search" content="Tienda de personalización de la marca Borrerix: el cliente elige producto (polera, short, gorra, taza, vaso, termo, mousepad), técnica (sublimación, DTF textil, DTF UV, vinilo), si pone su prenda o usa una de Borrerix, la talla con sus medidas, sube su diseño y lo ubica arrastrándolo sobre la prenda (pecho, espalda, hombro, manga), con revisión automática del archivo, cotización automática por tamaño y comprobante del pedido. Estética oscura con degradado morado a azul. También: personalizador de poleras, cotizador online, preflight.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="fondo.js?v=2"></script>
+<script src="borde.js?v=1"></script>
 <style>
 /* Borrerix, versión minimalista: la prenda es la protagonista, un solo color de acento y mucho aire. */
 :root{color-scheme:light;--bg:#fff;--ink:#1d1d1f;--mut:#6e6e73;--line:#d5d5d5;--card:#f5f5f7;--mag:#5b34dc;--cya:#5b34dc;--yel:#8f5b00;--ok:#15803d;--bad:#c4231c;--f:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif}
@@ -194,8 +195,8 @@ const cm=n=>(+n).toFixed(1).replace('.',',');
 const SW=[['Blanco','#ffffff'],['Gris','#9a9da2'],['Amarillo','#f7d23e'],['Rosado','#f4a7c8'],['Celeste','#9fd3f0'],['Rojo','#c62828'],['Azul marino','#1f2a55'],['Negro','#141414']];
 const TEC={
  sub:{n:'Sublimación',d:'La tinta se funde en tela de poliéster o en productos con recubrimiento sublimable. Colores vivos y no se siente al tacto. No imprime blanco: lo blanco toma el color del producto.',min:150,ok:200,ck:['prenda','res','area','trim','white','mirror']},
- dtf:{n:'DTF textil',d:'Film impreso que se plancha sobre cualquier tela y color, incluso algodón oscuro. Necesita bordes definidos: sombras y difuminados salen como manchas.',min:200,ok:300,mm:1,ck:['res','area','trim','bg','soft','fine']},
- uv:{n:'DTF UV',d:'Sticker de alta definición para superficies rígidas: tazas, vasos y termos de cualquier color. Bordes definidos y sin líneas muy finas.',min:200,ok:300,mm:.8,ck:['res','area','trim','bg','soft','fine']},
+ dtf:{n:'DTF textil',d:'Film impreso que se plancha sobre cualquier tela y color, incluso algodón oscuro. Necesita bordes definidos: sombras y difuminados salen como manchas.',min:200,ok:300,mm:1,ck:['res','area','trim','bg','halo','soft','fine']},
+ uv:{n:'DTF UV',d:'Sticker de alta definición para superficies rígidas: tazas, vasos y termos de cualquier color. Bordes definidos y sin líneas muy finas.',min:200,ok:300,mm:.8,ck:['res','area','trim','bg','halo','soft','fine']},
  vin:{n:'Vinilo de corte',d:'Lámina de color recortada por plotter. Solo colores planos (un vinilo por color, cada color se cobra como una capa), sin degradados ni fotos, y sin trazos muy delgados.',min:150,ok:300,mm:1.5,ck:['res','area','trim','bg','colors','fine','mirror']}};
 const PROD=[
  {id:'polera',n:'Polera',t:['dtf','sub','vin'],tex:1,g:'polera'},{id:'poleron',n:'Polerón',t:['dtf','sub','vin'],tex:1,g:'poleron'},{id:'mono',n:'Short o mono',t:['dtf','vin','sub'],tex:1,g:'mono'},
@@ -218,8 +219,8 @@ let CFG=JSON.parse(JSON.stringify(DEFCFG));
 // Los precios se ven solo si el taller marca «Mostrar los precios en la tienda». Si no, se pide el correo para enviar la cotización.
 const VP=()=>CFG.verPrecios===true,BTN=()=>VP()?'Enviar pedido':'Pedir cotización';
 function modoP(){document.querySelectorAll('[data-cp]').forEach(e=>e.hidden=!VP());document.querySelectorAll('[data-sp]').forEach(e=>e.hidden=VP());const b=$('#send');if(!b.disabled)b.textContent=BTN()}
-const NAMES={prenda:'Producto y color',res:'Resolución de impresión',area:'Tamaño en la zona',trim:'Bordes vacíos',white:'Partes blancas',mirror:'Espejo',bg:'Fondo',soft:'Bordes suaves y sombras',fine:'Detalles finos',colors:'Colores para vinilo'};
-const FIXN={trim:'Recortar bordes',rmbg:'Quitar fondo',harden:'Definir bordes',shrink:'Ajustar tamaño',fit:'Agrandar en la zona',dtf:'Cambiar a DTF textil',mirror:'Activar espejo',ia:'Mejorar calidad con IA'};
+const NAMES={prenda:'Producto y color',res:'Resolución de impresión',area:'Tamaño en la zona',trim:'Bordes vacíos',white:'Partes blancas',mirror:'Espejo',bg:'Fondo',halo:'Borde sobre el color',soft:'Bordes suaves y sombras',fine:'Detalles finos',colors:'Colores para vinilo'};
+const FIXN={trim:'Recortar bordes',rmbg:'Quitar fondo',halo:'Limpiar borde',harden:'Definir bordes',shrink:'Ajustar tamaño',fit:'Agrandar en la zona',dtf:'Cambiar a DTF textil',mirror:'Activar espejo',ia:'Mejorar calidad con IA'};
 const MODES=[['normal','Normal'],['contraste','Contraste'],['mascara','Máscara']];
 let ESTI='capucha',P=PROD[0],T='dtf',C=0,MODE='normal',files=[],cur=-1,OWN='nuestra',TL=1,VIEW='f',QTY=1,LAST=null,DRAG=null;
 const light=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return .3*r+.59*g+.11*b>185};
@@ -315,6 +316,7 @@ function analyze(f){const s=small(f),{d,w,h}=s,bg=detectBg(d,w,h);f.bg=bg;const 
   if(id==='white'){const wf=white/op;wf<.03?add(id,'ok','Sin partes blancas importantes.'):C2[0]==='Blanco'?add(id,'ok',`El ${Math.round(wf*100)}% del diseño es blanco: en producto blanco queda igual.`):add(id,'warn',`El ${Math.round(wf*100)}% del diseño es blanco y quedará color ${C2[0].toLowerCase()}, porque la sublimación no imprime blanco.`)}
   if(id==='mirror'){if(T==='vin'&&!P.tex)continue;add(id,f.mir?'ok':'info',f.mir?'Vista en espejo activada: así sale de la impresora.':'Lo imprimimos en espejo automáticamente. Puedes verlo con la casilla de la vista.',f.mir?null:'mirror')}
   if(id==='bg'){bg.type==='solid'?add(id,'bad','Tiene un fondo de color sólido que también se imprimiría como un recuadro.','rmbg'):bg.type==='full'?add(id,'warn','La imagen llega hasta los bordes: se imprimirá como un rectángulo completo.'):add(id,'ok','Fondo transparente.')}
+  if(id==='halo'&&bg.type==='alpha'&&window.BordeFino){const hb=copia(f,'h',()=>BordeFino.mide(f.cv));if(hb<.2)add(id,'ok','Sin borde claro alrededor.');else if(C2[0]==='Blanco')add(id,'ok','Tiene un borde claro, pero en blanco no se nota. En una prenda de color sí se vería.');else add(id,'warn',`Tiene un borde claro alrededor que se notará sobre ${C2[0].toLowerCase()}. Si ese contorno es parte de tu diseño, déjalo así.`,'halo')}
   if(id==='soft'){const sf=semi/(cnt||1);sf>.03?add(id,sf>.15?'bad':'warn',`${Math.round(sf*100)}% del diseño son bordes difuminados, sombras o transparencias: salen como manchas.`,'harden'):add(id,'ok','Bordes bien definidos.')}
   if(id==='fine'){const lf=lostN/op;lf>.015?add(id,lf>.08?'bad':'warn',`Hay líneas o letras más delgadas que ${String(t.mm).replace('.',',')} mm: pueden despegarse${T==='vin'?' o no cortarse':''}. Están marcadas en amarillo en Máscara.`):add(id,'ok','Sin detalles demasiado finos.')}
   if(id==='colors'){many>40?add(id,'bad','Tiene degradados o es una foto: el vinilo solo corta colores planos.',canDtf?'dtf':null):sig<=3?add(id,'ok',`${sig} color${sig>1?'es':''}: ${sig} capa${sig>1?'s':''} de vinilo.`):add(id,'warn',`${sig} colores: son ${sig} capas de vinilo, sube el costo y el tiempo.`)}}
@@ -328,10 +330,11 @@ function fix(f,k){f._c=null;
  else if(k==='fit'){const D=dims(f);f.size=Math.max(f.size,Math.min(1,Math.floor(f.size*D.dpi/tec().ok*100)/100))}
  else if(k==='dtf'){T='dtf'}else if(k==='mirror'){f.mir=true}
  if(['harden','rmbg','trim'].includes(k)&&f.ia)f.ia.base=null;
+ if(k==='halo'){f.cv=BordeFino.limpia(f.cv);if(f.ia)f.ia.base=null}
  else if(k==='harden'){const{x,im}=full(f),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>=128?255:0;x.putImageData(im,0,0)}
  else if(k==='rmbg'&&f.bg.c){const{x,im}=full(f),d=im.data,w=f.cv.width,h=f.cv.height,seen=new Uint8Array(w*h),st=new Int32Array(w*h);let sp=0;
   const push=p=>{if(!seen[p]&&near(d,p*4,f.bg.c,60)){seen[p]=1;st[sp++]=p}};for(let x2=0;x2<w;x2++){push(x2);push((h-1)*w+x2)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
-  while(sp){const p=st[--sp];d[p*4+3]=0;const x2=p%w;if(x2>0)push(p-1);if(x2<w-1)push(p+1);if(p>=w)push(p-w);if(p<w*(h-1))push(p+w)}x.putImageData(im,0,0)}
+  while(sp){const p=st[--sp];d[p*4+3]=0;const x2=p%w;if(x2>0)push(p-1);if(x2<w-1)push(p+1);if(p>=w)push(p-w);if(p<w*(h-1))push(p+w)}if(window.BordeFino)BordeFino.limpiaDatos(d,w,h,f.bg.c);x.putImageData(im,0,0)}
  else if(k==='trim'){const{im}=full(f),d=im.data,w=f.cv.width,h=f.cv.height,b=f.bg;let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++)for(let x2=0;x2<w;x2++){const i=(y*w+x2)*4;if(d[i+3]>16&&!(b.type==='solid'&&near(d,i,b.c,45))){if(x2<x0)x0=x2;if(x2>x1)x1=x2;if(y<y0)y0=y;if(y>y1)y1=y}}
   if(x1>=x0){const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(f.cv,x0,y0,c.width,c.height,0,0,c.width,c.height);f.cv=c}}}
