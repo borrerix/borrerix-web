@@ -53,6 +53,9 @@ main{padding-block:0 96px}
 .medt{border-collapse:collapse;font-size:16px;margin-top:4px;width:100%}.medt th,.medt td{padding:13px 16px 13px 0;border-bottom:1px solid var(--line);text-align:left}.medt th{color:var(--mut);font-weight:400;font-size:14px}.medt tr.on td{font-weight:600}
 .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px solid transparent;border-radius:28px;padding:clamp(44px,6vw,68px) 24px;text-align:center;cursor:pointer;background:var(--card)}
 .drop.over{border-color:var(--mag)}.drop b{font-size:20px;font-weight:600;letter-spacing:-.025em;color:var(--mag)}.drop span{font-size:15px}
+/* Dos caminos: subir el diseño o pedir ayuda para crearlo. */
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.dos:has(.ayu[hidden]){grid-template-columns:minmax(0,1fr)}.dos .drop{padding:clamp(28px,4vw,44px) 24px;color:var(--ink);text-decoration:none}.dos .drop[hidden]{display:none}button.drop{font:inherit;min-height:0}.espf h3{font-size:20px;margin-bottom:18px}.espf[hidden]{display:none}.ayE{margin:16px 0 0;color:var(--bad)}.ayE a{color:inherit}#ayT{font-size:22px;margin-bottom:8px}#ayI{max-height:40vh}.bxv :is(video,img)[hidden]{display:none}#ayV{max-height:56vh}.dos .drop>.mut{max-width:25em;text-wrap:balance}.dos .drop:hover{border-color:var(--line)}.dos .drop.over{border-color:var(--mag)}
+.dos .ir{display:inline-flex;align-items:center;min-height:44px;margin-top:auto;padding:0 22px;border-radius:980px;border:1px solid var(--mag);color:var(--mag);background:var(--bg);font-weight:500;font-size:16px}@media(max-width:719px){.dos{grid-template-columns:minmax(0,1fr)}.dos .ir{margin-top:8px}}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;margin-top:20px}#demo{border:0;color:var(--mag);background:none}
 #insp{padding-top:clamp(56px,8vw,96px)}.insp{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px clamp(28px,4vw,56px)}.list{grid-column:1/-1}
 @media(max-width:820px){.insp{grid-template-columns:minmax(0,1fr)}}
@@ -156,7 +159,7 @@ html{scroll-padding-top:76px}main.wrap{padding-bottom:clamp(72px,9vw,112px)}html
 <div class="bx3"><canvas id="bxPr" width="900" height="900" role="img" aria-label="Vista de tu diseño en el producto"></canvas><p id="bxPn">Así se vería tu polera</p><label id="bxSo" hidden><input type="checkbox" id="bxSi">Imprimir solo mi imagen, sin Bitri</label></div>
 <div class="bx4"><span class="bxt"><b>3</b><span data-cp hidden>Mira el precio</span><span data-sp>Pide tu cotización</span></span><button class="cta" id="bxCt" type="button"><span><span data-cp hidden>Ver el precio de</span><span data-sp>Cotizar</span> <span data-bxn>esta polera</span></span></button><button class="bxu" id="bxGu" type="button">Guardar mi Bitri como imagen</button></div>
 </div>
-<p class="bxd">¿Ya tienes claro lo que quieres? <a href="#paso1">Ve directo a los productos</a></p></div></section>
+<p class="bxd">¿Ya tienes claro lo que quieres? <a href="#paso1">Ve directo a los productos</a><span id="ayudaL"><br>¿No tienes diseño? <a href="#disena">Te ayudamos a crearlo</a></span></p></div></section>
 <dialog class="bxv" id="bxDg" aria-label="Tu Bitri"><img id="bxGi" alt="Tu Bitri listo para guardar"><p>Mantén presionada la imagen, o haz clic derecho, para guardarla.</p><button class="cta" id="bxGc" type="button">Volver a la tienda</button></dialog>
 <dialog class="bxv" id="bxHd" aria-label="Bitri te saluda"><video id="bxHv" controls playsinline preload="none" width="720" height="1280" poster="mascota/bitri-hola.webp?v=2" src="mascota/bitri-hola.mp4?v=2"></video><button class="cta" id="bxHc" type="button">Volver a la tienda</button></dialog>
 <main class="wrap">
@@ -173,8 +176,14 @@ html{scroll-padding-top:76px}main.wrap{padding-bottom:clamp(72px,9vw,112px)}html
  <div id="estBox" hidden><div class="sub">Estilo</div><div class="chips" id="estilo"></div></div>
  <div id="tallaBox"><div class="sub" id="tallaL">Talla</div><div class="chips" id="tallas"></div><details class="guia"><summary>Ver medidas</summary><div class="scroll" style="overflow-x:auto"><table class="medt" id="medt"></table></div><p class="mut" id="medN" style="font-size:13px;margin:8px 0 0" hidden>Poleras de manga corta. Margen de tolerancia: 1,2 cm.</p></details></div>
  <div class="sub" id="colL">Color</div><div class="sws" id="sws" aria-label="Color del producto"></div></section>
-<section class="step" id="disena"><h2><span class="n" id="nDis">4</span>Tu diseño. <i>Súbelo y ubícalo.</i></h2>
-<label class="drop" id="drop"><input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden><b>Sube tu diseño</b><span class="mut">Ideal: PNG con fondo transparente. Puedes subir varios.</span></label>
+<section class="step" id="disena"><h2><span class="n" id="nDis">4</span>Tu diseño. <i>Súbelo o te ayudamos.</i></h2>
+<div class="dos"><label class="drop" id="drop"><input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden><b>Sube tu diseño</b><span class="mut">Ideal: PNG con fondo transparente. Puedes subir varios.</span><span class="ir">Elegir imagen</span></label>
+<button class="drop ayu" id="ayuda" type="button" aria-expanded="false" aria-controls="ayF"><b>Ayúdame con mi diseño</b><span class="mut">¿No tienes diseño? Cuéntanos tu idea y lo creamos contigo. La creación tiene un costo aparte, que te confirmamos antes de empezar.</span><span class="ir">Contar mi idea</span></button></div>
+<form class="espf" id="ayF" novalidate hidden><h3>Cuéntanos tu idea y te contactamos</h3><div class="fg"><label class="full">¿Qué te imaginas? *<textarea id="ayQue" rows="3" maxlength="2000" placeholder="Ej: una polera para el cumpleaños de mi hija, con su nombre y un dinosaurio verde"></textarea></label>
+<label>Nombre *<input id="ayNom" autocomplete="name" maxlength="80"></label><label>WhatsApp *<input id="ayTel" type="tel" autocomplete="tel" placeholder="+56 9 …" maxlength="30"></label>
+<label>¿En qué producto?<select id="ayPr"></select></label><label>Imagen de referencia (opcional)<input id="ayFi" type="file" accept="image/png,image/jpeg,image/webp"></label></div>
+<p class="ayE" id="ayE" role="alert" hidden></p><div class="acts"><button class="pri" id="ayOk" type="submit">Enviar mi idea</button><button id="ayNo" type="button">Cancelar</button></div></form>
+<dialog class="bxv" id="ayD" aria-labelledby="ayT"><video id="ayV" controls playsinline preload="none" width="720" height="1280" poster="mascota/bitri-recibido.webp" src="mascota/bitri-recibido.mp4"></video><img id="ayI" src="mascota/x-saluda.webp" alt="Bitri te saluda" loading="lazy" hidden><h3 id="ayT">¡Excelente! Ya tenemos tu idea</h3><p id="ayP"></p><button class="cta" id="ayC" type="button">Volver a la tienda</button></dialog>
 <div class="row"><button id="demo">Probar con un ejemplo</button></div></section>
 <section id="insp" hidden><div class="insp">
  <div class="list" id="list"></div>
@@ -198,7 +207,7 @@ html{scroll-padding-top:76px}main.wrap{padding-bottom:clamp(72px,9vw,112px)}html
  <label>Tipo de vivienda *<select id="dTip"><option>Casa</option><option>Departamento</option><option>Oficina o local</option></select></label><label id="dDepL" hidden>N° de departamento u oficina *<input id="dDep"></label><label class="full">Referencia (opcional)<input id="dRef" placeholder="Ej: block B, portón negro, dejar en conserjería"></label></div>
  <label class="nov" id="cNovL"><input type="checkbox" id="cNov"><span>Autorizo a Borrerix a usar mis datos para enviarme novedades y ofertas. Es opcional y puedo pedir que los borren en contacto@borrerix.com.</span></label>
  <div class="acts"><button class="pri" id="send">Pedir cotización</button><span class="mut" style="font-size:13px;align-self:center;max-width:520px">Antes de producir te contactamos para confirmar la ubicación<span data-cp hidden> y el precio final</span>. Si algo no se puede hacer como lo ubicaste, te proponemos el ajuste.</span></div><div id="sent"></div></section>
-<section class="step" id="como"><h2>Cómo funciona. <i>En tres pasos.</i></h2><ol class="pasos"><li><img class="bxi" src="mascota/x-polera.webp" alt="" loading="lazy"><b>Crea tu diseño</b><span>Juega con Bitri o sube tu imagen, y escoge el producto, la talla y el color.</span></li><li><img class="bxi" src="mascota/x-saluda.webp" alt="" loading="lazy"><b>Ubícalo y revisa</b><span>Mira tu diseño en la prenda, a escala. La página te avisa si algo no se va a imprimir bien.</span></li><li><img class="bxi" src="mascota/x-caja.webp" alt="" loading="lazy"><b>Pide y recíbelo</b><span data-cp hidden>Ves el precio estimado al instante y el taller te contacta para confirmarlo. Lo imprimimos y te lo enviamos.</span><span data-sp>Déjanos tu correo y te enviamos la cotización. Si la aceptas, lo imprimimos y te lo enviamos.</span></li></ol></section>
+<section class="step" id="como"><h2>Cómo funciona. <i>En tres pasos.</i></h2><ol class="pasos"><li><img class="bxi" src="mascota/x-polera.webp" alt="" loading="lazy"><b>Crea tu diseño</b><span>Juega con Bitri, sube tu imagen o pídenos ayuda, y escoge el producto, la talla y el color.</span></li><li><img class="bxi" src="mascota/x-saluda.webp" alt="" loading="lazy"><b>Ubícalo y revisa</b><span>Mira tu diseño en la prenda, a escala. La página te avisa si algo no se va a imprimir bien.</span></li><li><img class="bxi" src="mascota/x-caja.webp" alt="" loading="lazy"><b>Pide y recíbelo</b><span data-cp hidden>Ves el precio estimado al instante y el taller te contacta para confirmarlo. Lo imprimimos y te lo enviamos.</span><span data-sp>Déjanos tu correo y te enviamos la cotización. Si la aceptas, lo imprimimos y te lo enviamos.</span></li></ol></section>
 </main>
 <footer class="pie"><div class="wrap"><div><span class="marca"><img class="lgb" src="logo-b.png" alt="" width="25" height="30"><img class="lgt" src="logo-texto.png" alt="Borrerix" width="128" height="16"></span><p>Poleras y regalos personalizados. Envíos a todo Chile.</p></div><div><b>Tienda</b><a href="#paso1">Productos</a><a href="#disena">Tu diseño</a><a href="#como">Cómo funciona</a></div><div><b>Contacto</b><a href="https://wa.me/56986403785?text=Hola%20Borrerix%2C%20quiero%20personalizar%20un%20producto." target="_blank" rel="noopener">+56 9 8640 3785</a></div><p class="leg"><span data-cp hidden>Los precios son estimados y los confirma el taller. </span>Las revisiones se calculan en tu navegador; al enviar, tus diseños y datos llegan al taller Borrerix.</p></div></footer>
 <a class="wa" id="wa" href="https://wa.me/56986403785?text=Hola%20Borrerix%2C%20quiero%20personalizar%20un%20producto." target="_blank" rel="noopener" aria-label="Escribir a Borrerix por WhatsApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/></svg><span>WhatsApp</span></a>
@@ -713,7 +722,7 @@ $('#vqf').onsubmit=e=>{e.preventDefault();const f=e.target,m=vqVia==='mail',nom=
 $('#vq').addEventListener('close',()=>vqForm(false));
 
 /* ---------- pedido ---------- */
-const CART=[],EMB=window.parent!==window;$('#wa').hidden=$('#cNovL').hidden=EMB;   // dentro del taller no hace falta
+const CART=[],EMB=window.parent!==window;$('#wa').hidden=$('#cNovL').hidden=$('#ayuda').hidden=$('#ayudaL').hidden=EMB;   // dentro del taller no hace falta
 let DONE=null,SENDT=0;
 /* Versión web: si hay config de Supabase, los pedidos se guardan directo allí */
 const SBC=(()=>{const c=window.BORRERIX||{};try{return !EMB&&c.supabaseUrl&&c.supabaseKey&&window.supabase?supabase.createClient(c.supabaseUrl,c.supabaseKey,{auth:{persistSession:false}}):null}catch(e){return null}})();
@@ -747,7 +756,7 @@ function comprobante(num,items,cli,demoMode){const tot=items.reduce((a,c)=>a+c.u
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
- if(ds.p){P=PROD.find(p=>p.id===ds.p);if(!P.t.includes(T))T=P.t[0];TL=Math.min(1,tallas().length-1);files.forEach(f=>{if(!ZS()[f.zone])f.zone=freeZone()});VIEW='f';if(files[cur])VIEW=zoneOf(files[cur]).v;SPIN=null;ROT=VIEW==='b'?Math.PI:0;reanalyze()}
+ if(ds.p){ELEGIDO=true;P=PROD.find(p=>p.id===ds.p);if(!P.t.includes(T))T=P.t[0];TL=Math.min(1,tallas().length-1);files.forEach(f=>{if(!ZS()[f.zone])f.zone=freeZone()});VIEW='f';if(files[cur])VIEW=zoneOf(files[cur]).v;SPIN=null;ROT=VIEW==='b'?Math.PI:0;reanalyze()}
  else if(ds.t){T=ds.t;reanalyze()}
  else if(ds.c){C=+ds.c;reanalyze()}
  else if(ds.own){OWN=ds.own;render()}
@@ -798,12 +807,27 @@ async function espSend(b){const que=$('#eQue').value.trim(),cli={nombre:$('#eNom
  b.disabled=true;b.textContent='Enviando…';PENDING={esp:1,cli,ok};
  if(SBC)sbSend({especial:true,cliente:cli,items:[{d:'Solicitud especial: '+que.slice(0,80),cant:1,precio:0,ficha:'',mocks:[],files}]}).then(r=>onMsg({type:'borrerix-ok',...r}),()=>onMsg({type:'borrerix-err'}));else parent.postMessage({type:'borrerix-pedido',data:{especial:true,cliente:cli,items:[{d:'Solicitud especial: '+que.slice(0,80),cant:1,precio:0,ficha:'',mocks:[],files}]}},'*');
  SENDT=setTimeout(()=>{b.disabled=false;b.textContent='Pedir que me contacten';PENDING=null;toast('El taller no respondió. Intenta de nuevo.')},45000)}
-let PENDING=null;
+let PENDING=null,ELEGIDO=false;
 $('#dTip').addEventListener('change',e=>{$('#dDepL').hidden=e.target.value==='Casa'});
 for(const i of['#file','#replFile']){$(i).addEventListener('click',vigila);$(i).addEventListener('cancel',()=>vigilaFin(0))}
 $('#file').addEventListener('change',e=>{load(e.target.files);e.target.value=''});
 $('#replFile').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';const f=files[cur];if(!file||!f)return;if(!TIPOS.test(file.type)){toast('Formato no soportado: usa PNG, JPG o WEBP');return}
  vigila();try{const{cv,orig}=await lee(file);f.cv=cv;f.orig=orig;f.cv0=f.ia=null;f.taller=false;f.name=file.name;f.mir=false;analyze(f);render();toast('Imagen cambiada: misma zona y posición')}catch(x){toast('No se pudo leer '+file.name)}vigilaFin(4000)});
+/* Ayúdame con mi diseño: llega al Taller como solicitud especial, igual que "¿Buscas otra cosa?". El video sale solo si el Taller devolvió el número. */
+(()=>{const F=$('#ayF'),V=$('#ayV'),D=$('#ayD'),B=$('#ayOk'),PR=$('#ayPr');PR.innerHTML='<option>Aún no lo sé</option>'+PROD.map(p=>`<option>${esc(p.n)}</option>`).join('');
+ const abre=v=>{F.hidden=!v;$('#ayuda').setAttribute('aria-expanded',v);if(v){if(ELEGIDO)PR.value=P.n;F.scrollIntoView({block:'nearest'});$('#ayQue').focus({preventScroll:true})}},
+  error=(t,i,wa)=>{const e=$('#ayE');e.hidden=!t;e.textContent=t;if(wa){const a=document.createElement('a');a.href=$('#wa').href;a.target='_blank';a.rel='noopener';a.textContent='escríbenos por WhatsApp';e.append(' ',a,'.')}if(i)$(i).focus()},
+  sinVideo=()=>{V.hidden=true;$('#ayI').hidden=false};
+ V.addEventListener('error',sinVideo);$('#ayuda').onclick=()=>abre(F.hidden);$('#ayNo').onclick=()=>{abre(false);$('#ayuda').focus()};$('#ayC').onclick=()=>D.close();D.addEventListener('close',()=>V.pause());
+ F.addEventListener('submit',async e=>{e.preventDefault();if(B.disabled)return;error('');const que=$('#ayQue').value.trim(),nombre=$('#ayNom').value.trim(),tel=$('#ayTel').value.trim(),n=tel.replace(/\D/g,'').length,f=$('#ayFi').files[0];
+  if(!que)return error('Cuéntanos tu idea, aunque sea en pocas palabras.','#ayQue');if(!nombre)return error('Escribe tu nombre.','#ayNom');if(n<8||n>15)return error('Revisa tu número de WhatsApp.','#ayTel');
+  if(f&&(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>=15e6))return error('La imagen debe ser PNG, JPG o WEBP y pesar menos de 15 MB.','#ayFi');
+  if(!SBC)return error('No pudimos conectar con el taller. Intenta más tarde o',null,true);
+  B.disabled=true;B.textContent='Enviando…';V.play().then(()=>{if(!D.open)V.pause()},()=>{}); // el toque deja al teléfono permiso para sonar después
+  let t;try{const r=await Promise.race([sbSend({especial:true,cliente:{nombre,tel,email:'',fecha:'',notas:`AYUDA CON EL DISEÑO: contactar al cliente. La creación tiene costo aparte.\nProducto: ${PR.value}\nIdea: ${que}`},items:[{d:'Ayuda con el diseño: '+que.slice(0,80),cant:1,precio:0,ficha:'',mocks:[],files:f?[{name:f.name,blob:f}]:[]}]}),new Promise((_,x)=>t=setTimeout(()=>x(Error('tiempo')),45000))]);
+   if(!r.num)throw Error('sin número');$('#ayP').textContent=`Te vamos a escribir por WhatsApp al ${tel.replace(/ /g,'\u00a0')}. Tu solicitud es la #${r.num}.`+(r.sinArchivo?' La imagen no se pudo guardar: te la pediremos por ahí.':'');
+   F.reset();abre(false);D.showModal();if(!V.hidden){V.currentTime=0;V.play().catch(()=>{})}
+  }catch(x){console.error(x);V.pause();error('No pudimos confirmar tu envío. Intenta de nuevo o',null,true)}finally{clearTimeout(t);B.disabled=false;B.textContent='Enviar mi idea'}})})();
 const dr=$('#drop');['dragenter','dragover'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.remove('over')}));dr.addEventListener('drop',e=>load(e.dataTransfer.files));
 $('#size').addEventListener('input',e=>{const f=files[cur];if(!f)return;f.size=+e.target.value/100;analyze(f);render()});
