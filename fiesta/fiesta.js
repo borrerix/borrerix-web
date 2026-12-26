@@ -6,11 +6,16 @@ const BASE={colores:[['Blanco','#ffffff'],['Gris','#9a9da2'],['Amarillo','#f7d23
 const GRU={inf:'Infantil',adu:'Adultos'},HOJA={a4:{n:'A4',w:20,h:26},a3:{n:'A3',w:28,h:34}};
 const VIEJO=[['Blanco','#ffffff'],['Gris claro','#dcdee3'],['Amarillo','#f9da4a'],['Rosado','#f6b3cf'],['Celeste','#a6d8f3'],['Rojo','#cf2b2b'],['Azul marino','#223064'],['Negro','#1d1d21']];
 // Mismos mínimos de la tienda: por debajo de "min" se ve pixelado; desde "ok" se ve nítido.
-const TEC={sub:{n:'Sublimación',d:'Para poleras claras de poliéster. No se siente al tacto y no imprime blanco.',min:150,ok:200},dtf:{n:'DTF textil',d:'Para cualquier color y tela, también algodón oscuro. Necesita bordes definidos.',min:200,ok:300}};
+const TEC={sub:{n:'Sublimación',d:'Solo para poleras blancas de poliéster. No se siente al tacto.',min:150,ok:200},dtf:{n:'DTF textil',d:'Para cualquier color y tela, también algodón oscuro. Necesita bordes definidos.',min:200,ok:300}};
 const EST=['Por revisar','Aprobada','Imprimiendo','Planchando','Lista','Entregada'];
 const PUB=['En la fila','Imprimiendo','Planchando','Lista'];
 const PX=498,CX=512,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lee=(k,d)=>{try{return localStorage.getItem('bxf-'+k)??d}catch(e){return d}},pon=(k,v)=>{try{localStorage.setItem('bxf-'+k,v)}catch(e){}};
+// Teléfonos: menos memoria. Si aun así el teléfono cierra la página al abrir, la próxima vez abre sin 3D por un día.
+const MOVIL=matchMedia('(pointer:coarse)').matches||innerWidth<700,desde=k=>Date.now()-(+lee(k,0)||0);
+if(MOVIL&&desde('carga')<6e5)pon('ligero',Date.now());
+const LIGERO=MOVIL&&desde('ligero')<864e5,abrio=()=>pon('carga',0);
+if(MOVIL){pon('carga',Date.now());addEventListener('pagehide',abrio)}
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lienzo=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -32,12 +37,13 @@ const tx=(m,f,s='p')=>new Promise((ok,no)=>{const t=bd.transaction(s,m),r=f(t.ob
 const memo={f:new Map(),e:new Map(),m:new Map()};
 const todos=async s=>bd?await tx('readonly',t=>t.getAll(),s):[...memo[s].values()];
 const mete=async(s,o)=>{bd?await tx('readwrite',t=>t.put(o),s):memo[s].set(o.id,o)};
-const saca=async(s,id)=>{bd?await tx('readwrite',t=>t.delete(id),s):memo[s].delete(id)};
+const saca=async(s,id)=>{bd?await tx('readwrite',t=>t.delete(id),s):(memo[s]||mem).delete(id)};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const guarda=async o=>{const{_a,...d}=o;bd?await tx('readwrite',s=>s.put(d)):mem.set(d.id,d);avisa()};
-const borraTodo=async()=>{if(nubeOk)await nube.termina(cfg.cod);if(bd)for(const s of['p','f','e'])await tx('readwrite',t=>t.clear(),s);else{mem.clear();memo.f.clear();memo.e.clear()}cfg.cod=codigo();cfg.op=false;cfg.opk='';guardaCfg();avisa()};
+const borraTodo=async()=>{if(nubeOk)await nube.termina(cfg.cod);if(bd)for(const s of['p','f','e'])await tx('readwrite',t=>t.clear(),s);else{mem.clear();memo.f.clear();memo.e.clear()}pon('num',0);cfg.cod=codigo();cfg.op=false;cfg.opk='';guardaCfg();avisa()};
+// En memoria queda una copia chica de cada diseño, para mostrarlo. El original (o.art) se abre solo al imprimir.
 const artes=new Map();
-const relee=async()=>{const l=bd?await tx('readonly',s=>s.getAll()):[...mem.values()];P=l.sort((a,b)=>a.num-b.num);for(const o of P){if(typeof o.color==='number')[o.colorN,o.color]=VIEJO[o.color]||VIEJO[0];if(!artes.has(o.id))artes.set(o.id,await createImageBitmap(o.art));o._a=artes.get(o.id)}};
+const relee=async()=>{const l=bd?await tx('readonly',s=>s.getAll()):[...mem.values()];P=l.sort((a,b)=>a.num-b.num);for(const o of P){if(typeof o.color==='number')[o.colorN,o.color]=VIEJO[o.color]||VIEJO[0];if(!artes.has(o.id)){const i=await createImageBitmap(o.art);artes.set(o.id,copiaChica(i));i.close()}o._a=artes.get(o.id)}};
 let canal=null;try{canal=new BroadcastChannel('borrerix-fiesta');canal.onmessage=()=>{leeCfg();vista==='pedido'?(opciones(),vPedido()):refresca()}}catch(e){}
 const avisa=()=>{canal&&canal.postMessage(1)};
 const refresca=async()=>{await relee();vista==='taller'&&vTaller();vista==='pantalla'&&vPantalla();vista==='fotos'&&vFotos()};
@@ -48,7 +54,7 @@ const prepara=async k=>{const i=await carga(k+'.webp'),c=lienzo(N,N),x=c.getCont
  for(let p=0;p<N*N;p++){g[p]=d[p*4];a[p]=d[p*4+3]}
  const s=lienzo(128,128),y=s.getContext('2d',{willReadFrequently:true});y.drawImage(i,0,0,128,128);const z=lienzo(N,N),w=z.getContext('2d',{willReadFrequently:true});w.imageSmoothingQuality='high';w.drawImage(s,0,0,N,N);const e=w.getImageData(0,0,N,N).data,b=new Float32Array(N*N);for(let p=0;p<N*N;p++)b[p]=e[p*4];
  base[k]={g,a,b}};
-const tela=(k,col)=>{const id=k+col;if(telas[id])return telas[id];const{g,a}=base[k],c=lienzo(N,N),x=c.getContext('2d'),m=x.createImageData(N,N),d=m.data,[r,v,z]=hex(col),osc=(r+v+z)/3<140,pot=col==='#ffffff'?1.1:1.7;
+const tela=(k,col)=>{const id=k+col;if(telas[id])return telas[id];const{g,a}=base[k],c=lienzo(N,N),x=c.getContext('2d'),m=x.createImageData(N,N),d=m.data,[r,v,z]=hex(col),osc=(r+v+z)/3<140,pot=col==='#ffffff'?.5:1.7;
  for(let p=0,i=0;p<N*N;p++,i+=4){const s=Math.pow(g[p]/238,pot),h=osc?Math.max(-14,(g[p]-228)*1.5):0;d[i]=r*s+h;d[i+1]=v*s+h;d[i+2]=z*s+h;d[i+3]=a[p]}
  x.putImageData(m,0,0);return telas[id]=c};
 const ancho=o=>o.an||(tallas().find(q=>q[0]===o.talla)||[0,38])[1];
@@ -70,11 +76,12 @@ function dibuja(cv,o,art,rev=1){const S=cv.width,x=cv.getContext('2d');x.setTran
 
 /* ---------- 3D: malla propia (polera3d.js); el molde se dibuja en cm ---------- */
 const KP=PX/50,Y0=135,chicas=new WeakMap();      // píxeles de la foto por cm del molde, y altura del hombro
-const chica=a=>{if(chicas.has(a))return chicas.get(a);const k=Math.min(1,1100/Math.max(a.width,a.height)),c=lienzo(a.width*k,a.height*k),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,c.width,c.height);chicas.set(a,c);return c};
+const copiaChica=a=>{const k=Math.min(1,1100/Math.max(a.width,a.height)),c=lienzo(a.width*k,a.height*k),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,c.width,c.height);return c};
+const chica=a=>{if(Math.max(a.width,a.height)<=1100)return a;if(!chicas.has(a))chicas.set(a,copiaChica(a));return chicas.get(a)};
 const dib3=(o,art,rev=1)=>(l,x)=>{if(!art||l!==o.lado||rev<=0)return;const q=caja(o,art.width,art.height),X=(q.x-CX)/KP,Y=(q.y-Y0)/KP,w=q.w/KP,h=q.h/KP;x.save();x.imageSmoothingQuality='high';if(rev<1){x.beginPath();x.rect(X-2,Y,w+4,h*rev);x.clip()}
  x.globalCompositeOperation=o.tec==='sub'?'multiply':'source-over';x.drawImage(chica(art),X,Y,w,h);x.restore();if(rev<1){x.fillStyle='#5b34dc';x.fillRect(X-1.2,Y+h*rev,w+2.4,.5)}};
-const foto3=(o,a,r,S)=>{try{return window.Prenda3D&&Prenda3D.hay('polera')?Prenda3D.foto(o.lado,o.color,dib3(o,a,r),S):null}catch(e){return null}};
-const crea3=cv=>{try{return window.Prenda3D&&Prenda3D.hay('polera')&&Prenda3D.crea(cv)||window.Polera3D&&Polera3D.crea(cv)||null}catch(e){return null}},ANG={frente:0,espalda:Math.PI};
+const foto3=(o,a,r,S)=>{try{return!LIGERO&&window.Prenda3D&&Prenda3D.hay('polera')?Prenda3D.foto(o.lado,o.color,dib3(o,a,r),S):null}catch(e){return null}};
+const crea3=cv=>{if(LIGERO)return null;try{return window.Prenda3D&&Prenda3D.hay('polera')&&Prenda3D.crea(cv,MOVIL?{px:1024}:{})||window.Polera3D&&Polera3D.crea(cv)||null}catch(e){return null}},ANG={frente:0,espalda:Math.PI};
 
 /* ---------- la imagen ---------- */
 let origIa=null,IA=null,orig=null,arte=null,resol=0,origen=null,nomArch='',solido=false;
@@ -105,7 +112,7 @@ function coloca(){const z=zona(W,arte.width,arte.height),t=TEC[W.tec];W.max=Math
  W.cm=Math.max(5,Math.floor(2*Math.min(z.rec,nit>=z.rec*.7?nit:Math.min(jus,z.rec*.7)))/2);W.toca=false;W.prC=0;W.x=z.x;const ph=W.cm*PX/ancho(W)*arte.height/arte.width;W.y=z.arriba?z.arriba+ph/2:z.y}
 // Otra talla: si ya lo movieron o cambiaron de tamaño, se conserva esa proporción.
 function otraTalla(t){const a=ancho(W);W.talla=t[0];W.an=t[1];if(!arte)return;if(!W.toca)return coloca();const y=caja({...W,an:a},arte.width,arte.height).y;if(W.cm!==W.prC)W.pr=W.cm/a;W.max=Math.max(5,Math.round(zona(W,arte.width,arte.height).cm*2)/2);W.prC=W.cm=Math.max(5,Math.min(W.max,Math.round(W.pr*W.an*2)/2));W.y=y+W.cm*PX/W.an*arte.height/arte.width/2}
-async function nueva(im,n,de=null){origen=de;W.zoom=1;W.mx=W.my=0;const k=Math.min(1,4000/Math.max(im.width,im.height));orig=lienzo(im.width*k,im.height*k);orig.getContext('2d').drawImage(im,0,0,orig.width,orig.height);nomArch=n;solido=!!bordes(orig);W.duro=W.borde=W.iaNo=false;origIa=null;IA=null;$('fondo').checked=solido;await compone();coloca();$('ok').textContent='';vPedido()}
+async function nueva(im,n,de=null){origen=de;W.zoom=1;W.mx=W.my=0;const k=Math.min(1,(LIGERO?1600:MOVIL?2400:4000)/Math.max(im.width,im.height));orig=lienzo(im.width*k,im.height*k);orig.getContext('2d').drawImage(im,0,0,orig.width,orig.height);nomArch=n;solido=!!bordes(orig);W.duro=W.borde=W.iaNo=false;origIa=null;IA=null;$('fondo').checked=solido;await compone();coloca();$('ok').textContent='';vPedido()}
 const sube=async f=>{if(!f)return;if(!/^image\/(png|jpeg|webp)$/.test(f.type)){toast('Ese formato no sirve. Usa JPG, PNG o WEBP.');return}try{await nueva(await createImageBitmap(f),f.name)}catch(e){toast('No se pudo leer la imagen. Prueba con otra.')}};
 
 /* ---------- portarretrato: la foto va detrás del diseño, en su hueco ---------- */
@@ -136,12 +143,12 @@ function mide(){if(med)return med;const k=Math.min(1,800/Math.max(arte.width,art
 const finos=m=>{const r=Math.floor(m.w/(W.cm*10)/2);if(r<1)return 0;if(m.finos[r]==null){const o=morf(morf(m.ms,m.w,m.h,r,1),m.w,m.h,r,0);let n=0;for(let p=0;p<o.length;p++)if(m.ms[p]&&!o[p])n++;m.finos[r]=n/m.op}return m.finos[r]};
 const ARR={dtf:'Cambiar a DTF textil',cm:'Achicar el diseño',ia:'Mejorar calidad con IA',borde:'Limpiar borde',agr:'Agrandar',fondo:'Quitar fondo',duro:'Definir bordes'},GRAV={ok:'Bien',med:'Ojo',mal:'Corregir'};
 function revisa(){const R=[],m=mide(),t=TEC[W.tec],d=dpi(resol,W.cm),pc=v=>Math.round(v*100)+' %',c=W.colorN.toLowerCase(),add=(id,st,x,fix)=>R.push({id,st,x,fix}),nit=Math.floor(resol*2.54/t.ok*2)/2;
- if(W.tec==='sub')clara(W.color)?add('prenda','ok',`Color ${c}: sirve para sublimar. La polera debe ser de poliéster.`):add('prenda','mal',`La sublimación no se ve sobre ${c}: solo en colores claros.`,'dtf');
+ if(W.tec==='sub')add('prenda','ok','Polera blanca: sirve para sublimar. Debe ser de poliéster.');
  if(d>=t.ok)add('res','ok',`${d} DPI a ${cmT(W.cm)} de ancho: se verá nítida.`);else add('res',d>=t.min?'med':'mal',`${d} DPI: ${d>=t.min?'puede verse algo suave':'se verá pixelada'}. Lo ideal es ${t.ok}.${nit>=5?'':' La imagen es muy chica: busca el archivo original.'}`,W.iaNo?nit>=5?'cm':'':'ia');
  if(d>=t.ok&&W.zona==='centro'&&!W.toca&&!W.iaNo&&W.cm<zona(W,arte.width,arte.height).rec-.75)add('chica','med',`La imagen es pequeña y por eso quedó en ${cmT(W.cm)}. Con la mejora puede llegar al tamaño ideal para la talla ${W.talla}.`,'ia');
  if(origIa&&!IA)add('ia','ok',`Mejorada con IA: mismo diseño, con más resolución.`);
  if(W.zona==='centro'&&W.cm<W.max*.6&&nit>W.cm+.4)add('area','med',`Quedó chica: puede llegar a ${cmT(Math.min(W.max,nit))} y seguir nítida.`,'agr');
- if(W.tec==='sub'){if(m.bl>=.03)W.color==='#ffffff'?add('blanco','ok','Lo blanco del diseño queda igual sobre polera blanca.'):add('blanco','med',`El ${pc(m.bl)} del diseño es blanco y quedará color ${c}: la sublimación no imprime blanco.`);add('espejo','ok','El archivo de impresión sale en espejo solo.')}
+ if(W.tec==='sub'){if(m.bl>=.03)add('blanco','ok','Lo blanco del diseño queda igual sobre polera blanca.');add('espejo','ok','El archivo de impresión sale en espejo solo.')}
  else{if(solido&&!$('fondo').checked&&W.forma!=='circulo'&&W.forma!=='marco')add('fondo','mal','El fondo de un solo color se imprimiría como un recuadro.','fondo');else if(m.lleno&&W.forma==='libre')add('fondo','med','La imagen llega a los bordes: saldrá como un rectángulo. Puedes elegir Bordes suaves o Círculo.');else add('fondo','ok','Sin recuadro alrededor.');
   if(!(solido&&$('fondo').checked)&&!m.lleno&&window.BordeFino&&W.color!=='#ffffff'&&(m.halo??=BordeFino.mide(arte))>=.2)add('halo','med',`Tiene un borde claro alrededor que se notará sobre ${c}. Si es parte del diseño, déjalo así.`,'borde');
   if(!W.duro&&m.semi>.03)add('bordes',m.semi>.15?'mal':'med',`El ${pc(m.semi)} son bordes difuminados o sombras: salen como manchas.`,'duro');else add('bordes','ok','Bordes bien definidos.');
@@ -170,8 +177,10 @@ const parado=()=>{$('girar').setAttribute('aria-pressed',false)};
  c.onpointerup=c.onpointercancel=()=>g=null;c.addEventListener('touchmove',e=>{if(g&&g.t)e.preventDefault()},{passive:false});c.onkeydown=flechas}
 $('girar').onclick=()=>{if(!m3)return;const s=$('girar').getAttribute('aria-pressed')!=='true';$('girar').setAttribute('aria-pressed',s);s?quieto?m3.mira(m3.rot+Math.PI/2):m3.anda(.8):m3.mira(ANG[W.lado])};
 addEventListener('resize',()=>{m3&&vista==='pedido'&&m3.pinta();p3&&vista==='pantalla'&&p3.pinta()});
-function vPedido(){marca($('v-pedido'),'lado',W.lado);marca($('tecs'),'tec',W.tec);marca($('formas'),'forma',W.forma);marca($('zonas'),'zona',W.zona);marca($('tallas'),'talla',W.talla);marca($('colores'),'color',W.color);
- $('tecD').textContent=TEC[W.tec].d;$('colN').textContent=W.colorN;
+// La sublimación solo sirve en blanco. Al volver a DTF se recupera el color que estaba elegido.
+let colDtf=null;const soloBlanco=()=>{if(W.tec==='sub'){if(W.color!=='#ffffff')colDtf=[W.colorN,W.color];[W.colorN,W.color]=cfg.colores.find(c=>c[1]==='#ffffff')||['Blanco','#ffffff']}else if(colDtf){if(cfg.colores.some(c=>c[1]===colDtf[1]))[W.colorN,W.color]=colDtf;colDtf=null}};
+function vPedido(){soloBlanco();marca($('v-pedido'),'lado',W.lado);marca($('tecs'),'tec',W.tec);marca($('formas'),'forma',W.forma);marca($('zonas'),'zona',W.zona);marca($('tallas'),'talla',W.talla);marca($('colores'),'color',W.color);
+ $('tecD').textContent=TEC[W.tec].d;for(const b of $('colores').children)b.hidden=W.tec==='sub'&&b.dataset.color!=='#ffffff';$('colN').textContent=W.tec==='sub'?'Blanco. Para poleras de color, elige DTF textil.':W.colorN;
  $('zonas').querySelector('[data-zona=pecho]').hidden=W.lado==='espalda';$('arte').hidden=!arte;$('fondoL').hidden=!solido;
  $('subeT').textContent=arte?'Cambiar la imagen':'Subir una foto o un dibujo';if(arte)$('subeN').textContent=nomArch;vMarcos();calidad();pinta()}
 function calidad(){const e=$('cal');e.hidden=!arte;if(!arte)return;$('cm').max=W.max;$('cm').value=W.cm;$('cmT').textContent=cmT(W.cm)+' de ancho';const R=revisa(),g=R.some(r=>r.st==='mal')?'mal':R.some(r=>r.st==='med')?'med':'ok',arr=R.filter(r=>r.fix&&r.st!=='ok');
@@ -181,7 +190,7 @@ function opciones(){const ts=tallas();if(!ts.some(t=>t[0]===W.talla)){const t=ts
  $('tallas').textContent='';for(const g of cfg.usa){const d=el('div','fam');d.append(el('small','',GRU[g]));const q=el('div','grupo');for(const[t]of cfg[g]){const b=el('button','',t);b.type='button';b.dataset.talla=t;q.append(b)}d.append(q);$('tallas').append(d)}
  $('colores').textContent='';for(const[n,c]of cfg.colores){const b=el('button');b.type='button';b.dataset.color=c;b.dataset.nom=n;b.style.background=c;b.title=n;b.setAttribute('aria-label',n);$('colores').append(b)}}
 $('v-pedido').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.arr){d.arr==='todo'?await arreglaTodo():(await arregla(d.arr),vPedido());return}
- if(d.lado){W.lado=d.lado;parado();m3&&m3.mira(ANG[d.lado]);if(d.lado==='espalda')W.zona='centro'}else if(d.zona)W.zona=d.zona;else if(d.tec){W.tec=d.tec;pon('tec',d.tec);await compone()}else if(d.talla)otraTalla(tallas().find(t=>t[0]===d.talla));else if(d.color){W.color=d.color;W.colorN=d.nom;await compone()}else if(d.forma){W.forma=d.forma;await compone()}else if(d.marco){W.marco=d.marco;await compone()}else return;
+ if(d.lado){W.lado=d.lado;parado();m3&&m3.mira(ANG[d.lado]);if(d.lado==='espalda')W.zona='centro'}else if(d.zona)W.zona=d.zona;else if(d.tec){W.tec=d.tec;pon('tec',d.tec);soloBlanco();await compone()}else if(d.talla)otraTalla(tallas().find(t=>t[0]===d.talla));else if(d.color){W.color=d.color;W.colorN=d.nom;await compone()}else if(d.forma){W.forma=d.forma;await compone()}else if(d.marco){W.marco=d.marco;await compone()}else return;
  if(arte&&!d.color&&!d.talla)coloca();vPedido()});
 $('archivo').onchange=e=>{sube(e.target.files[0]);e.target.value=''};
 $('ej').onclick=async()=>nueva(await carga('ejemplo.jpg'),'Dibujo de ejemplo');
@@ -193,9 +202,11 @@ $('cm').oninput=e=>{W.cm=+e.target.value;W.toca=true;calidad();pinta(false)};
  cv.addEventListener('touchmove',e=>{if(g)e.preventDefault()},{passive:false});
  cv.onpointermove=e=>{if(!g)return;const k=esc();W.x=g[2]+(e.clientX-g[0])*k;W.y=g[3]+(e.clientY-g[1])*k;lim();pinta()};cv.onpointerup=cv.onpointercancel=()=>g=null;cv.onkeydown=flechas}
 const blob=c=>new Promise(ok=>c.toBlob(ok,'image/png'));
-const crea=async(o,c)=>guarda({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),num:P.reduce((m,p)=>Math.max(m,p.num),0)+1,estado:0,ts:Date.now(),art:await blob(c),aw:c.width,ah:c.height,...o});
+// El número de un pedido eliminado no se repite: puede haber una hoja ya impresa con él.
+const sigue=()=>P.reduce((m,p)=>Math.max(m,p.num),+lee('num',0)||0)+1;
+const crea=async(o,c)=>guarda({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),num:sigue(),estado:0,ts:Date.now(),art:await blob(c),aw:c.width,ah:c.height,...o});
 $('f').onsubmit=async e=>{e.preventDefault();const n=$('nombre').value.trim(),m=IA?'Espera un momento: estamos mejorando la imagen.':!arte?'Sube una imagen primero.':revisa().some(r=>r.st==='mal')?'Corrige lo que está marcado en la revisión de la imagen.':!n?'Escribe un nombre o apodo.':!$('permiso').checked?'Falta marcar el permiso para usar la imagen.':'';$('err').textContent=m;if(m)return;
- if(pideMed()){$('err').textContent='Antes del primer pedido, confirma arriba las medidas y los colores de las poleras.';$('medAv').scrollIntoView({block:'center'});$('medSi').focus({preventScroll:true});return}$('enviar').disabled=true;try{await relee();const{max,toca,pr,prC,borde,iaNo,forma,duro,marco,zoom,mx,my,...o}=W,avisos=revisa().filter(r=>r.st==='med').map(r=>r.x);const num=P.reduce((m,p)=>Math.max(m,p.num),0)+1;await crea({...o,avisos,rw:resol,origen,nombre:n,ver:$('ver').checked},arte);if(origen&&origen.tipo==='qr'){const s=await buzon();const v=s.find(q=>q.id===origen.id);if(v)await cambiaEnvio(v,{estado:'usado',num})}origen=null;await relee();$('ok').textContent=`Listo, ${n}. Tu número es el ${P[P.length-1].num}.`;$('ok').focus();$('nombre').value=$('texto').value='';$('permiso').checked=$('ver').checked=false;orig=arte=null;$('subeN').textContent='JPG, PNG o WEBP. Mejor el archivo original que una captura.';vPedido()}catch(x){$('err').textContent='No se pudo guardar el pedido. Prueba otra vez.'}$('enviar').disabled=false};
+ if(pideMed()){$('err').textContent='Antes del primer pedido, confirma arriba las medidas y los colores de las poleras.';$('medAv').scrollIntoView({block:'center'});$('medSi').focus({preventScroll:true});return}$('enviar').disabled=true;try{await relee();const{max,toca,pr,prC,borde,iaNo,forma,duro,marco,zoom,mx,my,...o}=W,avisos=revisa().filter(r=>r.st==='med').map(r=>r.x);const num=sigue();await crea({...o,avisos,rw:resol,origen,nombre:n,ver:$('ver').checked},arte);if(origen&&origen.tipo==='qr'){const s=await buzon();const v=s.find(q=>q.id===origen.id);if(v)await cambiaEnvio(v,{estado:'usado',num})}origen=null;await relee();$('ok').textContent=`Listo, ${n}. Tu número es el ${P[P.length-1].num}.`;$('ok').focus();$('nombre').value=$('texto').value='';$('permiso').checked=$('ver').checked=false;orig=arte=null;$('subeN').textContent='JPG, PNG o WEBP. Mejor el archivo original que una captura.';vPedido()}catch(x){$('err').textContent='No se pudo guardar el pedido. Prueba otra vez.'}$('enviar').disabled=false};
 
 /* ---------- vista: taller ---------- */
 let baja=null;
@@ -227,7 +238,7 @@ async function vRecibidos(){const g=++turno,l=await buzon();if(g!==turno)return;
   const a=el('div','acc'),b=(x,d,p)=>{const k=el('button',p?'pri':'',x);k.type='button';k.dataset.e=d;k.dataset.id=e.id;a.append(k)};if(e.estado==='nuevo'){b('Preparar polera','usar',1);b('Descartar','no')}else b(e.estado==='usado'?'Hacer otra':'Recuperar',e.estado==='usado'?'usar':'si');t.append(im,i,a);return t};
  s.forEach(e=>c.append(fila(e)));if(u.length){const d=el('details');d.append(el('summary','',`Ya vistos: ${u.length}`));u.forEach(e=>d.append(fila(e)));c.append(d)}}
 $('recib').onclick=async ev=>{const b=ev.target.closest('button[data-e]');if(!b)return;const e=ENV.find(q=>q.id===b.dataset.id);if(!e)return;if(b.dataset.e!=='usar'){await cambiaEnvio(e,{estado:b.dataset.e==='no'?'descartado':'nuevo'});return vRecibidos()}
- b.disabled=true;try{const im=await createImageBitmap(await imagenEnvio(e)),t=tallas().find(q=>q[0]===e.talla),k=cfg.colores.find(q=>q[0]===e.colorN)||cfg.colores[0];if(t){W.talla=t[0];W.an=t[1]}[W.colorN,W.color]=k;W.lado='frente';if(!clara(W.color))W.tec='dtf';$('texto').value=e.texto||'';await nueva(im,'La envió '+e.envia,{tipo:'qr',id:e.id,envia:e.envia});$('nombre').value=e.para;$('permiso').checked=true;$('ver').checked=!!e.ver;location.hash='pedido'}catch(x){toast('No se pudo abrir la imagen.')}b.disabled=false};
+ b.disabled=true;try{const im=await createImageBitmap(await imagenEnvio(e)),t=tallas().find(q=>q[0]===e.talla),k=cfg.colores.find(q=>q[0]===e.colorN)||cfg.colores[0];if(t){W.talla=t[0];W.an=t[1]}[W.colorN,W.color]=k;colDtf=null;W.lado='frente';if(W.color!=='#ffffff')W.tec='dtf';$('texto').value=e.texto||'';await nueva(im,'La envió '+e.envia,{tipo:'qr',id:e.id,envia:e.envia});$('nombre').value=e.para;$('permiso').checked=true;$('ver').checked=!!e.ver;location.hash='pedido'}catch(x){toast('No se pudo abrir la imagen.')}b.disabled=false};
 const MUESTRA=$('qrM').textContent;
 function vQr(){$('qrOn').checked=cfg.qr;$('qrC').hidden=!cfg.qr;if(cfg.qr){dibQr($('qrV'),240);$('qrU').textContent=enlace();$('qrM').hidden=nubeOk;$('qrM').textContent=nube?'El QR todavía no recibe envíos: falta entrar al Taller o activar la recepción en Supabase.':MUESTRA;$('qrG').disabled=!!nube&&!nubeOk;$('qrP').href=nubeOk?enlace():'#enviar';$('qrP').target=nubeOk?'_blank':''}}
 $('qrOn').onchange=e=>{cfg.qr=e.target.checked;guardaCfg();vQr();vRecibidos()};
@@ -236,16 +247,17 @@ function vTaller(){vCfg();vQr();vOp();vRecibidos();if(document.activeElement!==$
  const c=$('cola'),act=enPant();c.textContent='';if(!P.length){c.append(el('p','vacio','Todavía no hay pedidos. Se crean en la vista Pedido.'));return}
  EST.forEach((n,k)=>{const l=P.filter(o=>o.estado===k);if(!l.length)return;const s=el('section','et'),h=el('h2','',n+' ');h.append(el('span','',l.length));s.append(h);
   for(const o of l){const t=el('article','tar'),v=lienzo(260,260);dibuja(v,o,o._a);const i=el('div'),q=nivel(o.rw||o.aw,o.cm,o.tec);
-   i.append(el('h3','',`N.º ${o.num}. ${o.nombre}`),el('p','',`Talla ${o.talla}, ${o.colorN.toLowerCase()}, ${o.lado}`),el('p','',`${TEC[o.tec].n}, ${cmT(o.cm)} × ${cmT(o.cm*o.ah/o.aw)}, a ${cmN(delCuello(o))} del cuello`),el('p','c-'+q,`${NIV[q]} (${dpi(o.rw||o.aw,o.cm)} DPI)`));for(const x of o.avisos||[])if(!/DPI/.test(x))i.append(el('p','c-med',x));if(o.origen)i.append(el('p','',o.origen.tipo==='qr'?'Enviada por '+o.origen.envia:'Foto de la cámara: '+o.origen.nombre));if(!o.ver)i.append(el('p','','No mostrar la imagen en la pantalla'));
+   i.append(el('h3','',`N.º ${o.num}. ${o.nombre}`),el('p','',`Talla ${o.talla}, ${o.colorN.toLowerCase()}, ${o.lado}`),el('p','',`${TEC[o.tec].n}, ${cmT(o.cm)} × ${cmT(o.cm*o.ah/o.aw)}, a ${cmN(delCuello(o))} del cuello`),el('p','c-'+q,`${NIV[q]} (${dpi(o.rw||o.aw,o.cm)} DPI)`));if(k<2&&o.tec==='sub'&&!cabe(o))i.append(el('p','c-mal',`No cabe en la hoja ${HOJA[cfg.hoja].n}: mide ${cmT(o.cm)} de ancho. Achícalo para imprimir.`));for(const x of o.avisos||[])if(!/DPI/.test(x))i.append(el('p','c-med',x));if(o.origen)i.append(el('p','',o.origen.tipo==='qr'?'Enviada por '+o.origen.envia:'Foto de la cámara: '+o.origen.nombre));if(!o.ver)i.append(el('p','','No mostrar la imagen en la pantalla'));
    const a=el('div','acc'),b=(x,d,p)=>{const e=el('button',p?'pri':'',x);e.type='button';e.dataset.a=d;e.dataset.id=o.id;a.append(e);return e};
-   if(k<5)b(['Aprobar','Mandar a imprimir','Pasar a la plancha','Marcar lista','Entregar'][k],'mas',1);if(k)b('Volver','menos');if(o.tec==='sub'&&k>1&&k<5)b('Imprimir otra vez','impr');if(baja&&k<5)b('Archivo de impresión','arch');if(k&&k<5){const e=b(act&&act.id===o.id?'En pantalla':'Mostrar en pantalla','pant');e.setAttribute('aria-pressed',!!(act&&act.id===o.id))}
+   if(k<2&&o.tec==='sub'&&!cabe(o))b(`Achicar a ${cmT(cmHoja(o))}`,'cabe',1);
+   if(k<5)b(['Aprobar','Mandar a imprimir','Pasar a la plancha','Marcar lista','Entregar'][k],'mas',1);if(k)b('Volver','menos');if(o.tec==='sub'&&k>1&&k<5)b('Imprimir otra vez','impr');if(baja&&k<5)b('Archivo de impresión','arch');if(k&&k<5){const e=b(act&&act.id===o.id?'En pantalla':'Mostrar en pantalla','pant');e.setAttribute('aria-pressed',!!(act&&act.id===o.id))}if(k===1||k===5)b('Eliminar','elim').classList.add('pel')
    t.append(v,i,a);s.append(t)}c.append(s)})}
 const crcT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 // Agrega al PNG su medida real, para que el programa de impresión lo abra en centímetros correctos.
 async function conMedida(b,dp){const u=new Uint8Array(await b.arrayBuffer()),k=new Uint8Array(21),v=new DataView(k.buffer),m=Math.round(dp/.0254);v.setUint32(0,9);k.set([112,72,89,115],4);v.setUint32(8,m);v.setUint32(12,m);k[16]=1;let c=0xffffffff;for(let i=4;i<17;i++)c=crcT[(c^k[i])&255]^(c>>>8);v.setUint32(17,(c^0xffffffff)>>>0);return new Blob([u.slice(0,33),k,u.slice(33)],{type:'image/png'})}
 // La hoja lleva abajo una franja con el número de impresión, el mismo de la plancha. Va fuera del diseño y se corta antes de planchar: si queda bajo la plancha, se marca en la tela.
 // En sublimación el diseño sale en espejo, pero la franja no, para poder leerla.
-async function impresion(o){const u=300/2.54,w=Math.round(o.cm*u),h=Math.round(w*o.ah/o.aw),c=lienzo(Math.max(w,7*u),h+1.8*u),x=c.getContext('2d'),X=Math.round((c.width-w)/2);x.imageSmoothingQuality='high';x.save();if(o.tec==='sub'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(o._a,X,0,w,h);x.restore();
+async function impresion(o){const im=await createImageBitmap(o.art);const u=300/2.54,w=Math.round(o.cm*u),h=Math.round(w*o.ah/o.aw),c=lienzo(Math.max(w,7*u),h+1.8*u),x=c.getContext('2d'),X=Math.round((c.width-w)/2);x.imageSmoothingQuality='high';x.save();if(o.tec==='sub'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(im,X,0,w,h);im.close();x.restore();
  const y=h+.5*u;x.strokeStyle=x.fillStyle='#000';x.lineWidth=3;x.setLineDash([22,16]);x.beginPath();x.moveTo(0,y);x.lineTo(c.width,y);x.stroke();x.textBaseline='middle';const b=y+.68*u,F='Inter,system-ui,sans-serif',n='N.º '+o.num;x.font=`700 ${1.05*u}px ${F}`;x.fillText(n,.1*u,b);const a=x.measureText(n).width+.5*u,s=c.width-a-.1*u;
  const pon=(t,z,q)=>{x.font=`500 ${z*u}px ${F}`;x.fillText(t,a,q,s)};pon(`Talla ${o.talla}, ${o.colorN.toLowerCase()}, ${o.lado}`,.42,b-.26*u);pon('Cortar esta franja antes de planchar',.3,b+.28*u);return conMedida(await blob(c),300)}
 // Imprime directo desde el navegador, en centímetros reales. La impresora debe estar instalada en este computador.
@@ -253,12 +265,16 @@ async function impresion(o){const u=300/2.54,w=Math.round(o.cm*u),h=Math.round(w
 const PAG={a4:[21,29.7],a3:[29.7,42]};
 const hojaHtml=(o,src)=>{const[W1,H1]=PAG[cfg.hoja],w=Math.max(o.cm,7);return`<!DOCTYPE html><title>N ${o.num}</title><style>@page{size:${W1}cm ${H1}cm;margin:0}html,body{margin:0}img{display:block;width:${w}cm;margin:.5cm auto 0}</style><img src="${src}">`};
 const cabe=o=>Math.max(o.cm,7)<=PAG[cfg.hoja][0]-.6&&o.cm*o.ah/o.aw+1.8<=PAG[cfg.hoja][1]-.9;
+const cmHoja=o=>{const H=HOJA[cfg.hoja];return Math.floor(2*Math.min(H.w,H.h*o.aw/o.ah))/2};
 async function imprime(o){const u=URL.createObjectURL(await impresion(o)),f=el('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;visibility:hidden';f.srcdoc=hojaHtml(o,u);await new Promise((ok,no)=>{f.onload=ok;f.onerror=no;document.body.append(f)});await f.contentDocument.images[0].decode();
  const w=f.contentWindow;let ya=false;const fin=()=>{if(ya)return;ya=true;setTimeout(()=>{f.remove();URL.revokeObjectURL(u)},1000)};w.onafterprint=fin;w.focus();w.print()}
 $('cola').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const o=P.find(q=>q.id===b.dataset.id),a=b.dataset.a;if(!o)return;
  if(a==='arch'){b.disabled=true;try{await baja(`${o.num}-${o.nombre.normalize('NFD').replace(/[^\w]+/g,'-')}-${o.tec}.png`,await impresion(o));toast('Archivo guardado')}catch(x){toast('No se guardó el archivo.')}b.disabled=false;return}
+ if(a==='cabe'){const y=caja(o,o.aw,o.ah).y;o.cm=cmHoja(o);o.y=y+o.cm*PX/ancho(o)*o.ah/o.aw/2;await guarda(o);await refresca();toast(`N.º ${o.num} quedó en ${cmT(o.cm)}. Ya se puede imprimir.`);return}
+ if(a==='elim'){if(!b.dataset.si){b.dataset.si=1;b.textContent='Sí, eliminar';setTimeout(()=>{if(b.isConnected){delete b.dataset.si;b.textContent='Eliminar'}},5000);return}
+  b.disabled=true;try{pon('num',Math.max(+lee('num',0)||0,o.num));await saca('p',o.id);artes.delete(o.id);avisa();await refresca();toast(`N.º ${o.num} eliminado`);sincOp()}catch(x){b.disabled=false;toast('No se pudo eliminar. Prueba otra vez.')}return}
  const manda=a==='impr'||a==='mas'&&o.estado===1&&o.tec==='sub';
- if(manda){if(!cabe(o)){toast(`No cabe en la hoja ${HOJA[cfg.hoja].n}. Achica el diseño o cambia la hoja.`);return}b.disabled=true;try{await imprime(o)}catch(x){console.error(x);toast('No se pudo abrir la impresión. Usa Archivo de impresión.');b.disabled=false;return}b.disabled=false;if(a==='impr')return}
+ if(manda){if(!cabe(o)){toast(`No cabe en la hoja ${HOJA[cfg.hoja].n}. Toca «Achicar» en el pedido o cambia la hoja.`);return}b.disabled=true;try{await imprime(o)}catch(x){console.error(x);toast('No se pudo abrir la impresión. Usa Archivo de impresión.');b.disabled=false;return}b.disabled=false;if(a==='impr')return}
  if(a==='pant')muestra(o,true);else{o.estado+=a==='mas'?1:-1;if(o.estado===4)o.lis=Date.now();if(o.estado>1&&o.estado<5)muestra(o)}await guarda(o);await refresca();sincOp()};
 $('evento').oninput=e=>{pon('evento',e.target.value);guardaCfg();vMed()};
 // Aviso antes de cada fiesta: medidas y colores reales de las poleras. Vuelve a salir al borrar la fiesta (cambia el código) o al ponerle otro nombre.
@@ -355,7 +371,7 @@ const vis3=()=>{if(!p3&&!sinP){$('pv3').hidden=false;p3=crea3($('pv3'));sinP=!p3
 // Busca en la pantalla dónde quedó el estampado, para poner la plancha encima.
 function sitio(o,q){const b=$('pv3').getBoundingClientRect(),X=(q.x-CX)/KP,Y=(q.y-Y0)/KP,w=q.w/KP,h=q.h/KP,A=[],B=[];for(let i=0;i<=80;i++){const t=p3.toca(b.left+b.width/2,b.top+b.height*i/80);if(t&&t.lado)B.push([t.y,i/80])}const cer=(l,v)=>l.reduce((m,k)=>Math.abs(k[0]-v)<Math.abs(m[0]-v)?k:m,l[0]||[0,.5])[1],y0=cer(B,Y),y1=cer(B,Y+h);for(let i=0;i<=80;i++){const t=p3.toca(b.left+b.width*i/80,b.top+b.height*(y0+y1)/2);if(t&&t.lado)A.push([t.x,i/80])}const x0=cer(A,X),x1=cer(A,X+w);return{x:x0*N,y:y0*N,w:(x1-x0)*N,h:(y1-y0)*N}}
 function vPantalla(){$('pQr').hidden=!cfg.qr||!!nube&&!nubeOk;if(cfg.qr)dibQr($('pQrC'),260);$('pQrM').hidden=!!nube;$('pEv').textContent=lee('evento','Fiesta de ejemplo');const o=enPant(),et=$('pEt');et.textContent='';cancelAnimationFrame(anim);$('plancha').hidden=true;const m=vis3();
- if(!o){$('pTx').textContent='Todo listo para empezar';$('pNom').textContent='Haz tu polera';$('pSig').textContent='';const c=cfg.colores[0][1];if(!m)dibuja($('pv'),{lado:'frente',color:c,an:38},null);else if(previo!=='vacio'){m.viste(c,null);quieto?m.ya():m.anda(.5)}previo='vacio';return}
+ if(!o){$('pTx').textContent='Todo listo para empezar';$('pNom').textContent='Haz tu polera';$('pSig').textContent='';const c=cfg.colores[0][1];if(!m)dibuja($('pv'),{lado:'frente',color:c,an:38},null);else if(previo!=='vacio'){m.viste(c,null);quieto?m.ya():m.anda(.2)}previo='vacio';return}
  const f=[0,0,1,2,3,3][o.estado];$('pTx').textContent=o.estado===4?'Ya está lista la polera de':o.estado>1?'Estamos haciendo la polera de':'Ya viene la polera de';$('pNom').textContent=o.nombre;PUB.forEach((n,i)=>et.append(el('li',i<=f?'ya':'',n)));
  const s=$('pSig'),l=P.filter(q=>q.id!==o.id&&q.estado>0&&q.estado<4).slice(0,5);s.textContent='';if(l.length){s.append(el('b','','Después siguen'));const d=el('div');l.forEach(q=>d.append(el('span','',q.nombre)));s.append(d)}
  if(!o.ver)$('pTx').textContent+=' (diseño sorpresa)';
@@ -363,7 +379,7 @@ function vPantalla(){$('pQr').hidden=!cfg.qr||!!nube&&!nubeOk;if(cfg.qr)dibQr($(
  if(!nuevo)return o.estado===3&&($('plancha').hidden=false);
  const G=o.lado==='espalda'?Math.PI:0,traza=r=>m?(m.lado(o.lado,o.color,dib3(o,a,r)),m.ya()):dibuja($('pv'),o,a,r);
  if(m){m.para();m.viste(o.color,dib3(o,o.estado<2||o.estado===2&&!quieto?null:a))}else dibuja($('pv'),o,o.estado<2?null:a);
- if(o.estado<2||o.estado===4){if(m){m.rot=G-.5;quieto?m.ya():m.anda(o.estado===4?.7:.45)}return}
+ if(o.estado<2||o.estado===4){if(m){m.rot=G-.5;quieto?m.ya():m.anda(o.estado===4?.28:.2)}return}
  if(m){m.rot=G;m.ya()}
  if(o.estado===2&&a&&!quieto){const t0=performance.now();let u=0;const paso=t=>{const r=Math.min(1,(t-t0)/9000);if(t-u>60||r===1){u=t;traza(r)}if(r<1)anim=requestAnimationFrame(paso)};anim=requestAnimationFrame(paso)}
  if(o.estado===3){let q=a?caja(o,o.aw,o.ah):{x:352,y:300,w:320,h:320};if(m)q=sitio(o,q);const p=$('plancha'),e=18;p.hidden=false;Object.assign(p.style,{left:(q.x-e)/N*100+'%',top:(q.y-e)/N*100+'%',width:(q.w+2*e)/N*100+'%',height:(q.h+2*e)/N*100+'%'})}}
@@ -373,11 +389,12 @@ $('full').onclick=()=>$('esc').requestFullscreen?.().catch(()=>toast('Este naveg
 /* ---------- navegación e inicio ---------- */
 let vista='pedido';
 function ruta(){scrollTo(0,0);const h=location.hash.slice(1);vista=['pedido','fotos','taller','pantalla','enviar'].includes(h)?h:'pedido';for(const v of['pedido','fotos','taller','pantalla','enviar'])$('v-'+v).hidden=v!==vista;document.querySelectorAll('nav a').forEach(a=>a.hash.slice(1)===vista?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));previo='';cancelAnimationFrame(anim);m3&&m3.para();p3&&p3.para();parado();if(vista==='pedido'){opciones();vPedido();m3&&m3.mira(ANG[W.lado])}else if(vista==='enviar')vEnviar();else refresca();vMed()}
-(async()=>{if(!cfg.cod){cfg.cod=codigo();pon('cfg',JSON.stringify(cfg))}await Promise.all([prepara('frente'),prepara('espalda'),abre(),window.Prenda3D&&Prenda3D.hay('polera')&&Prenda3D.prepara()]);MS=await todos('m');await relee();if(window.BXNube)nube=await BXNube.taller();if(nube){setInterval(()=>{if(vista!=='pantalla'&&vista!=='enviar')vista==='taller'&&!document.hidden?vRecibidos():llegan()},15000);await subeCfg();setInterval(()=>nubeOk||subeCfg(),30000);sincOp();setInterval(sincOp,3000);document.addEventListener('visibilitychange',()=>document.hidden||sincOp())}
+(async()=>{if(!cfg.cod){cfg.cod=codigo();pon('cfg',JSON.stringify(cfg))}await Promise.all([prepara('frente'),prepara('espalda'),abre(),!LIGERO&&window.Prenda3D&&Prenda3D.hay('polera')&&Prenda3D.prepara()]);MS=await todos('m');await relee();if(window.BXNube)nube=await BXNube.taller();if(nube){setInterval(()=>{if(vista!=='pantalla'&&vista!=='enviar')vista==='taller'&&!document.hidden?vRecibidos():llegan()},15000);await subeCfg();setInterval(()=>nubeOk||subeCfg(),30000);sincOp();setInterval(sincOp,3000);document.addEventListener('visibilitychange',()=>document.hidden||sincOp())}
  setInterval(()=>{if(vista!=='pantalla')return;const o=enPant();if((o?o.id+o.estado:'vacio')!==previo)vPantalla()},2000);
- if(!P.length&&!lee('ini','')){pon('ini','1');orig=null;const im=await carga('ejemplo.jpg'),o0=lienzo(im.width,im.height);o0.getContext('2d').drawImage(im,0,0);const c=sinFondo(o0,bordes(o0));
-  for(const[nombre,talla,color,estado,cm]of[['Ejemplo Leo','8',4,3,16],['Ejemplo Mia','6',2,1,14.5],['Ejemplo Teo','M',0,0,21.5]]){const an=ancho({talla}),e=PX/an;await crea({nombre,talla,an,color:BASE.colores[color][1],colorN:BASE.colores[color][0],lado:'frente',zona:'centro',x:0,y:CUELLO.frente+BAJA*PX+cm*e*c.height/c.width/2,cm,tec:'sub',ver:true,estado},c);await relee()}}
- addEventListener('hashchange',ruta);ruta();
+ if(!MOVIL&&!P.length&&!lee('ini','')){   // los pedidos de ejemplo son muy pesados para un teléfono
+  pon('ini','1');orig=null;const im=await carga('ejemplo.jpg'),o0=lienzo(im.width,im.height);o0.getContext('2d').drawImage(im,0,0);const c=sinFondo(o0,bordes(o0));
+  for(const[nombre,talla,color,estado,cm]of[['Ejemplo Leo','8',4,3,16],['Ejemplo Mia','6',2,1,14.5],['Ejemplo Teo','M',0,0,20]]){const an=ancho({talla}),e=PX/an;await crea({nombre,talla,an,color:BASE.colores[color][1],colorN:BASE.colores[color][0],lado:'frente',zona:'centro',x:0,y:CUELLO.frente+BAJA*PX+cm*e*c.height/c.width/2,cm,tec:color?'dtf':'sub',ver:true,estado},c);await relee()}}
+ addEventListener('hashchange',ruta);ruta();setTimeout(abrio,8000);if(LIGERO)toast('Fiesta abrió en modo liviano, sin 3D.');
  if(!window.claude)baja=async(n,b)=>{const a=el('a');a.href=URL.createObjectURL(b);a.download=n;a.click()};else{const d=await claude.use('downloads');if(d)baja=(n,b)=>d.save({filename:n,data:b})}
  if(vista==='taller')vTaller()})().catch(e=>{console.error(e);toast('No se pudo cargar el prototipo. Recarga la página.')});
 }

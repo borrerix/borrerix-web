@@ -43,9 +43,10 @@ function arma(id,ft,A,L,px=1536){const clave=[id,A,L,px].join('|');if(datos.has(
  datos.set(clave,o);if(datos.size>10){const v=datos.keys().next().value,x=datos.get(v);datos.delete(v);x.geo.f.dispose();x.geo.b.dispose()}return o}
 const perla=c=>/^#f{6}$/i.test(c)?'#f7fbff':c,clar=h=>{const n=parseInt(h.slice(1),16);return(.3*(n>>16)+.59*(n>>8&255)+.11*(n&255))/255};
 // Pinta un lado: color de la tela, brillo si es oscura, diseño y encima las sombras reales de la foto.
-function viste(cv,d,l,color,pinta){const x=cv.getContext('2d'),t=d.tela[l],osc=clar(color)<.45;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle=perla(color);x.fillRect(0,0,cv.width,cv.height);if(osc)x.drawImage(t.h,0,0);
+// luz: solo Fiesta. En blanco deja menos de la mitad de la sombra, para que la polera no se vea sucia.
+function viste(cv,d,l,color,pinta,luz){const x=cv.getContext('2d'),t=d.tela[l],osc=clar(color)<.45;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle=perla(color);x.fillRect(0,0,cv.width,cv.height);if(osc)x.drawImage(t.h,0,0);
  if(pinta){x.save();x.setTransform(d.k,0,0,d.k,-d.rect.x0*d.k,-d.rect.y0*d.k);pinta(x,l);x.restore();x.setTransform(1,0,0,1,0,0);x.globalAlpha=1}
- x.globalCompositeOperation='multiply';x.drawImage(t.s,0,0);x.globalCompositeOperation='destination-in';x.drawImage(t.s,0,0);x.globalCompositeOperation='source-over'}
+ x.globalCompositeOperation='multiply';if(luz&&/^#f{6}$/i.test(color))x.globalAlpha=.4;x.drawImage(t.s,0,0);x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.drawImage(t.s,0,0);x.globalCompositeOperation='source-over'}
 const material=t=>new T.Basico({map:t,transparent:true,alphaTest:.04,toneMapped:false,side:0});
 // de costado se ve también la tela por dentro, así no quedan rendijas entre frente y espalda
 const gira=(ms,rot)=>{const s=abs(sin(rot))>.2?2:0;for(const m of ms)if(m.side!==s){m.side=s;m.needsUpdate=true}};
@@ -59,7 +60,7 @@ function crea(cv,o={}){let R;try{R=new T.R({canvas:cv,alpha:true,antialias:true,
  const B={cv,tam(S){o.foto=S;B.ya()},rot:0,meta:null,vel:0,on:false,lista:false,pinta(){cu||(cu=requestAnimationFrame(()=>{cu=0;B.ya()}))},
   ya(){const s=o.foto||Math.round(cv.clientWidth*min(2,devicePixelRatio||1))||900;if(s!==tam){tam=s;R.setSize(s,s,false)}g.rotation.y=B.rot;gira(mallas.map(m=>m.material),B.rot);R.render(esc,cam)},
   viste(c,p){for(const l in LA)B.lado(l,c,p);B.pinta()},
-  lado(l,c,p){ult[l]=[c,p];if(!d)return;const k=LA[l];viste(tx[k].cv,d,k,c,p&&(x=>p(l,x)));tx[k].t.needsUpdate=true},
+  lado(l,c,p){ult[l]=[c,p];if(!d)return;const k=LA[l];viste(tx[k].cv,d,k,c,p&&(x=>p(l,x)),true);tx[k].t.needsUpdate=true},
   toca(X,Y){if(!d)return null;const r=cv.getBoundingClientRect();v2.set((X-r.left)/r.width*2-1,1-(Y-r.top)/r.height*2);g.rotation.y=B.rot;g.updateMatrixWorld(true);ry.setFromCamera(v2,cam);const h=ry.intersectObjects(mallas)[0];return h?{lado:h.object.lado,x:d.rect.x0+h.uv.x*d.rect.w,y:d.rect.y0+(1-h.uv.y)*d.rect.h}:null},
   mira(u){B.vel=0;let x=(u-B.rot)%(2*Math.PI);if(x>Math.PI)x-=2*Math.PI;if(x<-Math.PI)x+=2*Math.PI;B.meta=B.rot+x;B.anda()},
   anda(u){if(u!=null){B.vel=u;B.meta=null}if(B.on)return;B.on=true;let x=performance.now();const P=t=>{if(!B.on)return;const k=min(.05,(t-x)/1e3);x=t;if(B.meta!=null){const q=B.meta-B.rot;B.rot+=q*(1-Math.exp(-k*7));if(abs(q)<.002){B.rot=B.meta;B.meta=null}}else if(B.vel)B.rot+=B.vel*k;else{B.on=false;B.ya();return}B.ya();requestAnimationFrame(P)};requestAnimationFrame(P)},para(){B.on=false}};
