@@ -10,7 +10,7 @@ raiz.innerHTML=`<form class="inv pasos" novalidate><div><p class="iev"></p><h1>E
 <div><div class="colores" role="group" aria-label="Color de la polera"></div><small class="cn"></small></div>
 <label class="chk"><input type="checkbox" name="permiso"> Tengo permiso de la persona adulta responsable para usar esta imagen</label>
 <label class="chk"><input type="checkbox" name="ver"> Se puede mostrar en la pantalla de la fiesta</label>
-<small>El equipo de la fiesta verá la imagen y los nombres, solo para hacer la polera.</small>
+<small>El equipo de la fiesta verá la imagen y los nombres, solo para hacer la polera. <a href="/privacidad/" target="_blank">Política de privacidad</a></small>
 <p class="err" role="alert"></p><button class="pri">Enviar</button></form><div class="inv gracias" hidden tabindex="-1"></div>`;
 const f=raiz.querySelector('form'),q=s=>raiz.querySelector(s);let blob=null,dim=null,col=op.colores[0],u='';
 q('.iev').textContent=op.evento;q('.mf').src=op.foto;q('.mt').style.maskImage=q('.mt').style.webkitMaskImage=`url("${op.foto}")`;
