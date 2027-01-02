@@ -1,5 +1,5 @@
 /* Bitri acompaña por la tienda: reacciona a cada parte de la página, guía en tres pasos y se puede esconder. */
-{const $=s=>document.querySelector(s),R='mascota/s-',el=(t,c,h='')=>{const e=document.createElement(t);e.className=c;e.innerHTML=h;document.body.append(e);return e},ve=e=>e&&e.getClientRects().length>0;
+if(window.parent===window){const $=s=>document.querySelector(s),R='mascota/s-',el=(t,c,h='')=>{const e=document.createElement(t);e.className=c;e.innerHTML=h;document.body.append(e);return e},ve=e=>e&&e.getClientRects().length>0;
 const Z=[['#paso1','logo','Elige tu producto'],['#disena','cordillera','Sube tu idea aquí'],['#insp','mitad','¡Mira cómo queda!'],['#cart','tejido',''],['#como','logo','Así de fácil'],['#juego','mitad','¿Jugamos?']];
 const G=el('div','gb no',`<button class="gbB" type="button" aria-label="Bitri: pedir ayuda" aria-expanded="false"><img src="${R}logo.webp" alt=""></button><span class="gbT" aria-live="polite"></span><div class="gbM" hidden><button class="pri" type="button">Guíame paso a paso</button><button type="button">No tengo diseño</button><button class="x" type="button">Esconder a Bitri</button></div>`);
 const B=G.children[0],T=G.children[1],M=G.children[2],im=B.firstChild,[gu,ay,es]=M.children;let zona='',fuera=false,t=0,paso=-1;const dicho=new Set;
