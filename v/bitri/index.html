@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Un recuerdo que se mueve · Borrerix</title><meta name="robots" content="noindex"><link rel="icon" href="../../logo-b.png"><link rel="stylesheet" href="../../letras/letras.css?v=1">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;color-scheme:dark;background:#14123a;color:#fff;font:17px/1.45 Inter,system-ui,sans-serif;display:grid;justify-items:center;align-content:center;gap:16px;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));text-align:center}
+#caja{position:relative;height:min(70dvh,calc((100vw - 32px)*16/9));aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000}
+#caja video{width:100%;height:100%;object-fit:cover;display:block}
+#ver{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:#0003;display:grid;place-content:center;justify-items:center;gap:12px;color:#fff;font-size:19px;text-shadow:0 1px 8px #000a}
+#ver i{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center}#ver i::after{content:"";margin-left:7px;border:solid transparent;border-width:17px 0 17px 27px;border-left-color:#5b34dc}
+button{font:600 17px Inter,system-ui,sans-serif;min-height:50px;padding:0 24px;border:1.5px solid #fff8;border-radius:99px;background:none;color:#fff;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffd84d;outline-offset:3px}button:disabled{opacity:.6}
+p{margin:0;max-width:30em}#aviso{color:#ffd84d}small{font-size:14px;color:#c9c5ee}a{color:inherit}
+#ar{position:fixed;inset:0;background:#000;overflow:hidden;z-index:5}#guia{position:absolute;inset:auto 16px max(28px,env(safe-area-inset-bottom));z-index:2;background:#14123ae0;padding:14px 16px;border-radius:14px;font-weight:600}
+#cerrar{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;z-index:3;background:#14123ad9}
+</style></head><body>
+<div id="caja"><video id="v" src="bitri.mp4" poster="imagen.jpg" playsinline preload="auto" aria-label="Video de Bitri"></video><button id="ver"><i></i>Ver el video</button></div>
+<button id="abrir">Verlo sobre mi foto</button>
+<p id="aviso" role="status" hidden></p>
+<small>La cámara solo reconoce la foto. No graba ni guarda nada.<br>Un recuerdo hecho en <a href="https://borrerix.com/">Borrerix</a></small>
+<div id="ar" hidden><div id="guia" role="status">Preparando…</div><button id="cerrar">Cerrar</button></div>
+<script>{
+const $=i=>document.getElementById(i),v=$('v');let ar=null,lib=null;
+/* Camino simple: un toque y se ve el video, con sonido. */
+$('ver').onclick=()=>{$('ver').hidden=true;v.controls=true;v.play().catch(()=>{$('ver').hidden=false})};
+v.onended=()=>{v.controls=false;v.load();$('ver').hidden=false};
+const avisa=t=>{$('aviso').textContent=t;$('aviso').hidden=!t};
+/* Camino con cámara: el video aparece encima de la foto impresa. Las piezas pesadas se bajan recién al tocar. */
+const pieza=s=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error('Se cortó la señal'));document.body.append(e)});
+const clip=document.createElement('video');Object.assign(clip,{loop:true,playsInline:true,preload:'none',src:'bitri.mp4'});clip.setAttribute('playsinline','');
+$('abrir').onclick=async()=>{avisa('');$('abrir').disabled=true;v.pause();clip.play().then(()=>{if(!ar?.visto)clip.pause()}).catch(()=>{});let f;
+ try{f=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment'}});$('ar').hidden=false;$('guia').hidden=false;$('guia').textContent='Preparando…';
+  await(lib??=Promise.all([pieza('ar-lib.js'),pieza('objetivo.js')]).catch(e=>{lib=null;throw e}));await inicia(f)}
+ catch(e){console.warn(e);f?.getTracks().forEach(t=>t.stop());cierra();avisa(e?.name==='NotAllowedError'?'Sin permiso para la cámara. Puedes ver el video tocando la imagen.':e?.name==='NotFoundError'||!navigator.mediaDevices?'Aquí no se pudo abrir la cámara. Abre esta página en Safari o Chrome, o toca la imagen para ver el video.':'No se pudo abrir la cámara. Toca la imagen para ver el video.')}
+ $('abrir').disabled=false};
+async function inicia(f){const{THREE,MindARThree,Controller}=AR,d=Uint8Array.from(atob(OBJETIVO),c=>c.charCodeAt(0)).buffer;
+ Controller.prototype.addImageTargets=function(b){return Promise.resolve(this.addImageTargetsFromBuffer(b))};
+ ar=new MindARThree({container:$('ar'),imageTargetSrc:d,uiLoading:'no',uiScanning:'no',uiError:'no',filterMinCF:.0005,filterBeta:.01,missTolerance:12});
+ ar._startVideo=()=>new Promise(ok=>{const c=ar.video=document.createElement('video');c.muted=c.autoplay=true;c.setAttribute('playsinline','');c.style.position='absolute';c.onloadedmetadata=()=>{c.width=c.videoWidth;c.height=c.videoHeight;c.play();ok()};$('ar').prepend(c);c.srcObject=f});
+ const t=new THREE.VideoTexture(clip);t.colorSpace=THREE.SRGBColorSpace;const a=ar.addAnchor(0);a.group.add(new THREE.Mesh(new THREE.PlaneGeometry(1,16/9),new THREE.MeshBasicMaterial({map:t})));
+ a.onTargetFound=()=>{ar.visto=true;$('guia').hidden=true;clip.play().catch(()=>{clip.muted=true;clip.play()})};a.onTargetLost=()=>{ar.visto=false;clip.pause();$('guia').textContent='Apunta a la foto completa';$('guia').hidden=false};
+ await ar.start();if(!ar.visto)$('guia').textContent='Apunta a la foto completa';ar.renderer.setAnimationLoop(()=>ar.renderer.render(ar.scene,ar.camera))}
+function cierra(){if(ar){ar.renderer.setAnimationLoop(null);try{ar.stop()}catch(e){}ar.renderer.domElement.remove();ar.cssRenderer.domElement.remove();ar.renderer.dispose();ar=null}clip.pause();$('ar').hidden=true}
+$('cerrar').onclick=cierra
+}</script></body></html>
